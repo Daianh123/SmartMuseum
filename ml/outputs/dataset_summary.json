@@ -1,0 +1,35 @@
+{
+  "num_instances": 230,
+  "total_images": 41400,
+  "min_images_per_instance": 180,
+  "max_images_per_instance": 180,
+  "sample_image_size": [
+    288,
+    288
+  ],
+  "sample_image_mode": "RGB",
+  "skipped_datasets": [],
+  "dataset_instance_counts": {
+    "dongdaianh/museum-v2-1": 17,
+    "dongdaianh/museum-v2-2": 20,
+    "dongdaianh/museum-v2-3": 20,
+    "dongdaianh/museum-v2-4": 19,
+    "dongdaianh/museum-v2-5": 20,
+    "dongdaianh/museum-v2-6": 24,
+    "dongdaianh/museum-v2-metalcup": 1,
+    "dongdaianh/museum1": 7,
+    "dongdaianh/museum2": 8,
+    "dongdaianh/museum3": 16,
+    "dongdaianh/museum4": 30,
+    "dongdaianh/museum5": 29,
+    "dongdaianh/museum6": 19
+  },
+  "superclass_instance_counts": {
+    "ceramic_bowls": 16,
+    "ceramic_cups": 8,
+    "ceramic_plates": 7,
+    "ceramic_pots": 78,
+    "ceramic_vases": 120,
+    "metal_cups": 1
+  }
+}

@@ -1,0 +1,1033 @@
+import { useMemo, useState } from 'react';
+import {
+  Activity,
+  AlertTriangle,
+  ArrowUpRight,
+  BarChart3,
+  Camera,
+  CheckCircle2,
+  ExternalLink,
+  Flame,
+  Landmark,
+  Layers,
+  LogOut,
+  Menu,
+  QrCode,
+  Search,
+  ShieldAlert,
+  Ticket,
+  Users,
+  X,
+} from 'lucide-react';
+import {
+  Area,
+  AreaChart,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import {
+  ADMIN_DEMO_CREDENTIALS,
+  HOURLY_TRAFFIC_DATA,
+  INITIAL_CONSERVATION_ALERTS,
+  INITIAL_TICKET_RECORDS,
+  SECURITY_CAMERAS,
+  TICKET_TIER_BREAKDOWN,
+  WEEKLY_TICKET_SALES,
+  ZONE_CROWD_DATA,
+  type ConservationAlertLog,
+  type TicketCheckinStatus,
+  type TicketOrderRecord,
+  type ZoneCrowdItem,
+} from './adminMockData';
+
+type AdminTab = 'traffic' | 'ticketing' | 'security';
+
+interface AdminDashboardProps {
+  onLogout: () => void;
+  onBackToVisitor: () => void;
+}
+
+const ADMIN_NAV_ITEMS: { id: AdminTab; label: string; subtitle: string; icon: React.ReactNode }[] = [
+  {
+    id: 'traffic',
+    label: 'Lưu lượng & Bản đồ nhiệt',
+    subtitle: 'Theo dõi mật độ 5 khu vực',
+    icon: <Activity className="w-4 h-4" aria-hidden="true" />,
+  },
+  {
+    id: 'ticketing',
+    label: 'Kiểm soát & Thống kê Vé',
+    subtitle: 'Doanh thu · Hạng vé · Soát QR',
+    icon: <Ticket className="w-4 h-4" aria-hidden="true" />,
+  },
+  {
+    id: 'security',
+    label: 'An ninh Hiện vật',
+    subtitle: 'Vùng bảo vệ 80 cm · Cảnh báo',
+    icon: <ShieldAlert className="w-4 h-4" aria-hidden="true" />,
+  },
+];
+
+export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProps) {
+  const [activeTab, setActiveTab] = useState<AdminTab>('traffic');
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  // Traffic & Camera Heatmap state
+  const [selectedZone, setSelectedZone] = useState<ZoneCrowdItem>(ZONE_CROWD_DATA[1]);
+  const [areaFilter, setAreaFilter] = useState<'ALL' | 'Khu A' | 'Khu B' | 'Khu C'>('ALL');
+  const [showHeatmapLayer, setShowHeatmapLayer] = useState(true);
+  const [showHotspotLabels, setShowHotspotLabels] = useState(true);
+
+  // Ticketing control table state
+  const [ticketRecords, setTicketRecords] = useState<TicketOrderRecord[]>(INITIAL_TICKET_RECORDS);
+  const [ticketSearch, setTicketSearch] = useState('');
+  const [ticketStatusFilter, setTicketStatusFilter] = useState<'Tất cả' | TicketCheckinStatus>('Tất cả');
+
+  // Security alert acknowledgement state
+  const [alerts, setAlerts] = useState<ConservationAlertLog[]>(INITIAL_CONSERVATION_ALERTS);
+
+  const totalCurrentVisitors = useMemo(
+    () => ZONE_CROWD_DATA.reduce((sum, z) => sum + z.currentVisitors, 0),
+    []
+  );
+  const totalCapacity = useMemo(
+    () => ZONE_CROWD_DATA.reduce((sum, z) => sum + z.capacity, 0),
+    []
+  );
+  const avgOccupancyPct = Math.round((totalCurrentVisitors / totalCapacity) * 100);
+  const overloadedZones = ZONE_CROWD_DATA.filter((z) => z.occupancyPct >= 80);
+
+  const totalSoldToday = useMemo(
+    () => TICKET_TIER_BREAKDOWN.reduce((sum, t) => sum + t.ticketsSold, 0),
+    []
+  );
+  const totalRevenueToday = useMemo(
+    () => TICKET_TIER_BREAKDOWN.reduce((sum, t) => sum + t.revenueVnd, 0),
+    []
+  );
+  const checkedInCount = useMemo(
+    () => ticketRecords.filter((r) => r.status === 'Đã vào cổng').length,
+    [ticketRecords]
+  );
+
+  const filteredTickets = useMemo(() => {
+    const q = ticketSearch.trim().toLowerCase();
+    return ticketRecords.filter((row) => {
+      const matchStatus = ticketStatusFilter === 'Tất cả' || row.status === ticketStatusFilter;
+      if (!matchStatus) return false;
+      if (!q) return true;
+      return (
+        row.code.toLowerCase().includes(q) ||
+        row.visitorName.toLowerCase().includes(q) ||
+        row.tierLabel.toLowerCase().includes(q)
+      );
+    });
+  }, [ticketRecords, ticketSearch, ticketStatusFilter]);
+
+  const handleCheckInTicket = (code: string) => {
+    setTicketRecords((prev) =>
+      prev.map((row) => (row.code === code ? { ...row, status: 'Đã vào cổng' } : row))
+    );
+  };
+
+  const handleAcknowledgeAlert = (id: string) => {
+    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
+  };
+
+  const filteredZones = useMemo(
+    () =>
+      areaFilter === 'ALL'
+        ? ZONE_CROWD_DATA
+        : ZONE_CROWD_DATA.filter((z) => z.cameraAreaTag === areaFilter),
+    [areaFilter]
+  );
+
+  const renderCameraOverlay = (zone: ZoneCrowdItem, isLarge = false) => (
+    <>
+      <img
+        src={zone.cameraImage}
+        alt={`Camera ${zone.cameraId} — ${zone.name}`}
+        className="h-full w-full object-cover brightness-75 contrast-110"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/20 to-[#0F172A]/55"
+      />
+
+      {showHeatmapLayer && (
+        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
+          {zone.hotspots.map((spot) => {
+            const palette =
+              spot.level === 'high'
+                ? 'rgba(239, 68, 68, 0.72), rgba(249, 115, 22, 0.34) 48%, rgba(234, 179, 8, 0) 75%'
+                : spot.level === 'medium'
+                  ? 'rgba(245, 158, 11, 0.65), rgba(234, 179, 8, 0.28) 48%, rgba(34, 197, 94, 0) 75%'
+                  : 'rgba(34, 197, 94, 0.58), rgba(56, 189, 248, 0.22) 50%, rgba(34, 197, 94, 0) 75%';
+            const diameter = isLarge ? Math.round(spot.size * 1.45) : spot.size;
+            return (
+              <div
+                key={spot.id}
+                style={{
+                  left: `${spot.xPct}%`,
+                  top: `${spot.yPct}%`,
+                  width: `${diameter}px`,
+                  height: `${diameter}px`,
+                  transform: 'translate(-50%, -50%)',
+                  background: `radial-gradient(circle, ${palette})`,
+                  filter: 'blur(6px)',
+                }}
+                className="absolute rounded-full"
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {showHotspotLabels && (
+        <div className="absolute inset-0 pointer-events-none">
+          {zone.hotspots.map((spot) => (
+            <div
+              key={`${spot.id}-pin`}
+              style={{
+                left: `${spot.xPct}%`,
+                top: `${spot.yPct}%`,
+                transform: 'translate(-50%, -50%)',
+              }}
+              className="absolute flex items-center gap-1 rounded-full border border-white/25 bg-[#0F172A]/85 px-2 py-0.5 font-mono text-[10px] text-[#F8FAFC] shadow"
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  spot.level === 'high'
+                    ? 'bg-[#EF4444]'
+                    : spot.level === 'medium'
+                      ? 'bg-amber-400'
+                      : 'bg-[#22C55E]'
+                }`}
+              />
+              <span>{spot.count}</span>
+              {isLarge && (
+                <span className="hidden sm:inline text-[#CBD5E1] font-sans">· {spot.label}</span>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Camera HUD top */}
+      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A]/85 border border-white/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#F8FAFC]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+          {zone.cameraId} · {zone.fps} FPS
+        </span>
+        <span
+          className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
+            zone.occupancyPct >= 80
+              ? 'bg-[#EF4444] text-white'
+              : zone.occupancyPct >= 60
+                ? 'bg-amber-500 text-[#0F172A]'
+                : 'bg-[#22C55E] text-[#0F172A]'
+          }`}
+        >
+          {zone.occupancyPct}% · {zone.currentVisitors}/{zone.capacity}
+        </span>
+      </div>
+    </>
+  );
+
+  const sidebarContent = (
+    <div className="flex h-full flex-col justify-between bg-[#11192C] text-[#F8FAFC] border-r border-[#334155]">
+      <div className="p-5 space-y-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#22C55E] text-[#0F172A]">
+              <Landmark className="w-5 h-5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <div className="text-sm font-semibold truncate">VME Admin</div>
+              <div className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8] truncate">
+                Operations Portal
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileSidebarOpen(false)}
+            aria-label="Đóng thanh điều hướng"
+            className="lg:hidden inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#94A3B8] hover:text-white cursor-pointer"
+          >
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <nav aria-label="Điều hướng quản trị" className="space-y-1.5">
+          {ADMIN_NAV_ITEMS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setActiveTab(item.id);
+                  setMobileSidebarOpen(false);
+                }}
+                className={`w-full flex items-center gap-3 rounded-xl px-3.5 py-3 text-left transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  active
+                    ? 'bg-[#1E293B] text-[#F8FAFC] border border-[#475569]'
+                    : 'text-[#94A3B8] hover:bg-[#1E293B]/60 hover:text-[#F8FAFC] border border-transparent'
+                }`}
+              >
+                <span className={active ? 'text-[#22C55E]' : 'text-[#94A3B8]'}>{item.icon}</span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-semibold truncate">{item.label}</span>
+                  <span className="block text-[11px] text-[#94A3B8] truncate">{item.subtitle}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="p-5 border-t border-[#334155] space-y-3">
+        <div className="rounded-xl bg-[#1B2336] border border-[#334155] p-3 text-xs">
+          <div className="font-semibold text-[#F8FAFC] truncate">
+            {ADMIN_DEMO_CREDENTIALS.operatorName}
+          </div>
+          <div className="text-[11px] text-[#94A3B8] truncate">
+            {ADMIN_DEMO_CREDENTIALS.email}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={onBackToVisitor}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#475569] bg-[#1E293B] px-2.5 py-2 text-xs font-medium text-[#F8FAFC] hover:bg-[#334155] cursor-pointer"
+          >
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+            Du khách
+          </button>
+          <button
+            type="button"
+            onClick={onLogout}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/15 px-2.5 py-2 text-xs font-medium text-red-200 hover:bg-[#EF4444]/25 cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            Đăng xuất
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#0F172A] text-[#F8FAFC] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:block w-68 shrink-0">{sidebarContent}</aside>
+
+      {/* Mobile Drawer */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/70"
+            onClick={() => setMobileSidebarOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-72 max-w-full h-full">{sidebarContent}</div>
+        </div>
+      )}
+
+      {/* Main Operations Workspace */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Bar */}
+        <header className="sticky top-0 z-30 border-b border-[#334155] bg-[#0F172A]/95 backdrop-blur-md px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Mở menu quản trị"
+              className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#334155] bg-[#1B2336] text-[#F8FAFC] cursor-pointer"
+            >
+              <Menu className="w-5 h-5" aria-hidden="true" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="text-base sm:text-lg font-semibold text-[#F8FAFC] truncate">
+                {ADMIN_NAV_ITEMS.find((i) => i.id === activeTab)?.label}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 sm:px-3 py-1 font-mono text-[11px] text-[#22C55E]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
+              <span className="sm:hidden">Demo</span>
+              <span className="hidden sm:inline">UI Demo · Dữ liệu mô phỏng</span>
+            </span>
+          </div>
+        </header>
+
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6 max-w-7xl w-full mx-auto">
+          {/* TAB 1: VISITOR TRAFFIC & CROWD HEATMAP */}
+          {activeTab === 'traffic' && (
+            <>
+              {/* KPI Strip */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Khách đang tham quan</div>
+                  <div className="font-mono text-2xl font-semibold text-[#F8FAFC]">
+                    {totalCurrentVisitors}
+                  </div>
+                  <div className="text-[11px] text-[#22C55E] inline-flex items-center gap-1">
+                    <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                    Sức chứa chuẩn {totalCapacity} lượt
+                  </div>
+                </div>
+
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Tỉ lệ lấp đầy toàn khu</div>
+                  <div className="font-mono text-2xl font-semibold text-[#F8FAFC]">
+                    {avgOccupancyPct}%
+                  </div>
+                  <div className="text-[11px] text-[#94A3B8]">Theo dõi 5 phân khu VME</div>
+                </div>
+
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Khu vực tải cao nhất</div>
+                  <div className="font-mono text-2xl font-semibold text-amber-400">87%</div>
+                  <div className="text-[11px] text-[#CBD5E1] truncate">Sân Thủy đình Rối nước</div>
+                </div>
+
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Điểm cảnh báo (≥ 80%)</div>
+                  <div className="font-mono text-2xl font-semibold text-[#EF4444]">
+                    {overloadedZones.length} khu
+                  </div>
+                  <div className="text-[11px] text-[#CBD5E1]">Cần điều phối luồng khách</div>
+                </div>
+              </div>
+
+              {/* Camera Heatmap Grid per Museum Zone */}
+              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-5">
+                <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                  <div>
+                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC] inline-flex items-center gap-2">
+                      <Camera className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
+                      Camera Heat Map Theo Từng Khu Vực (5 Phân Khu)
+                    </h2>
+                    <p className="text-xs text-[#94A3B8]">
+                      Nhấn vào từng khung camera để phóng to bản đồ nhiệt và xem khuyến nghị điều phối hướng dẫn viên
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div
+                      role="group"
+                      aria-label="Lọc camera theo phân khu"
+                      className="flex flex-wrap gap-1.5"
+                    >
+                      {(
+                        [
+                          { id: 'ALL', label: 'Tất cả (5 khu)' },
+                          { id: 'Khu A', label: 'Khu A · Trống Đồng' },
+                          { id: 'Khu B', label: 'Khu B · Cánh Diều' },
+                          { id: 'Khu C', label: 'Khu C · Ngoài trời' },
+                        ] as const
+                      ).map((opt) => (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setAreaFilter(opt.id)}
+                          className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                            areaFilter === opt.id
+                              ? 'bg-[#22C55E] text-[#0F172A] font-semibold'
+                              : 'border border-[#334155] bg-[#0F172A] text-[#CBD5E1] hover:border-[#475569]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowHeatmapLayer((v) => !v)}
+                      aria-pressed={showHeatmapLayer}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                        showHeatmapLayer
+                          ? 'border-amber-400/60 bg-amber-500/15 text-amber-300'
+                          : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
+                      }`}
+                    >
+                      <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                      Lớp nhiệt
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setShowHotspotLabels((v) => !v)}
+                      aria-pressed={showHotspotLabels}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                        showHotspotLabels
+                          ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-sky-300'
+                          : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
+                      }`}
+                    >
+                      <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                      Cụm khách
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {filteredZones.map((zone) => {
+                    const active = selectedZone.id === zone.id;
+                    const barColor =
+                      zone.occupancyPct >= 80
+                        ? 'bg-[#EF4444]'
+                        : zone.occupancyPct >= 60
+                          ? 'bg-amber-400'
+                          : 'bg-[#22C55E]';
+
+                    return (
+                      <button
+                        key={zone.id}
+                        type="button"
+                        onClick={() => setSelectedZone(zone)}
+                        className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                          active
+                            ? 'border-[#22C55E] bg-[#1E293B] ring-1 ring-[#22C55E]/40'
+                            : 'border-[#334155] bg-[#0F172A]/80 hover:border-[#475569]'
+                        }`}
+                      >
+                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F172A]">
+                          {renderCameraOverlay(zone, false)}
+                        </div>
+
+                        <div className="p-3.5 space-y-2.5 w-full">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="text-sm font-semibold text-[#F8FAFC] truncate">
+                                {zone.name}
+                              </div>
+                              <div className="text-[11px] text-[#94A3B8] truncate">
+                                {zone.cameraLocation}
+                              </div>
+                            </div>
+                            <span
+                              className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold ${
+                                zone.occupancyPct >= 80
+                                  ? 'bg-[#EF4444]/20 text-red-300'
+                                  : zone.occupancyPct >= 60
+                                    ? 'bg-amber-500/20 text-amber-300'
+                                    : 'bg-[#22C55E]/20 text-[#22C55E]'
+                              }`}
+                            >
+                              {zone.status}
+                            </span>
+                          </div>
+
+                          <div className="h-1.5 rounded-full bg-[#272F42] overflow-hidden">
+                            <div
+                              className={`h-full ${barColor}`}
+                              style={{ width: `${zone.occupancyPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Enlarged Selected Camera Heatmap & Dispatch Inspector */}
+              <div className="grid lg:grid-cols-12 gap-6 items-start">
+                <div className="lg:col-span-7 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#22C55E]">
+                        Phân tích chi tiết · {selectedZone.cameraId}
+                      </span>
+                      <h3 className="text-base sm:text-lg font-semibold text-[#F8FAFC]">
+                        {selectedZone.name}
+                      </h3>
+                    </div>
+                    <div className="flex items-center gap-3 text-[11px] text-[#CBD5E1]">
+                      <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#22C55E]" /> Thấp (&lt;50%)
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Vừa (50–79%)
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" /> Đông (≥80%)
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#334155] bg-[#0F172A]">
+                    {renderCameraOverlay(selectedZone, true)}
+                  </div>
+
+                  <div className="grid sm:grid-cols-3 gap-2.5 text-xs">
+                    {selectedZone.hotspots.map((spot) => (
+                      <div
+                        key={spot.id}
+                        className="rounded-xl border border-[#334155] bg-[#0F172A] px-3 py-2.5 flex items-center justify-between gap-2"
+                      >
+                        <span className="text-[#CBD5E1] truncate">{spot.label}</span>
+                        <span className="font-mono font-semibold text-[#F8FAFC] shrink-0">
+                          {spot.count} khách
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Detail Dispatch Panel */}
+                <aside className="lg:col-span-5 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#334155] pb-3">
+                    <div>
+                      <span className="font-mono text-[11px] uppercase tracking-wider text-[#22C55E]">
+                        Chi tiết Điều phối Khu vực
+                      </span>
+                      <h3 className="text-lg font-semibold text-[#F8FAFC] mt-0.5">
+                        {selectedZone.name}
+                      </h3>
+                    </div>
+                    <ArrowUpRight className="w-5 h-5 text-[#94A3B8]" aria-hidden="true" />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="rounded-xl bg-[#0F172A] border border-[#334155] p-3">
+                      <div className="text-[#94A3B8]">Đang hiện diện</div>
+                      <div className="font-mono text-lg font-semibold text-[#F8FAFC] mt-0.5">
+                        {selectedZone.currentVisitors} / {selectedZone.capacity}
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#0F172A] border border-[#334155] p-3">
+                      <div className="text-[#94A3B8]">Thuyết minh viên</div>
+                      <div className="font-mono text-lg font-semibold text-[#F8FAFC] mt-0.5">
+                        {selectedZone.activeGuides} HDV
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#0F172A] border border-[#334155] p-3">
+                      <div className="text-[#94A3B8]">Thời gian lưu TB</div>
+                      <div className="font-mono text-sm font-semibold text-[#F8FAFC] mt-0.5">
+                        {selectedZone.avgStayMinutes} phút
+                      </div>
+                    </div>
+                    <div className="rounded-xl bg-[#0F172A] border border-[#334155] p-3">
+                      <div className="text-[#94A3B8]">Camera giám sát</div>
+                      <div className="font-mono text-sm font-semibold text-[#22C55E] mt-0.5">
+                        {selectedZone.cameraId}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl border border-[#475569] bg-[#1E293B] p-4 text-xs space-y-1.5">
+                    <div className="font-semibold text-[#F8FAFC]">Khuyến nghị vận hành:</div>
+                    <p className="text-[#CBD5E1] leading-relaxed">{selectedZone.recommendation}</p>
+                  </div>
+                </aside>
+              </div>
+
+              {/* Hourly Traffic AreaChart */}
+              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                      Lưu lượng Khách theo Khung giờ Mở cửa (08:30 – 17:30)
+                    </h2>
+                    <p className="text-xs text-[#94A3B8]">
+                      So sánh lượng khách hiện diện và số lượt check-in tại cổng theo giờ
+                    </p>
+                  </div>
+                  <span className="font-mono text-xs text-[#22C55E]">Cao điểm 14:30 · 562 khách</span>
+                </div>
+
+                <div className="h-72 w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={HOURLY_TRAFFIC_DATA}>
+                      <defs>
+                        <linearGradient id="visitorFlowGrad" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35} />
+                          <stop offset="95%" stopColor="#22C55E" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                      <XAxis dataKey="hour" stroke="#94A3B8" fontSize={12} />
+                      <YAxis stroke="#94A3B8" fontSize={12} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#0F172A',
+                          borderColor: '#475569',
+                          borderRadius: '10px',
+                          color: '#F8FAFC',
+                          fontSize: '12px',
+                        }}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="visitors"
+                        name="Khách hiện diện"
+                        stroke="#22C55E"
+                        strokeWidth={2}
+                        fill="url(#visitorFlowGrad)"
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="checkIns"
+                        name="Lượt Check-in QR"
+                        stroke="#38BDF8"
+                        strokeWidth={2}
+                        fillOpacity={0}
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* TAB 2: TICKETING CONTROL & SALES ANALYTICS */}
+          {activeTab === 'ticketing' && (
+            <>
+              {/* KPI Strip */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Tổng vé phát hành hôm nay</div>
+                  <div className="font-mono text-2xl font-semibold text-[#F8FAFC]">
+                    {totalSoldToday.toLocaleString('vi-VN')}
+                  </div>
+                  <div className="text-[11px] text-[#22C55E]">Theo 5 hạng vé VME</div>
+                </div>
+
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Doanh thu bán vé (ước tính)</div>
+                  <div className="font-mono text-2xl font-semibold text-[#22C55E]">
+                    {(totalRevenueToday / 1000000).toFixed(1)} tr ₫
+                  </div>
+                  <div className="text-[11px] text-[#94A3B8]">Chưa tính phụ thu thuyết minh</div>
+                </div>
+
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Đơn đã soát cổng QR</div>
+                  <div className="font-mono text-2xl font-semibold text-[#F8FAFC]">
+                    {checkedInCount}/{ticketRecords.length} đơn
+                  </div>
+                  <div className="text-[11px] text-[#CBD5E1]">Cập nhật tương tác tại bảng</div>
+                </div>
+
+                <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
+                  <div className="text-xs text-[#94A3B8]">Đoàn đặt HDV (≤30/đoàn)</div>
+                  <div className="font-mono text-2xl font-semibold text-[#F8FAFC]">
+                    {ticketRecords.filter((r) => r.hasGuide).length} đoàn
+                  </div>
+                  <div className="text-[11px] text-[#94A3B8]">200k VI · 300k Ngoại ngữ</div>
+                </div>
+              </div>
+
+              {/* Weekly Revenue Chart + Ticket Tier Breakdown */}
+              <div className="grid lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-7 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC] inline-flex items-center gap-2">
+                        <BarChart3 className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
+                        Thống kê Vé bán theo Ngày trong Tuần
+                      </h2>
+                      <p className="text-xs text-[#94A3B8]">
+                        Thứ Hai đóng cửa bảo trì định kỳ (0 vé) · Cuối tuần tăng cao nhờ Rối nước
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="h-72 w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={WEEKLY_TICKET_SALES}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                        <XAxis dataKey="day" stroke="#94A3B8" fontSize={12} />
+                        <YAxis stroke="#94A3B8" fontSize={12} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#0F172A',
+                            borderColor: '#475569',
+                            borderRadius: '10px',
+                            color: '#F8FAFC',
+                            fontSize: '12px',
+                          }}
+                        />
+                        <Bar
+                          dataKey="tickets"
+                          name="Số vé bán (lượt)"
+                          fill="#22C55E"
+                          radius={[6, 6, 0, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="lg:col-span-5 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                  <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                    Cơ cấu Theo Biểu giá Chính thức VME
+                  </h2>
+                  <div className="space-y-3.5">
+                    {TICKET_TIER_BREAKDOWN.map((item) => (
+                      <div key={item.tier} className="space-y-1.5 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-[#F8FAFC] truncate">{item.tier}</span>
+                          <span className="font-mono text-[#CBD5E1] shrink-0">
+                            {item.ticketsSold} vé ({item.sharePct}%)
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-[#272F42] overflow-hidden">
+                          <div
+                            className="h-full bg-[#22C55E]"
+                            style={{ width: `${item.sharePct}%` }}
+                          />
+                        </div>
+                        <div className="flex justify-between text-[11px] text-[#94A3B8]">
+                          <span>Đơn giá: {item.unitPriceLabel}</span>
+                          <span className="font-mono">
+                            {item.revenueVnd.toLocaleString('vi-VN')} ₫
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Interactive Ticket Control & QR Check-in Table */}
+              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                  <div>
+                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC] inline-flex items-center gap-2">
+                      <QrCode className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
+                      Kiểm soát Bán vé &amp; Soát QR Cổng vào
+                    </h2>
+                    <p className="text-xs text-[#94A3B8]">
+                      Nhân viên cổng soát vé theo mã QR hoặc tìm tên trưởng đoàn
+                    </p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="relative">
+                      <Search
+                        className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                        aria-hidden="true"
+                      />
+                      <label htmlFor="admin-ticket-search" className="sr-only">
+                        Tìm mã vé hoặc tên khách
+                      </label>
+                      <input
+                        id="admin-ticket-search"
+                        type="search"
+                        value={ticketSearch}
+                        onChange={(e) => setTicketSearch(e.target.value)}
+                        placeholder="Tìm mã vé, tên khách..."
+                        className="h-9 rounded-lg border border-[#475569] bg-[#0F172A] pl-9 pr-3 text-xs text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#22C55E] focus:outline-none"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap gap-1.5">
+                      {(['Tất cả', 'Chờ check-in', 'Đã vào cổng', 'Đã hủy'] as const).map(
+                        (st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => setTicketStatusFilter(st)}
+                            className={`rounded-lg px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors ${
+                              ticketStatusFilter === st
+                                ? 'bg-[#22C55E] text-[#0F172A] font-semibold'
+                                : 'border border-[#334155] bg-[#0F172A] text-[#CBD5E1] hover:border-[#475569]'
+                            }`}
+                          >
+                            {st}
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead>
+                      <tr className="border-b border-[#334155] text-[#94A3B8] font-mono uppercase text-[11px]">
+                        <th className="py-3 pr-4">Mã vé</th>
+                        <th className="py-3 pr-4">Khách / Đoàn</th>
+                        <th className="py-3 pr-4">Hạng vé</th>
+                        <th className="py-3 pr-4">Khung giờ</th>
+                        <th className="py-3 pr-4">SL</th>
+                        <th className="py-3 pr-4">Thành tiền</th>
+                        <th className="py-3 pr-4">Trạng thái</th>
+                        <th className="py-3 text-right">Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#334155]/70">
+                      {filteredTickets.map((row) => (
+                        <tr key={row.code} className="hover:bg-[#1E293B]/60">
+                          <td className="py-3 pr-4 font-mono text-[#F8FAFC] whitespace-nowrap">
+                            {row.code}
+                          </td>
+                          <td className="py-3 pr-4 text-[#F8FAFC] font-medium">
+                            {row.visitorName}
+                          </td>
+                          <td className="py-3 pr-4 text-[#CBD5E1] whitespace-nowrap">
+                            {row.tierLabel}
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-[#CBD5E1] whitespace-nowrap">
+                            {row.timeSlot}
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-[#F8FAFC]">{row.quantity}</td>
+                          <td className="py-3 pr-4 font-mono text-[#F8FAFC] whitespace-nowrap">
+                            {row.totalAmountVnd.toLocaleString('vi-VN')} ₫
+                          </td>
+                          <td className="py-3 pr-4 whitespace-nowrap">
+                            <span
+                              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                                row.status === 'Đã vào cổng'
+                                  ? 'bg-[#22C55E]/15 text-[#22C55E]'
+                                  : row.status === 'Chờ check-in'
+                                    ? 'bg-amber-500/15 text-amber-300'
+                                    : 'bg-[#EF4444]/15 text-red-300'
+                              }`}
+                            >
+                              {row.status}
+                            </span>
+                          </td>
+                          <td className="py-3 text-right whitespace-nowrap">
+                            {row.status === 'Chờ check-in' ? (
+                              <button
+                                type="button"
+                                onClick={() => handleCheckInTicket(row.code)}
+                                className="rounded-lg bg-[#22C55E] px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:bg-[#16A34A] transition-colors cursor-pointer"
+                              >
+                                Soát vé vào cổng
+                              </button>
+                            ) : (
+                              <span className="text-[11px] text-[#64748B]">—</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* TAB 3: ARTIFACT SECURITY & CONSERVATION MONITORING */}
+          {activeTab === 'security' && (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {SECURITY_CAMERAS.map((cam) => {
+                  const isWarn = cam.status === 'WARNING';
+                  return (
+                    <div
+                      key={cam.id}
+                      className={`rounded-2xl border p-4 space-y-3 ${
+                        isWarn
+                          ? 'border-[#EF4444]/60 bg-[#EF4444]/10'
+                          : 'border-[#334155] bg-[#1B2336]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#F8FAFC]">
+                          <Camera className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
+                          {cam.id}
+                        </span>
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
+                            isWarn
+                              ? 'bg-[#EF4444] text-white'
+                              : 'bg-[#22C55E]/20 text-[#22C55E]'
+                          }`}
+                        >
+                          {cam.status}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-sm font-semibold text-[#F8FAFC]">{cam.zoneName}</div>
+                        <div className="text-xs text-[#94A3B8] mt-0.5">{cam.artifactFocus}</div>
+                      </div>
+                      <div className="pt-2 border-t border-[#334155] flex items-center justify-between font-mono text-[11px] text-[#CBD5E1]">
+                        <span>Vành đai: {cam.perimeterCm} cm</span>
+                        <span>{cam.fps} FPS</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                      Nhật ký Nhắc nhở Nội quy Bảo tồn Hiện vật
+                    </h2>
+                    <p className="text-xs text-[#94A3B8]">
+                      Giám sát quy định Không chạm hiện vật &amp; Không bật đèn flash tại tủ kính
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3">
+                  {alerts.map((alert) => (
+                    <div
+                      key={alert.id}
+                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#334155] bg-[#0F172A]/70 p-4 text-xs"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[#94A3B8]">{alert.time}</span>
+                          <span className="font-mono text-[#22C55E]">{alert.cameraId}</span>
+                          <span
+                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold ${
+                              alert.severity === 'Cảnh báo'
+                                ? 'bg-[#EF4444]/20 text-red-300'
+                                : 'bg-amber-500/20 text-amber-300'
+                            }`}
+                          >
+                            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
+                            {alert.severity}
+                          </span>
+                        </div>
+                        <div className="font-semibold text-[#F8FAFC]">{alert.zoneName}</div>
+                        <p className="text-[#CBD5E1]">{alert.detail}</p>
+                      </div>
+
+                      <div className="shrink-0">
+                        {alert.acknowledged ? (
+                          <span className="inline-flex items-center gap-1.5 text-[#22C55E] font-medium">
+                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                            Đã tiếp nhận
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleAcknowledgeAlert(alert.id)}
+                            className="rounded-lg border border-[#475569] bg-[#1E293B] px-3 py-2 font-medium text-[#F8FAFC] hover:bg-[#334155] cursor-pointer"
+                          >
+                            Xác nhận đã xử lý
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

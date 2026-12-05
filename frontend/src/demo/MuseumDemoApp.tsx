@@ -1,0 +1,317 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Landmark, Lock, MapPin, Menu, Phone, Ticket, X } from 'lucide-react';
+import { ArtifactModal } from './ArtifactModal';
+import { GlobalChatbotWidget } from './GlobalChatbotWidget';
+import { ArtifactLookupPage } from './pages/ArtifactLookupPage';
+import { BookingPage } from './pages/BookingPage';
+import { CollectionPage } from './pages/CollectionPage';
+import { ExhibitionPage } from './pages/ExhibitionPage';
+import { HomePage } from './pages/HomePage';
+import { VisitInfoPage } from './pages/VisitInfoPage';
+import { VISITOR_ROUTES, type VisitorPageId } from './pages/visitorTypes';
+import { VME_INFO, type MuseumArtifact } from './vmeData';
+
+function resolveVisitorPageFromHash(): VisitorPageId {
+  if (typeof window === 'undefined') return 'home';
+  const rawHash = window.location.hash.replace(/^#/, '');
+  const matched = VISITOR_ROUTES.find((r) => {
+    const cleanTarget = r.hash.replace(/^#/, '');
+    return rawHash === cleanTarget || (r.id !== 'home' && rawHash.startsWith(cleanTarget));
+  });
+  return matched?.id ?? 'home';
+}
+
+const HEADER_NAV_IDS: VisitorPageId[] = [
+  'home',
+  'trung-bay',
+  'suu-tap',
+  'tra-cuu-co-vat',
+  'tham-quan',
+];
+
+interface MuseumDemoAppProps {
+  onOpenAdmin: () => void;
+}
+
+export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
+  const [activePage, setActivePage] = useState<VisitorPageId>(resolveVisitorPageFromHash);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeLang, setActiveLang] = useState<'VI' | 'EN' | 'FR'>('VI');
+  const [selectedArtifact, setSelectedArtifact] = useState<MuseumArtifact | null>(null);
+
+  // Global Multimodal Chatbot state — persists across every subpage
+  const [chatbotOpen, setChatbotOpen] = useState(false);
+  const [chatbotArtifact, setChatbotArtifact] = useState<MuseumArtifact | null>(null);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      if (
+        window.location.pathname.startsWith('/admin') ||
+        window.location.hash.startsWith('#/admin')
+      ) {
+        return;
+      }
+      setActivePage(resolveVisitorPageFromHash());
+    };
+    window.addEventListener('hashchange', syncFromUrl);
+    window.addEventListener('popstate', syncFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncFromUrl);
+      window.removeEventListener('popstate', syncFromUrl);
+    };
+  }, []);
+
+  const currentRouteMeta =
+    VISITOR_ROUTES.find((r) => r.id === activePage) ?? VISITOR_ROUTES[0];
+
+  useEffect(() => {
+    document.title = `${currentRouteMeta.pageTitle} — Bảo tàng Dân tộc học Việt Nam`;
+  }, [currentRouteMeta]);
+
+  const navigateToPage = useCallback((page: VisitorPageId) => {
+    const target = VISITOR_ROUTES.find((r) => r.id === page) ?? VISITOR_ROUTES[0];
+    window.location.hash = target.hash;
+    setActivePage(target.id);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const handleAskChatbotAboutArtifact = useCallback((artifact: MuseumArtifact) => {
+    setSelectedArtifact(null);
+    setChatbotArtifact(artifact);
+    setChatbotOpen(true);
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] text-[#09090B] flex flex-col selection:bg-[#18181B] selection:text-white">
+      {/* Persistent Sticky Header */}
+      <header className="sticky top-0 z-30 border-b border-[#E4E4E7] bg-[#FAFAFA]/94 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 sm:h-20 items-center justify-between gap-4">
+            <button
+              type="button"
+              onClick={() => navigateToPage('home')}
+              className="flex items-center gap-3 min-w-0 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded-lg p-1"
+            >
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#18181B] text-white shadow-xs">
+                <Landmark className="w-5 h-5" aria-hidden="true" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-serif text-base sm:text-lg font-semibold tracking-tight text-[#09090B] truncate">
+                  {VME_INFO.brand}
+                </span>
+                <span className="block font-mono text-[10px] uppercase tracking-widest text-[#78350F]">
+                  {VME_INFO.shortCode}
+                </span>
+              </span>
+            </button>
+
+            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-6">
+              {HEADER_NAV_IDS.map((id) => {
+                const route = VISITOR_ROUTES.find((r) => r.id === id)!;
+                const active = activePage === route.id;
+                return (
+                  <button
+                    key={route.id}
+                    type="button"
+                    aria-current={active ? 'page' : undefined}
+                    onClick={() => navigateToPage(route.id)}
+                    className={`relative py-2 text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded ${
+                      active
+                        ? 'font-semibold text-[#09090B]'
+                        : 'font-medium text-[#475569] hover:text-[#09090B]'
+                    }`}
+                  >
+                    {route.label}
+                    {active && (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-[#78350F]"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="hidden md:flex items-center gap-3">
+              <div
+                role="group"
+                aria-label="Ngôn ngữ trưng bày"
+                className="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-white p-0.5 text-xs font-mono"
+              >
+                {(['VI', 'EN', 'FR'] as const).map((lang) => (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setActiveLang(lang)}
+                    className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+                      activeLang === lang
+                        ? 'bg-[#18181B] text-white font-semibold'
+                        : 'text-[#475569] hover:text-[#09090B]'
+                    }`}
+                  >
+                    {lang}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigateToPage('dat-ve')}
+                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2 ${
+                  activePage === 'dat-ve'
+                    ? 'bg-[#78350F] text-white'
+                    : 'bg-[#18181B] text-white hover:opacity-90'
+                }`}
+              >
+                <Ticket className="w-4 h-4" aria-hidden="true" />
+                Đặt vé
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+              aria-expanded={mobileMenuOpen}
+              className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#18181B] cursor-pointer"
+            >
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Menu className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-[#E4E4E7] bg-white px-4 py-4 space-y-1.5">
+            {VISITOR_ROUTES.map((route) => {
+              const active = activePage === route.id;
+              return (
+                <button
+                  key={route.id}
+                  type="button"
+                  onClick={() => navigateToPage(route.id)}
+                  className={`w-full text-left block rounded-lg px-3 py-2.5 text-sm transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-[#18181B] text-white font-semibold'
+                      : 'text-[#18181B] font-medium hover:bg-[#F4F4F5]'
+                  }`}
+                >
+                  {route.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </header>
+
+      {/* Active Visitor Subpage */}
+      <main className="flex-1">
+        {activePage === 'home' && (
+          <HomePage
+            onNavigate={navigateToPage}
+            onSelectArtifact={setSelectedArtifact}
+            onOpenChatbot={() => setChatbotOpen(true)}
+          />
+        )}
+        {activePage === 'trung-bay' && <ExhibitionPage onNavigate={navigateToPage} />}
+        {activePage === 'suu-tap' && (
+          <CollectionPage
+            onNavigate={navigateToPage}
+            onSelectArtifact={setSelectedArtifact}
+          />
+        )}
+        {activePage === 'tra-cuu-co-vat' && (
+          <ArtifactLookupPage
+            onNavigate={navigateToPage}
+            onSelectArtifact={setSelectedArtifact}
+            onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
+          />
+        )}
+        {activePage === 'dat-ve' && <BookingPage onNavigate={navigateToPage} />}
+        {activePage === 'tham-quan' && <VisitInfoPage onNavigate={navigateToPage} />}
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-[#E4E4E7] bg-[#18181B] text-zinc-300">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div className="space-y-3">
+              <div className="flex items-center gap-2.5 text-white">
+                <Landmark className="w-5 h-5 text-amber-300" aria-hidden="true" />
+                <span className="font-serif text-lg font-semibold">{VME_INFO.brand}</span>
+              </div>
+              <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+                Cổng thông tin &amp; dịch vụ thông minh dành riêng cho Du khách Bảo tàng Dân tộc học Việt Nam (chế độ UI Demo).
+              </p>
+            </div>
+
+            <div className="space-y-2.5 text-xs sm:text-sm">
+              <div className="font-semibold text-white">Thông tin liên hệ Bảo tàng</div>
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <span>{VME_INFO.address}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
+                <span>{VME_INFO.phone}</span>
+              </div>
+              <div className="text-zinc-400">Email: {VME_INFO.email}</div>
+            </div>
+
+            <div className="space-y-2.5 text-xs sm:text-sm">
+              <div className="font-semibold text-white">Các trang chức năng</div>
+              <div className="grid grid-cols-2 gap-2">
+                {VISITOR_ROUTES.map((route) => (
+                  <button
+                    key={route.id}
+                    type="button"
+                    onClick={() => navigateToPage(route.id)}
+                    className="text-left text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    {route.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={onOpenAdmin}
+                  className="inline-flex items-center gap-1.5 text-left text-amber-300 hover:text-amber-200 transition-colors cursor-pointer"
+                >
+                  <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Cổng Quản trị</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-10 pt-6 pb-12 sm:pb-0 sm:pr-52 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+            <span>VME-SmartAI • Cổng Du khách Đa trang</span>
+            <span>Dữ liệu tham chiếu từ vme.org.vn</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Global Artifact Detail Modal (z-50) */}
+      <ArtifactModal
+        artifact={selectedArtifact}
+        onClose={() => setSelectedArtifact(null)}
+        onAskChatbot={handleAskChatbotAboutArtifact}
+      />
+
+      {/* Global Multimodal Chatbot + Voice-to-Text (z-40) — available on every visitor page */}
+      <GlobalChatbotWidget
+        isOpen={chatbotOpen}
+        onToggle={() => setChatbotOpen((v) => !v)}
+        onClose={() => setChatbotOpen(false)}
+        currentPageLabel={currentRouteMeta.pageTitle}
+        attachedArtifact={chatbotArtifact}
+        onClearAttachedArtifact={() => setChatbotArtifact(null)}
+      />
+    </div>
+  );
+}

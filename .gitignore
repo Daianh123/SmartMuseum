@@ -1,0 +1,26 @@
+# Dependencies & builds
+node_modules/
+frontend/dist/
+*.local
+*.log
+
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+backend/.venv/
+
+# Secrets & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Local agent skill caches
+.agents/
+
+# Large model checkpoints (kept locally in ml/outputs/)
+ml/outputs/*.pt
+ml/outputs/*.pth
+*.ckpt
