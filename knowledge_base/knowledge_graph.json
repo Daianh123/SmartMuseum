@@ -1,0 +1,955 @@
+{
+  "metadata": {
+    "version": "2.0.0",
+    "node_count": 50,
+    "edge_count": 89,
+    "node_types": [
+      "Activity",
+      "Artifact",
+      "Category",
+      "EthnicGroup",
+      "ExhibitionSpace",
+      "LanguageFamily",
+      "Museum",
+      "Superclass"
+    ],
+    "relation_types": [
+      "BELONGS_TO_ETHNIC",
+      "DISPLAYED_IN",
+      "ETHNIC_IN_LANGUAGE_FAMILY",
+      "HAS_CATEGORY",
+      "HAS_SPACE",
+      "HOSTED_AT",
+      "ORGANIZES_BY",
+      "SIMILAR_CRAFT_TO"
+    ]
+  },
+  "nodes": [
+    {
+      "id": "vme-museum",
+      "type": "Museum",
+      "label": "Bảo tàng Dân tộc học Việt Nam",
+      "address": "Đường Nguyễn Văn Huyên, Nghĩa Đô, Hà Nội",
+      "hours": "08:30 – 17:30 hằng ngày"
+    },
+    {
+      "id": "act-water-puppetry",
+      "type": "Activity",
+      "label": "Múa rối nước dân gian cuối tuần",
+      "schedule": "Thứ Bảy & Chủ nhật"
+    },
+    {
+      "id": "trong-dong",
+      "type": "ExhibitionSpace",
+      "label": "Tòa Trống Đồng",
+      "subtitle": "Các dân tộc Việt Nam — Đại gia đình 54 dân tộc"
+    },
+    {
+      "id": "canh-dieu",
+      "type": "ExhibitionSpace",
+      "label": "Tòa Cánh Diều",
+      "subtitle": "Các dân tộc Đông Nam Á & Thế giới"
+    },
+    {
+      "id": "vuon-kien-truc",
+      "type": "ExhibitionSpace",
+      "label": "Vườn Kiến trúc Dân gian",
+      "subtitle": "10 công trình truyền thống nguyên bản giữa không gian xanh"
+    },
+    {
+      "id": "nam-a",
+      "type": "LanguageFamily",
+      "label": "Ngữ hệ Nam Á",
+      "groups": "Nhóm Việt – Mường & Môn – Khơ-me"
+    },
+    {
+      "id": "thai-kadai",
+      "type": "LanguageFamily",
+      "label": "Ngữ hệ Thái – Kađai",
+      "groups": "Nhóm Tày – Thái & Nhóm Kađai"
+    },
+    {
+      "id": "hmong-dao",
+      "type": "LanguageFamily",
+      "label": "Ngữ hệ Hmông – Dao",
+      "groups": "Nhóm Hmông – Dao"
+    },
+    {
+      "id": "han-tang",
+      "type": "LanguageFamily",
+      "label": "Ngữ hệ Hán – Tạng",
+      "groups": "Nhóm Hán & Nhóm Tạng – Miến"
+    },
+    {
+      "id": "nam-dao",
+      "type": "LanguageFamily",
+      "label": "Ngữ hệ Nam Đảo",
+      "groups": "Nhóm Nam Đảo"
+    },
+    {
+      "id": "sach-la-buong",
+      "type": "Artifact",
+      "label": "Sách lá buông của người Khơ-me",
+      "catalog_code": "VME-ARM-01",
+      "vision_class_id": "vme_sach_la_buong_khome"
+    },
+    {
+      "id": "eth-kho-me",
+      "type": "EthnicGroup",
+      "label": "Khơ-me"
+    },
+    {
+      "id": "cat-di-san-tri-thuc",
+      "type": "Category",
+      "label": "Di sản & Tri thức"
+    },
+    {
+      "id": "lich-doi-muong",
+      "type": "Artifact",
+      "label": "Lịch Đoi của người Mường",
+      "catalog_code": "VME-ARM-02",
+      "vision_class_id": "vme_lich_doi_muong"
+    },
+    {
+      "id": "eth-muong",
+      "type": "EthnicGroup",
+      "label": "Mường"
+    },
+    {
+      "id": "trong-paranung",
+      "type": "Artifact",
+      "label": "Trống Paranưng của người Chăm",
+      "catalog_code": "VME-MUS-03",
+      "vision_class_id": "vme_trong_paranung_cham"
+    },
+    {
+      "id": "eth-cham",
+      "type": "EthnicGroup",
+      "label": "Chăm"
+    },
+    {
+      "id": "cat-nhac-cu-tin-nguong",
+      "type": "Category",
+      "label": "Nhạc cụ & Tín ngưỡng"
+    },
+    {
+      "id": "tranh-dong-ho",
+      "type": "Artifact",
+      "label": "Tranh Đông Hồ “Em bé ôm cá chép”",
+      "catalog_code": "VME-FOLK-04",
+      "vision_class_id": "vme_tranh_dong_ho"
+    },
+    {
+      "id": "eth-viet-kinh",
+      "type": "EthnicGroup",
+      "label": "Việt (Kinh)"
+    },
+    {
+      "id": "cat-nghe-thuat-dan-gian",
+      "type": "Category",
+      "label": "Nghệ thuật dân gian"
+    },
+    {
+      "id": "gui-so-tieng-ede",
+      "type": "Artifact",
+      "label": "Gùi có nắp của người Ê-Đê",
+      "catalog_code": "VME-CFT-05",
+      "vision_class_id": "vme_gui_co_nap_ede"
+    },
+    {
+      "id": "eth-e-de",
+      "type": "EthnicGroup",
+      "label": "Ê-đê"
+    },
+    {
+      "id": "cat-trang-phuc-dan-lat",
+      "type": "Category",
+      "label": "Trang phục & Đan lát"
+    },
+    {
+      "id": "ao-dai-dao-do",
+      "type": "Artifact",
+      "label": "Áo dài của người Dao đỏ",
+      "catalog_code": "VME-CFT-06",
+      "vision_class_id": "vme_ao_dai_dao_do"
+    },
+    {
+      "id": "eth-dao-do",
+      "type": "EthnicGroup",
+      "label": "Dao Đỏ"
+    },
+    {
+      "id": "bu-nhin-bana",
+      "type": "Artifact",
+      "label": "Bù nhìn hình vượn của người Bana",
+      "catalog_code": "VME-FOLK-07",
+      "vision_class_id": "vme_bu_nhin_bana"
+    },
+    {
+      "id": "eth-ba-na",
+      "type": "EthnicGroup",
+      "label": "Ba-na"
+    },
+    {
+      "id": "vay-hmong-hoa",
+      "type": "Artifact",
+      "label": "Váy của phụ nữ Hmông Hoa",
+      "catalog_code": "VME-CFT-08",
+      "vision_class_id": "vme_vay_hmong_hoa"
+    },
+    {
+      "id": "eth-hmong-hoa",
+      "type": "EthnicGroup",
+      "label": "Hmông Hoa"
+    },
+    {
+      "id": "do-bat-ca-co-tu",
+      "type": "Artifact",
+      "label": "Đó bắt cá bống của người Cơ-tu",
+      "catalog_code": "VME-TOL-09",
+      "vision_class_id": "vme_do_bat_ca_co_tu"
+    },
+    {
+      "id": "eth-co-tu",
+      "type": "EthnicGroup",
+      "label": "Cơ-tu"
+    },
+    {
+      "id": "goi-co-tu",
+      "type": "Artifact",
+      "label": "Gối của người Cơ-tu",
+      "catalog_code": "VME-CFT-10",
+      "vision_class_id": "vme_goi_co_tu"
+    },
+    {
+      "id": "ong-dung-ten-co-tu",
+      "type": "Artifact",
+      "label": "Ống đựng tên của người Cơ-tu",
+      "catalog_code": "VME-TOL-11",
+      "vision_class_id": "vme_ong_dung_ten_co_tu"
+    },
+    {
+      "id": "vay-gie-trieng",
+      "type": "Artifact",
+      "label": "Váy của phụ nữ Gié-Triêng",
+      "catalog_code": "VME-CFT-12",
+      "vision_class_id": "vme_vay_gie_trieng"
+    },
+    {
+      "id": "eth-gie-trieng",
+      "type": "EthnicGroup",
+      "label": "Gié-Triêng"
+    },
+    {
+      "id": "long-ga-pa-then",
+      "type": "Artifact",
+      "label": "Lồng đựng gà xin dâu của người Pà Thẻn",
+      "catalog_code": "VME-CFT-13",
+      "vision_class_id": null
+    },
+    {
+      "id": "eth-pa-then",
+      "type": "EthnicGroup",
+      "label": "Pà Thẻn"
+    },
+    {
+      "id": "gio-thoc-bru-van-kieu",
+      "type": "Artifact",
+      "label": "Giỏ đựng thóc giống của người Bru-Vân Kiều",
+      "catalog_code": "VME-CFT-14",
+      "vision_class_id": "vme_gio_thoc_bru_van_kieu"
+    },
+    {
+      "id": "eth-bru-van-kieu",
+      "type": "EthnicGroup",
+      "label": "Bru – Vân Kiều"
+    },
+    {
+      "id": "mu-be-gai-dao-do",
+      "type": "Artifact",
+      "label": "Mũ đội đầu của bé gái Dao Đỏ",
+      "catalog_code": "VME-CFT-15",
+      "vision_class_id": "vme_mu_be_gai_dao_do"
+    },
+    {
+      "id": "gui-ba-ngan-gie-trieng",
+      "type": "Artifact",
+      "label": "Gùi ba ngăn của người Gié-Triêng",
+      "catalog_code": "VME-CFT-16",
+      "vision_class_id": "vme_gui_ba_ngan_gie_trieng"
+    },
+    {
+      "id": "tau-thuoc-brau",
+      "type": "Artifact",
+      "label": "Tẩu thuốc của người Brâu",
+      "catalog_code": "VME-TOL-17",
+      "vision_class_id": "vme_tau_thuoc_brau"
+    },
+    {
+      "id": "eth-brau",
+      "type": "EthnicGroup",
+      "label": "Brâu"
+    },
+    {
+      "id": "ceramic_vases",
+      "type": "Superclass",
+      "label": "Bình / Lọ gốm cổ",
+      "vision_class_count": 120
+    },
+    {
+      "id": "ceramic_pots",
+      "type": "Superclass",
+      "label": "Chum / Vò / Nồi gốm",
+      "vision_class_count": 78
+    },
+    {
+      "id": "ceramic_bowls",
+      "type": "Superclass",
+      "label": "Bát gốm cổ",
+      "vision_class_count": 16
+    },
+    {
+      "id": "ceramic_cups",
+      "type": "Superclass",
+      "label": "Chén / Cốc gốm",
+      "vision_class_count": 8
+    },
+    {
+      "id": "ceramic_plates",
+      "type": "Superclass",
+      "label": "Đĩa gốm trưng bày",
+      "vision_class_count": 7
+    },
+    {
+      "id": "metal_cups",
+      "type": "Superclass",
+      "label": "Cốc / Chén kim loại",
+      "vision_class_count": 1
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge-001",
+      "source": "vme-museum",
+      "relation": "HAS_SPACE",
+      "target": "trong-dong",
+      "fact": "Bảo tàng Dân tộc học Việt Nam có phân khu Tòa Trống Đồng (Các dân tộc Việt Nam — Đại gia đình 54 dân tộc)."
+    },
+    {
+      "id": "edge-002",
+      "source": "vme-museum",
+      "relation": "HAS_SPACE",
+      "target": "canh-dieu",
+      "fact": "Bảo tàng Dân tộc học Việt Nam có phân khu Tòa Cánh Diều (Các dân tộc Đông Nam Á & Thế giới)."
+    },
+    {
+      "id": "edge-003",
+      "source": "vme-museum",
+      "relation": "HAS_SPACE",
+      "target": "vuon-kien-truc",
+      "fact": "Bảo tàng Dân tộc học Việt Nam có phân khu Vườn Kiến trúc Dân gian (10 công trình truyền thống nguyên bản giữa không gian xanh)."
+    },
+    {
+      "id": "edge-004",
+      "source": "act-water-puppetry",
+      "relation": "HOSTED_AT",
+      "target": "vuon-kien-truc",
+      "fact": "Biểu diễn múa rối nước dân gian diễn ra vào Thứ Bảy & Chủ nhật trước Nhà Việt trong Vườn Kiến trúc."
+    },
+    {
+      "id": "edge-005",
+      "source": "vme-museum",
+      "relation": "ORGANIZES_BY",
+      "target": "nam-a",
+      "fact": "Trưng bày 54 dân tộc Việt Nam theo cấu trúc Ngữ hệ Nam Á (Nhóm Việt – Mường & Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-006",
+      "source": "vme-museum",
+      "relation": "ORGANIZES_BY",
+      "target": "thai-kadai",
+      "fact": "Trưng bày 54 dân tộc Việt Nam theo cấu trúc Ngữ hệ Thái – Kađai (Nhóm Tày – Thái & Nhóm Kađai)."
+    },
+    {
+      "id": "edge-007",
+      "source": "vme-museum",
+      "relation": "ORGANIZES_BY",
+      "target": "hmong-dao",
+      "fact": "Trưng bày 54 dân tộc Việt Nam theo cấu trúc Ngữ hệ Hmông – Dao (Nhóm Hmông – Dao)."
+    },
+    {
+      "id": "edge-008",
+      "source": "vme-museum",
+      "relation": "ORGANIZES_BY",
+      "target": "han-tang",
+      "fact": "Trưng bày 54 dân tộc Việt Nam theo cấu trúc Ngữ hệ Hán – Tạng (Nhóm Hán & Nhóm Tạng – Miến)."
+    },
+    {
+      "id": "edge-009",
+      "source": "vme-museum",
+      "relation": "ORGANIZES_BY",
+      "target": "nam-dao",
+      "fact": "Trưng bày 54 dân tộc Việt Nam theo cấu trúc Ngữ hệ Nam Đảo (Nhóm Nam Đảo)."
+    },
+    {
+      "id": "edge-010",
+      "source": "sach-la-buong",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-kho-me",
+      "fact": "Sách lá buông của người Khơ-me là hiện vật văn hóa của dân tộc Khơ-me."
+    },
+    {
+      "id": "edge-011",
+      "source": "eth-kho-me",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Khơ-me thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-012",
+      "source": "sach-la-buong",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Sách lá buông của người Khơ-me được trưng bày tại Tầng 2 · Tòa Trống Đồng · Khu trưng bày Khơ-me."
+    },
+    {
+      "id": "edge-013",
+      "source": "sach-la-buong",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-di-san-tri-thuc",
+      "fact": "Sách lá buông của người Khơ-me thuộc nhóm chuyên mục Di sản & Tri thức."
+    },
+    {
+      "id": "edge-014",
+      "source": "lich-doi-muong",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-muong",
+      "fact": "Lịch Đoi của người Mường là hiện vật văn hóa của dân tộc Mường."
+    },
+    {
+      "id": "edge-015",
+      "source": "eth-muong",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Mường thuộc Nam Á (Việt – Mường)."
+    },
+    {
+      "id": "edge-016",
+      "source": "lich-doi-muong",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Lịch Đoi của người Mường được trưng bày tại Tầng 1 · Tòa Trống Đồng · Không gian Mường, Thổ, Chứt."
+    },
+    {
+      "id": "edge-017",
+      "source": "lich-doi-muong",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-di-san-tri-thuc",
+      "fact": "Lịch Đoi của người Mường thuộc nhóm chuyên mục Di sản & Tri thức."
+    },
+    {
+      "id": "edge-018",
+      "source": "trong-paranung",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-cham",
+      "fact": "Trống Paranưng của người Chăm là hiện vật văn hóa của dân tộc Chăm."
+    },
+    {
+      "id": "edge-019",
+      "source": "eth-cham",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-dao",
+      "fact": "Dân tộc Chăm thuộc Nam Đảo."
+    },
+    {
+      "id": "edge-020",
+      "source": "trong-paranung",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Trống Paranưng của người Chăm được trưng bày tại Tầng 2 · Tòa Trống Đồng · Không gian Chăm, Hoa, Khơ-me."
+    },
+    {
+      "id": "edge-021",
+      "source": "trong-paranung",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-nhac-cu-tin-nguong",
+      "fact": "Trống Paranưng của người Chăm thuộc nhóm chuyên mục Nhạc cụ & Tín ngưỡng."
+    },
+    {
+      "id": "edge-022",
+      "source": "tranh-dong-ho",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-viet-kinh",
+      "fact": "Tranh Đông Hồ “Em bé ôm cá chép” là hiện vật văn hóa của dân tộc Việt (Kinh)."
+    },
+    {
+      "id": "edge-023",
+      "source": "eth-viet-kinh",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Việt (Kinh) thuộc Nam Á (Việt – Mường)."
+    },
+    {
+      "id": "edge-024",
+      "source": "tranh-dong-ho",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Tranh Đông Hồ “Em bé ôm cá chép” được trưng bày tại Tầng 1 · Tòa Trống Đồng · Không gian Người Việt."
+    },
+    {
+      "id": "edge-025",
+      "source": "tranh-dong-ho",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-nghe-thuat-dan-gian",
+      "fact": "Tranh Đông Hồ “Em bé ôm cá chép” thuộc nhóm chuyên mục Nghệ thuật dân gian."
+    },
+    {
+      "id": "edge-026",
+      "source": "gui-so-tieng-ede",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-e-de",
+      "fact": "Gùi có nắp của người Ê-Đê là hiện vật văn hóa của dân tộc Ê-đê."
+    },
+    {
+      "id": "edge-027",
+      "source": "eth-e-de",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-dao",
+      "fact": "Dân tộc Ê-đê thuộc Nam Đảo."
+    },
+    {
+      "id": "edge-028",
+      "source": "gui-so-tieng-ede",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Gùi có nắp của người Ê-Đê được trưng bày tại Tầng 2 · Tòa Trống Đồng · Không gian Nam Đảo."
+    },
+    {
+      "id": "edge-029",
+      "source": "gui-so-tieng-ede",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Gùi có nắp của người Ê-Đê thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-030",
+      "source": "ao-dai-dao-do",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-dao-do",
+      "fact": "Áo dài của người Dao đỏ là hiện vật văn hóa của dân tộc Dao Đỏ."
+    },
+    {
+      "id": "edge-031",
+      "source": "eth-dao-do",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "hmong-dao",
+      "fact": "Dân tộc Dao Đỏ thuộc Hmông – Dao."
+    },
+    {
+      "id": "edge-032",
+      "source": "ao-dai-dao-do",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Áo dài của người Dao đỏ được trưng bày tại Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao."
+    },
+    {
+      "id": "edge-033",
+      "source": "ao-dai-dao-do",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Áo dài của người Dao đỏ thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-034",
+      "source": "bu-nhin-bana",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-ba-na",
+      "fact": "Bù nhìn hình vượn của người Bana là hiện vật văn hóa của dân tộc Ba-na."
+    },
+    {
+      "id": "edge-035",
+      "source": "eth-ba-na",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Ba-na thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-036",
+      "source": "bu-nhin-bana",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Bù nhìn hình vượn của người Bana được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-037",
+      "source": "bu-nhin-bana",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-nhac-cu-tin-nguong",
+      "fact": "Bù nhìn hình vượn của người Bana thuộc nhóm chuyên mục Nhạc cụ & Tín ngưỡng."
+    },
+    {
+      "id": "edge-038",
+      "source": "vay-hmong-hoa",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-hmong-hoa",
+      "fact": "Váy của phụ nữ Hmông Hoa là hiện vật văn hóa của dân tộc Hmông Hoa."
+    },
+    {
+      "id": "edge-039",
+      "source": "eth-hmong-hoa",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "hmong-dao",
+      "fact": "Dân tộc Hmông Hoa thuộc Hmông – Dao."
+    },
+    {
+      "id": "edge-040",
+      "source": "vay-hmong-hoa",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Váy của phụ nữ Hmông Hoa được trưng bày tại Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao."
+    },
+    {
+      "id": "edge-041",
+      "source": "vay-hmong-hoa",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Váy của phụ nữ Hmông Hoa thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-042",
+      "source": "do-bat-ca-co-tu",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-co-tu",
+      "fact": "Đó bắt cá bống của người Cơ-tu là hiện vật văn hóa của dân tộc Cơ-tu."
+    },
+    {
+      "id": "edge-043",
+      "source": "eth-co-tu",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Cơ-tu thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-044",
+      "source": "do-bat-ca-co-tu",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Đó bắt cá bống của người Cơ-tu được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-045",
+      "source": "do-bat-ca-co-tu",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-di-san-tri-thuc",
+      "fact": "Đó bắt cá bống của người Cơ-tu thuộc nhóm chuyên mục Di sản & Tri thức."
+    },
+    {
+      "id": "edge-046",
+      "source": "goi-co-tu",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-co-tu",
+      "fact": "Gối của người Cơ-tu là hiện vật văn hóa của dân tộc Cơ-tu."
+    },
+    {
+      "id": "edge-047",
+      "source": "eth-co-tu",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Cơ-tu thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-048",
+      "source": "goi-co-tu",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Gối của người Cơ-tu được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-049",
+      "source": "goi-co-tu",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Gối của người Cơ-tu thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-050",
+      "source": "ong-dung-ten-co-tu",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-co-tu",
+      "fact": "Ống đựng tên của người Cơ-tu là hiện vật văn hóa của dân tộc Cơ-tu."
+    },
+    {
+      "id": "edge-051",
+      "source": "eth-co-tu",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Cơ-tu thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-052",
+      "source": "ong-dung-ten-co-tu",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Ống đựng tên của người Cơ-tu được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-053",
+      "source": "ong-dung-ten-co-tu",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-di-san-tri-thuc",
+      "fact": "Ống đựng tên của người Cơ-tu thuộc nhóm chuyên mục Di sản & Tri thức."
+    },
+    {
+      "id": "edge-054",
+      "source": "vay-gie-trieng",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-gie-trieng",
+      "fact": "Váy của phụ nữ Gié-Triêng là hiện vật văn hóa của dân tộc Gié-Triêng."
+    },
+    {
+      "id": "edge-055",
+      "source": "eth-gie-trieng",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Gié-Triêng thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-056",
+      "source": "vay-gie-trieng",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Váy của phụ nữ Gié-Triêng được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-057",
+      "source": "vay-gie-trieng",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Váy của phụ nữ Gié-Triêng thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-058",
+      "source": "long-ga-pa-then",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-pa-then",
+      "fact": "Lồng đựng gà xin dâu của người Pà Thẻn là hiện vật văn hóa của dân tộc Pà Thẻn."
+    },
+    {
+      "id": "edge-059",
+      "source": "eth-pa-then",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "hmong-dao",
+      "fact": "Dân tộc Pà Thẻn thuộc Hmông – Dao."
+    },
+    {
+      "id": "edge-060",
+      "source": "long-ga-pa-then",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Lồng đựng gà xin dâu của người Pà Thẻn được trưng bày tại Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao."
+    },
+    {
+      "id": "edge-061",
+      "source": "long-ga-pa-then",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-nhac-cu-tin-nguong",
+      "fact": "Lồng đựng gà xin dâu của người Pà Thẻn thuộc nhóm chuyên mục Nhạc cụ & Tín ngưỡng."
+    },
+    {
+      "id": "edge-062",
+      "source": "gio-thoc-bru-van-kieu",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-bru-van-kieu",
+      "fact": "Giỏ đựng thóc giống của người Bru-Vân Kiều là hiện vật văn hóa của dân tộc Bru – Vân Kiều."
+    },
+    {
+      "id": "edge-063",
+      "source": "eth-bru-van-kieu",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Bru – Vân Kiều thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-064",
+      "source": "gio-thoc-bru-van-kieu",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Giỏ đựng thóc giống của người Bru-Vân Kiều được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-065",
+      "source": "gio-thoc-bru-van-kieu",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-di-san-tri-thuc",
+      "fact": "Giỏ đựng thóc giống của người Bru-Vân Kiều thuộc nhóm chuyên mục Di sản & Tri thức."
+    },
+    {
+      "id": "edge-066",
+      "source": "mu-be-gai-dao-do",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-dao-do",
+      "fact": "Mũ đội đầu của bé gái Dao Đỏ là hiện vật văn hóa của dân tộc Dao Đỏ."
+    },
+    {
+      "id": "edge-067",
+      "source": "eth-dao-do",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "hmong-dao",
+      "fact": "Dân tộc Dao Đỏ thuộc Hmông – Dao."
+    },
+    {
+      "id": "edge-068",
+      "source": "mu-be-gai-dao-do",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Mũ đội đầu của bé gái Dao Đỏ được trưng bày tại Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao."
+    },
+    {
+      "id": "edge-069",
+      "source": "mu-be-gai-dao-do",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Mũ đội đầu của bé gái Dao Đỏ thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-070",
+      "source": "gui-ba-ngan-gie-trieng",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-gie-trieng",
+      "fact": "Gùi ba ngăn của người Gié-Triêng là hiện vật văn hóa của dân tộc Gié-Triêng."
+    },
+    {
+      "id": "edge-071",
+      "source": "eth-gie-trieng",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Gié-Triêng thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-072",
+      "source": "gui-ba-ngan-gie-trieng",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Gùi ba ngăn của người Gié-Triêng được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-073",
+      "source": "gui-ba-ngan-gie-trieng",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-trang-phuc-dan-lat",
+      "fact": "Gùi ba ngăn của người Gié-Triêng thuộc nhóm chuyên mục Trang phục & Đan lát."
+    },
+    {
+      "id": "edge-074",
+      "source": "tau-thuoc-brau",
+      "relation": "BELONGS_TO_ETHNIC",
+      "target": "eth-brau",
+      "fact": "Tẩu thuốc của người Brâu là hiện vật văn hóa của dân tộc Brâu."
+    },
+    {
+      "id": "edge-075",
+      "source": "eth-brau",
+      "relation": "ETHNIC_IN_LANGUAGE_FAMILY",
+      "target": "nam-a",
+      "fact": "Dân tộc Brâu thuộc Nam Á (Môn – Khơ-me)."
+    },
+    {
+      "id": "edge-076",
+      "source": "tau-thuoc-brau",
+      "relation": "DISPLAYED_IN",
+      "target": "trong-dong",
+      "fact": "Tẩu thuốc của người Brâu được trưng bày tại Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-077",
+      "source": "tau-thuoc-brau",
+      "relation": "HAS_CATEGORY",
+      "target": "cat-di-san-tri-thuc",
+      "fact": "Tẩu thuốc của người Brâu thuộc nhóm chuyên mục Di sản & Tri thức."
+    },
+    {
+      "id": "edge-078",
+      "source": "gui-so-tieng-ede",
+      "relation": "SIMILAR_CRAFT_TO",
+      "target": "gui-ba-ngan-gie-trieng",
+      "fact": "Đều là gùi đan mây tre truyền thống của cư dân Trường Sơn – Tây Nguyên."
+    },
+    {
+      "id": "edge-079",
+      "source": "gui-ba-ngan-gie-trieng",
+      "relation": "SIMILAR_CRAFT_TO",
+      "target": "gio-thoc-bru-van-kieu",
+      "fact": "Đều áp dụng kỹ thuật đan kín nan tre và hun khói bếp chống ẩm mọt."
+    },
+    {
+      "id": "edge-080",
+      "source": "vay-hmong-hoa",
+      "relation": "SIMILAR_CRAFT_TO",
+      "target": "vay-gie-trieng",
+      "fact": "Đều là trang phục váy nữ truyền thống dệt thủ công với hoa văn hình học đặc sắc."
+    },
+    {
+      "id": "edge-081",
+      "source": "ao-dai-dao-do",
+      "relation": "SIMILAR_CRAFT_TO",
+      "target": "mu-be-gai-dao-do",
+      "fact": "Cùng thuộc bộ sưu tập trang phục truyền thống của người Dao Đỏ."
+    },
+    {
+      "id": "edge-082",
+      "source": "do-bat-ca-co-tu",
+      "relation": "SIMILAR_CRAFT_TO",
+      "target": "goi-co-tu",
+      "fact": "Cùng do nghệ nhân đan lát người Cơ-tu chế tác từ mây tre rừng."
+    },
+    {
+      "id": "edge-083",
+      "source": "ong-dung-ten-co-tu",
+      "relation": "SIMILAR_CRAFT_TO",
+      "target": "goi-co-tu",
+      "fact": "Cùng nằm trong bộ sưu tập đan lát mây tre của người Cơ-tu."
+    },
+    {
+      "id": "edge-084",
+      "source": "ceramic_vases",
+      "relation": "DISPLAYED_IN",
+      "target": "canh-dieu",
+      "fact": "Nhóm Bình / Lọ gốm cổ (120 mẫu số hóa) liên kết trưng bày với Tòa Cánh Diều / Kho sưu tập."
+    },
+    {
+      "id": "edge-085",
+      "source": "ceramic_pots",
+      "relation": "DISPLAYED_IN",
+      "target": "canh-dieu",
+      "fact": "Nhóm Chum / Vò / Nồi gốm (78 mẫu số hóa) liên kết trưng bày với Tòa Cánh Diều / Kho sưu tập."
+    },
+    {
+      "id": "edge-086",
+      "source": "ceramic_bowls",
+      "relation": "DISPLAYED_IN",
+      "target": "canh-dieu",
+      "fact": "Nhóm Bát gốm cổ (16 mẫu số hóa) liên kết trưng bày với Tòa Cánh Diều / Kho sưu tập."
+    },
+    {
+      "id": "edge-087",
+      "source": "ceramic_cups",
+      "relation": "DISPLAYED_IN",
+      "target": "canh-dieu",
+      "fact": "Nhóm Chén / Cốc gốm (8 mẫu số hóa) liên kết trưng bày với Tòa Cánh Diều / Kho sưu tập."
+    },
+    {
+      "id": "edge-088",
+      "source": "ceramic_plates",
+      "relation": "DISPLAYED_IN",
+      "target": "canh-dieu",
+      "fact": "Nhóm Đĩa gốm trưng bày (7 mẫu số hóa) liên kết trưng bày với Tòa Cánh Diều / Kho sưu tập."
+    },
+    {
+      "id": "edge-089",
+      "source": "metal_cups",
+      "relation": "DISPLAYED_IN",
+      "target": "canh-dieu",
+      "fact": "Nhóm Cốc / Chén kim loại (1 mẫu số hóa) liên kết trưng bày với Tòa Cánh Diều / Kho sưu tập."
+    }
+  ]
+}

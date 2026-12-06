@@ -56,10 +56,10 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                 Hồ sơ Sưu tập Văn hóa
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
-                Bộ Sưu tập Hiện vật Dân tộc học
+                Bộ Sưu tập 17 Hiện vật Dân tộc học
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Tìm kiếm theo tên hiện vật, dân tộc, ngữ hệ hoặc dùng công cụ chụp ảnh để tra cứu nhanh tại tủ trưng bày.
+                Chọn từng hiện vật để mở trang giới thiệu đầy đủ ảnh và tư liệu gốc từ Bảo tàng Dân tộc học Việt Nam, hoặc quét ảnh cổ vật trực tiếp.
               </p>
             </div>
 
@@ -143,16 +143,20 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                 key={item.id}
                 className="group flex flex-col overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white transition-all duration-200 hover:shadow-lg hover:border-[#18181B]/30"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#E8ECF0]">
+                <button
+                  type="button"
+                  onClick={() => onSelectArtifact(item)}
+                  className="relative aspect-[4/3] overflow-hidden bg-[#F4F4F5] p-2 flex items-center justify-center cursor-pointer w-full"
+                >
                   <img
                     src={item.image}
                     alt={item.name}
-                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    className="max-h-full max-w-full object-contain rounded transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                   <span className="absolute top-3 left-3 rounded-md bg-white/95 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#18181B] shadow-xs">
                     {item.catalogCode}
                   </span>
-                </div>
+                </button>
 
                 <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
                   <div className="space-y-2">
@@ -162,7 +166,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                     <h2 className="font-serif text-lg font-semibold text-[#09090B] leading-snug">
                       {item.name}
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#475569] leading-relaxed line-clamp-2">
                       {item.shortNote}
                     </p>
                   </div>

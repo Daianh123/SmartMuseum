@@ -204,3 +204,159 @@ def api_vision_analyze(req: VisionRequest):
         image_name=req.image_name,
         image_base64=req.image_base64,
     )
+
+
+from fastapi import HTTPException, Request
+from vision_onnx import classify_image_bytes, decode_base64_image, get_vision_status
+
+
+@app.get("/api/vision/status")
+def api_vision_status():
+    return get_vision_status()
+
+
+@app.post("/api/vision/classify")
+async def api_vision_classify(request: Request):
+    raw_bytes: bytes | None = None
+    top_k = 5
+    content_type = (request.headers.get("content-type") or "").lower()
+
+    if "application/json" in content_type:
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON payload: {exc}") from exc
+        b64 = payload.get("image_base64")
+        if b64:
+            raw_bytes = decode_base64_image(str(b64))
+        top_k = int(payload.get("top_k", 5))
+    else:
+        form = await request.form()
+        uploaded = form.get("file")
+        if uploaded is not None and hasattr(uploaded, "read"):
+            raw_bytes = await uploaded.read()
+        elif form.get("image_base64"):
+            raw_bytes = decode_base64_image(str(form.get("image_base64")))
+        if form.get("top_k") is not None:
+            top_k = int(str(form.get("top_k")))
+
+    if not raw_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail="Missing image input. Provide multipart 'file' or JSON 'image_base64'.",
+        )
+
+    try:
+        return classify_image_bytes(raw_bytes, top_k=top_k)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Failed to classify image: {exc}") from exc
+
+
+import json as json_lib
+from fastapi.responses import Response
+from multimodal_chat import (
+    handle_multimodal_chat,
+    synthesize_speech_mp3,
+    transcribe_audio_bytes,
+)
+
+
+class ChatTtsRequest(BaseModel):
+    text: str = Field(..., min_length=1)
+    language: str = "VI"
+
+
+@app.post("/api/chat/multimodal")
+async def api_chat_multimodal(request: Request):
+    message = ""
+    language = "VI"
+    attached_artifact_id: Optional[str] = None
+    current_page: Optional[str] = None
+    history: list = []
+    image_bytes: bytes | None = None
+
+    content_type = (request.headers.get("content-type") or "").lower()
+    if "application/json" in content_type:
+        try:
+            payload = await request.json()
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON payload: {exc}") from exc
+        message = str(payload.get("message") or "")
+        language = str(payload.get("language") or "VI")
+        attached_artifact_id = payload.get("attached_artifact_id") or None
+        current_page = payload.get("current_page") or None
+        raw_hist = payload.get("history")
+        if isinstance(raw_hist, list):
+            history = raw_hist
+        b64 = payload.get("image_base64")
+        if b64:
+            image_bytes = decode_base64_image(str(b64))
+    else:
+        form = await request.form()
+        message = str(form.get("message") or "")
+        language = str(form.get("language") or "VI")
+        attached_artifact_id = str(form.get("attached_artifact_id") or "") or None
+        current_page = str(form.get("current_page") or "") or None
+        raw_hist = form.get("history")
+        if raw_hist:
+            try:
+                parsed = json_lib.loads(str(raw_hist))
+                if isinstance(parsed, list):
+                    history = parsed
+            except json_lib.JSONDecodeError:
+                history = []
+        uploaded = form.get("image") or form.get("file")
+        if uploaded is not None and hasattr(uploaded, "read"):
+            raw = await uploaded.read()
+            if raw:
+                image_bytes = raw
+        elif form.get("image_base64"):
+            image_bytes = decode_base64_image(str(form.get("image_base64")))
+
+    if not message.strip() and not image_bytes and not attached_artifact_id:
+        raise HTTPException(
+            status_code=400,
+            detail="Provide 'message', 'image', or 'attached_artifact_id'.",
+        )
+
+    try:
+        return handle_multimodal_chat(
+            message=message,
+            language=language,
+            attached_artifact_id=attached_artifact_id,
+            current_page=current_page,
+            history=history,
+            image_bytes=image_bytes,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Chat processing failed: {exc}") from exc
+
+
+@app.post("/api/chat/tts")
+async def api_chat_tts(req: ChatTtsRequest):
+    try:
+        mp3_bytes = await synthesize_speech_mp3(req.text, language=req.language)
+        return Response(content=mp3_bytes, media_type="audio/mpeg")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Speech synthesis failed: {exc}") from exc
+
+
+@app.post("/api/chat/stt")
+async def api_chat_stt(request: Request):
+    form = await request.form()
+    uploaded = form.get("audio") or form.get("file")
+    language = str(form.get("language") or "VI")
+    if uploaded is None or not hasattr(uploaded, "read"):
+        raise HTTPException(status_code=400, detail="Missing 'audio' file upload.")
+
+    raw_audio = await uploaded.read()
+    filename = getattr(uploaded, "filename", "audio.webm") or "audio.webm"
+    try:
+        transcript = transcribe_audio_bytes(raw_audio, language=language, filename=filename)
+        return {"text": transcript, "language": language}
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=f"Speech transcription failed: {exc}") from exc

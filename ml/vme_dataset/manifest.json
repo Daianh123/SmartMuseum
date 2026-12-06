@@ -1,0 +1,523 @@
+{
+  "total_classes": 17,
+  "total_images": 183,
+  "classes": [
+    {
+      "class_id": "vme_tranh_dong_ho",
+      "display_name": "Tranh Đông Hồ “Em bé ôm cá chép”",
+      "count": 13,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_005.jpg",
+        "img_006.jpg",
+        "img_007.jpg",
+        "img_008.jpg",
+        "img_009.jpg",
+        "img_010.jpg",
+        "img_011.jpg",
+        "img_012.jpg",
+        "img_013.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "local/curated",
+        "img_002.jpg": "local/curated",
+        "img_003.jpg": "local/curated",
+        "img_004.jpg": "local/curated",
+        "img_005.jpg": "local/curated",
+        "img_006.jpg": "local/curated",
+        "img_007.jpg": "local/curated",
+        "img_008.jpg": "local/curated",
+        "img_009.jpg": "local/curated",
+        "img_010.jpg": "local/curated",
+        "img_011.jpg": "local/curated",
+        "img_012.jpg": "local/curated",
+        "img_013.jpg": "local/curated"
+      }
+    },
+    {
+      "class_id": "vme_ao_dai_dao_do",
+      "display_name": "Áo dài của người Dao đỏ",
+      "count": 20,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_005.jpg",
+        "img_006.jpg",
+        "img_007.jpg",
+        "img_008.jpg",
+        "img_010.jpg",
+        "img_011.jpg",
+        "img_013.jpg",
+        "img_014.jpg",
+        "img_015.jpg",
+        "img_017.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_021.jpg",
+        "img_022.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "local/curated",
+        "img_002.jpg": "local/curated",
+        "img_003.jpg": "local/curated",
+        "img_004.jpg": "local/curated",
+        "img_005.jpg": "local/curated",
+        "img_006.jpg": "local/curated",
+        "img_007.jpg": "local/curated",
+        "img_008.jpg": "local/curated",
+        "img_010.jpg": "local/curated",
+        "img_011.jpg": "local/curated",
+        "img_013.jpg": "local/curated",
+        "img_014.jpg": "local/curated",
+        "img_015.jpg": "local/curated",
+        "img_017.jpg": "local/curated",
+        "img_018.jpg": "local/curated",
+        "img_019.jpg": "local/curated",
+        "img_020.jpg": "local/curated",
+        "img_021.jpg": "local/curated",
+        "img_022.jpg": "local/curated",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2025/11/18/ao-nguoi-dao-do.png"
+      }
+    },
+    {
+      "class_id": "vme_do_bat_ca_co_tu",
+      "display_name": "Đó bắt cá bống của người Cơ-tu",
+      "count": 22,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_005.jpg",
+        "img_006.jpg",
+        "img_007.jpg",
+        "img_008.jpg",
+        "img_010.jpg",
+        "img_011.jpg",
+        "img_012.jpg",
+        "img_013.jpg",
+        "img_014.jpg",
+        "img_015.jpg",
+        "img_016.jpg",
+        "img_017.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_021.jpg",
+        "img_022.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "local/curated",
+        "img_002.jpg": "local/curated",
+        "img_003.jpg": "local/curated",
+        "img_004.jpg": "local/curated",
+        "img_005.jpg": "local/curated",
+        "img_006.jpg": "local/curated",
+        "img_007.jpg": "local/curated",
+        "img_008.jpg": "https://maytrela.vn/uploads/918/conversions/dom-bat-ca-large.webp",
+        "img_010.jpg": "https://hiephoinuocmamtruyenthong.vn/wp-content/uploads/2025/11/nguoi-dan-phuc-tho-giu-hon-song-nuoc-qua-man-dap-sao-bat-ca-tren-song-tich-giang-20939-8.jpg",
+        "img_011.jpg": "https://daklakmuseum.vn/baotangdaklak/imgs/169595851860357.jpeg",
+        "img_012.jpg": "https://media.vov.vn/sites/default/files/styles/large_watermark/public/2022-09/ca_6.jpeg.jpg",
+        "img_013.jpg": "https://cdnphoto.dantri.com.vn/0XJFYtqiUuX4dwyo8LEm5J5Fj6c=/zoom/1200_630/2016/147738378247605-thumbnail-auto-crop-1477446533849.jpg",
+        "img_014.jpg": "https://media.vov.vn/sites/default/files/styles/large_watermark/public/2022-09/ca_9.jpeg.jpg",
+        "img_015.jpg": "https://media.vov.vn/sites/default/files/styles/large_watermark/public/2022-09/ca_5.jpeg.jpg",
+        "img_016.jpg": "https://daknong.1cdn.vn/thumbs/1200x630/2024/07/18/image.nhandan.vn-uploaded-2024-pgazsmztzsao-2024_07_17-_dong-bao-dan-toc-thieu-so-1427.jpg.webp",
+        "img_017.jpg": "https://cdn2.tuoitre.vn/471584752817336320/2025/11/19/base64-17635477147001805204453.jpeg",
+        "img_018.jpg": "https://img.freepik.com/premium-photo/fish-trap-village-wicker-craftsman-making-traditional-bamboo-fish-trap-weaving-from-bamboo-strips-old-house-thu-sy-trade-village-hung-yen-vietnam-traditional-artist-travel-concept_620624-14739.jpg?w=2000",
+        "img_019.jpg": "https://img.freepik.com/premium-photo/fish-trap-village-wicker-craftsman-making-traditional-bamboo-fish-trap-weaving-from-bamboo-strips-old-house-thu-sy-trade-village-hung-yen-vietnam-traditional-artist-travel-concept_620624-14680.jpg?w=2000",
+        "img_020.jpg": "https://img.freepik.com/premium-photo/view-vietnamese-craftsman-making-traditional-bamboo-fish-trap-weave-old-traditional-house-thu-sy-trade-village-hung-yen-vietnam_991182-13302.jpg",
+        "img_021.jpg": "https://media.istockphoto.com/id/943598144/photo/group-of-old-vietnamese-female-craftsman-making-the-traditional-bamboo-fish-trap-or-weave-at.jpg?s=612x612&w=0&k=20&c=mtUCmMb_dCl-DtvCF4H7PJo44P40zt3xR-Cdq04YLiE=",
+        "img_022.jpg": "https://img.freepik.com/premium-photo/fish-trap-village-wicker-craftsman-making-traditional-bamboo-fish-trap-weaving-from-bamboo-strips-old-house-thu-sy-trade-village-hung-yen-vietnam-traditional-artist-travel-concept_620624-14733.jpg",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2025/06/02/do-bat-ca-bong-cua-nguoi-co-tu.png"
+      }
+    },
+    {
+      "class_id": "vme_goi_co_tu",
+      "display_name": "Gối của người Cơ-tu",
+      "count": 15,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_006.jpg",
+        "img_007.jpg",
+        "img_008.jpg",
+        "img_009.jpg",
+        "img_015.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_021.jpg",
+        "img_022.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://imagevietnam.vnanet.vn/Upload/2020/12/18/18122020101532578-04_resize.JPG",
+        "img_002.jpg": "https://imagevietnam.vnanet.vn/Upload/2020/12/18/18122020101531905-02_resize.JPG",
+        "img_003.jpg": "https://down-vn.img.susercontent.com/file/vn-11134208-7r98o-lrz42lwny109e3",
+        "img_004.jpg": "https://down-vn.img.susercontent.com/file/vn-11134208-7r98o-lrz42lwnv7vd29",
+        "img_006.jpg": "https://thiennhienmoitruong.vn/upload2024/images/btv-t-phuong-2/164.jpg",
+        "img_007.jpg": "https://down-vn.img.susercontent.com/file/vn-11134208-7r98o-lrz42lwnttax3b",
+        "img_008.jpg": "https://down-vn.img.susercontent.com/file/dd0f6708c869987e0a4c50ddcb20bb2c",
+        "img_009.jpg": "https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-mbysrqrrn0lx66",
+        "img_015.jpg": "https://ttdn.vn/Uploads/Images/2023/11/2/5/6241-.jpg",
+        "img_018.jpg": "https://img2.tradewheel.com/uploads/images/products/5/8/best-seller-hand-woven-rattan-pillow-cushion1-0475458001634877327.jpg.webp",
+        "img_019.jpg": "https://vietnamdragonex.com/wp-content/uploads/2021/09/rattan-pillow-01.jpg",
+        "img_020.jpg": "https://img2.tradewheel.com/uploads/images/products/5/5/best-seller-hand-woven-rattan-pillow-cushion4-0879125001634877327.jpg",
+        "img_021.jpg": "https://sc04.alicdn.com/kf/Ac94b16b56de34922af5bc06c39d23f40S/258318448/Ac94b16b56de34922af5bc06c39d23f40S.jpg",
+        "img_022.jpg": "https://sc04.alicdn.com/kf/Ac7449fcbd95641f0a1480d2cd0d30046E/258318448/Ac7449fcbd95641f0a1480d2cd0d30046E.jpg",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2025/03/17/goi-cua-nguoi-co-tu.png"
+      }
+    },
+    {
+      "class_id": "vme_ong_dung_ten_co_tu",
+      "display_name": "Ống đựng tên của người Cơ-tu",
+      "count": 10,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_010.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_021.jpg",
+        "img_022.jpg",
+        "img_032.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://baodaklak.vn/file/fb9e3a03798789de0179a1704dea238e/old-data/dataimages/201812/original/images2719490_6A.jpg",
+        "img_002.jpg": "https://www.taybactre.com/wp-content/uploads/2025/05/z6646707048419_c76b31bd8d5fcb46ad83e9732ad958af.jpg",
+        "img_010.jpg": "https://vnn.1cdn.vn/2022/05/16/uploads-2022-th-c3-a1ng-205-ng-c3-a0y_13-ngoc-e1-ba-a2nh-204.jpg",
+        "img_018.jpg": "https://static.wixstatic.com/media/470772_d9afe48bdef24ff3af3d3dbce4651bad~mv2.jpeg/v1/fill/w_1280,h_1280,al_c,q_85,enc_avif,quality_auto/470772_d9afe48bdef24ff3af3d3dbce4651bad~mv2.jpeg",
+        "img_019.jpg": "https://d3j17a2r8lnfte.cloudfront.net/kas/2026/4/medium/WeLNyGFVAEyUS_eSLCFRubDa.jpeg",
+        "img_020.jpg": "https://dygtyjqp7pi0m.cloudfront.net/i/57148/46272882_2.jpg?v=8DA91E9693E13F0",
+        "img_021.jpg": "https://www.ima-usa.com/cdn/shop/products/ONJR23RAM14__11.jpg?v=1679083601",
+        "img_022.jpg": "https://i.ytimg.com/vi/SdjZoIuBXrU/maxresdefault.jpg",
+        "img_032.jpg": "http://cdgroup.com.vn/storage/app/media/uploaded-files/z4220384543669_f722512576a0e2cec97fbfe591effe98.jpg",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2025/02/28/ong-dung-ten-cua-nguoi-co-tu.png"
+      }
+    },
+    {
+      "class_id": "vme_vay_gie_trieng",
+      "display_name": "Váy của phụ nữ Gié-Triêng",
+      "count": 5,
+      "files": [
+        "img_005.jpg",
+        "img_010.jpg",
+        "img_013.jpg",
+        "img_022.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_005.jpg": "https://cf.shopee.vn/file/304a0f3716ac71f6f19b90ae957776f8",
+        "img_010.jpg": "https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m9v3gy1tib7o70",
+        "img_013.jpg": "https://vnn.1cdn.vn/2021/07/04/uploads-2021-th-c3-a1ng-207-ng-c3-a0y-204-trang-20phuc-20gie-20trieng-gie-20trieng-201.jpg",
+        "img_022.jpg": "https://static-images.vnncdn.net/files/publish/2023/10/28/w-hue-6111-1-93.jpg?width=1280&s=MgNX8gK99-weRD4B_azdaw",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2025/02/28/vay-cua-phu-nu-gie--trieng.png"
+      }
+    },
+    {
+      "class_id": "vme_lich_doi_muong",
+      "display_name": "Lịch Đoi của người Mường",
+      "count": 5,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_006.jpg",
+        "img_011.jpg",
+        "img_013.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://suckhoedoisong.qltns.mediacdn.vn/324455921873985536/2025/2/16/lich-tre-cua-nguoi-muong-co-gi-doc-dao-2-17397172546301370728628.jpg",
+        "img_002.jpg": "https://suckhoedoisong.qltns.mediacdn.vn/324455921873985536/2025/2/16/lich-tre-cua-nguoi-muong-co-gi-doc-dao-10-17397171967661167847236.jpg",
+        "img_006.jpg": "https://vnn.1cdn.vn/2025/02/17/uploads-2025-thang-2-ngay-17-1727940409650-6.jpg",
+        "img_011.jpg": "https://i.ytimg.com/vi/tsf0snMcvo4/maxresdefault.jpg",
+        "img_013.jpg": "https://storage-vnportal.vnpt.vn/vass/5927/FileQuanTriTinTuc/lich-doi-nguoi-muong-344546.png"
+      }
+    },
+    {
+      "class_id": "vme_trong_paranung_cham",
+      "display_name": "Trống Paranưng của người Chăm",
+      "count": 6,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_004.jpg",
+        "img_008.jpg",
+        "img_009.jpg",
+        "img_012.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://files.bienphong.com.vn/bbpmedia/media/1200/2025/10/7/42444209pm_77444202pm24a.jpg",
+        "img_002.jpg": "https://ss-images.saostar.vn/2018/10/12/3858678/trong-copy.jpg",
+        "img_004.jpg": "https://dotchuoinon.com/wp-content/uploads/2015/02/champa19.jpg?w=474&h=356",
+        "img_008.jpg": "https://dotchuoinon.com/wp-content/uploads/2015/07/kenxaranai_tre1bb91ng-paranc6b0ng1.jpg?w=474",
+        "img_009.jpg": "https://cdn-i.vtcnews.vn/resize/ma/upload/2023/07/13/paranung5-13364279.jpg",
+        "img_012.jpg": "https://vov4.vov.vn/sites/default/files/styles/large/public/2024-05/GHI+NANG+X.png"
+      }
+    },
+    {
+      "class_id": "vme_long_ga_pa_then",
+      "display_name": "Lồng đựng gà xin dâu của người Pà Thẻn",
+      "count": 0,
+      "files": [],
+      "sources": {}
+    },
+    {
+      "class_id": "vme_gio_thoc_bru_van_kieu",
+      "display_name": "Giỏ đựng thóc giống của người Bru-Vân Kiều",
+      "count": 19,
+      "files": [
+        "img_001.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_008.jpg",
+        "img_009.jpg",
+        "img_010.jpg",
+        "img_011.jpg",
+        "img_012.jpg",
+        "img_013.jpg",
+        "img_014.jpg",
+        "img_015.jpg",
+        "img_016.jpg",
+        "img_017.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_021.jpg",
+        "img_022.jpg",
+        "img_023.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://s1.storage.5giay.vn/image/2023/03/20230329_9f29c595033f75bbfd37a3872b8507cb_1680056556.jpg",
+        "img_003.jpg": "https://down-vn.img.susercontent.com/file/vn-11134211-7r98o-lq7l4hi7qpfbe1",
+        "img_004.jpg": "https://cf.shopee.vn/file/5df573eaa71455255d04b5cf89bf9522",
+        "img_008.jpg": "https://c8.alamy.com/comp/TRPN07/hcmc-vietnam-handmade-woven-bamboo-baskets-and-dishes-for-sale-in-street-market-TRPN07.jpg",
+        "img_009.jpg": "https://i.pinimg.com/736x/d2/cc/e3/d2cce3b55cd6cd86e333b36d06a4f060.jpg",
+        "img_010.jpg": "https://media.gettyimages.com/id/1300167672/photo/bamboo-woven-baskets-handmade.jpg?s=612x612&w=gi&k=20&c=MX2K8tFbufv49goY8yWSx1ZzHsZQN_fKuLIglTqgWLw=",
+        "img_011.jpg": "https://vinahugo.com/wp-content/uploads/2025/10/Vietnam-Traditional-Bamboo-Baskets-–-Handcrafted-Natural-Beauty-for-Daily-Life-Exportsss.jpeg",
+        "img_012.jpg": "https://s.alicdn.com/@sc04/kf/Ube99f2265d35493aad3463bb62866252h.jpg_960x960q80.jpg",
+        "img_013.jpg": "https://thumbs.dreamstime.com/b/skilled-ethnic-craftsman-hand-weaves-bamboo-basket-rural-vietnam-demonstrating-traditional-craftsmanship-self-448456217.jpg",
+        "img_014.jpg": "https://media.istockphoto.com/id/1414026556/photo/tradition-bamboo-baskets-of-vietnamese.jpg?s=1024x1024&w=is&k=20&c=WiV4pvHOsbn2vRFojaVl30gWK-eHNKzsUczR2wyuTrk=",
+        "img_015.jpg": "https://thumbs.dreamstime.com/b/there-many-hand-woven-bamboo-baskets-market-asia-vietnam-nha-trang-343304618.jpg",
+        "img_016.jpg": "https://thumbs.dreamstime.com/z/vintage-handwoven-bamboo-baskets-hanoi-vietnam-handmade-trays-set-against-woven-wall-105678025.jpg",
+        "img_017.jpg": "https://thumbs.dreamstime.com/b/traditional-asian-rattan-woven-wicker-baskets-containers-counter-street-market-vietnam-338870224.jpg?w=992",
+        "img_018.jpg": "https://vinahugo.com/wp-content/uploads/2025/10/Vietnam-Traditional-Bamboo-Baskets-–-Handcrafted-Natural-Beauty-for-Daily-Life-Exports.jpeg",
+        "img_019.jpg": "https://viettimecraft.com/wp-content/uploads/2017/09/MG_9224.jpg",
+        "img_020.jpg": "https://thumbs.dreamstime.com/z/order-to-make-basket-sawmill-worker-first-turned-m-long-sections-next-bamboo-segment-was-cut-step-above-many-190513747.jpg",
+        "img_021.jpg": "https://galaximex.com/wp-content/uploads/2020/06/GB-10-10-07-S3-768x768.jpg",
+        "img_022.jpg": "https://c8.alamy.com/comp/MBT14D/traditional-bamboo-baskets-at-traditional-house-in-southern-vietnam-MBT14D.jpg",
+        "img_023.jpg": "user_uploaded_supplement"
+      }
+    },
+    {
+      "class_id": "vme_mu_be_gai_dao_do",
+      "display_name": "Mũ đội đầu của bé gái Dao Đỏ",
+      "count": 8,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_011.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_022.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://baotuyenquang.com.vn/media/images/2021/03/img_20210326141726.jpg",
+        "img_002.jpg": "https://baophutho.vn/thumbnail/news/doc-dao-chiec-m-w720t0-di2502d189d5094356t3163l6-z62243228742651046db.webp",
+        "img_011.jpg": "https://i.ytimg.com/vi/In6hSB9ITCU/oar2.jpg?sqp=-oaymwEkCJUDENAFSFqQAgHyq4qpAxMIARUAAAAAJQAAyEI9AICiQ3gB&rs=AOn4CLDx_oqsY9n4b7Gob7l1JCeci29Gdg",
+        "img_018.jpg": "https://projectbly.com/assets/images/uploads/picture/filename/3843/large_75d85af2-7acd-4dde-8a79-dd3090d09d53.jpg",
+        "img_019.jpg": "https://images.squarespace-cdn.com/content/v1/6877603d4443d679e1e42e3c/19d371b5-2547-46e6-9d5c-bb041282b168/IMG_4273.JPG",
+        "img_020.jpg": "https://i.etsystatic.com/13445752/r/il/44da0a/4878476730/il_fullxfull.4878476730_bklo.jpg",
+        "img_022.jpg": "https://images.squarespace-cdn.com/content/v1/6877603d4443d679e1e42e3c/f285804f-872f-414d-9dd0-6a2dfb1982f9/IMG_4272.JPG",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2024/10/26/mu-em-be-dao-do.png"
+      }
+    },
+    {
+      "class_id": "vme_gui_ba_ngan_gie_trieng",
+      "display_name": "Gùi ba ngăn của người Gié-Triêng",
+      "count": 18,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_012.jpg",
+        "img_017.jpg",
+        "img_018.jpg",
+        "img_020.jpg",
+        "img_021.jpg",
+        "img_023.jpg",
+        "img_024.jpg",
+        "img_025.jpg",
+        "img_026.jpg",
+        "img_027.jpg",
+        "img_028.jpg",
+        "img_029.jpg",
+        "img_030.jpg",
+        "img_031.jpg",
+        "vme_official_01.jpg",
+        "vme_official_02.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://cdn.daidoanket.vn/w1200/uploaded/images/2025/10/20/69f06a66-def1-449d-b519-9d6982a0ef6b.jpg",
+        "img_002.jpg": "https://photo-baomoi.bmcdn.me/w700_r1/2025_06_12_23_52478042/2efc73befcf015ae4ce1.jpg",
+        "img_012.jpg": "https://vnn.1cdn.vn/2026/03/25/uploads-2026-thang-3-ngay-25-ngoc-chi-11.jpg",
+        "img_017.jpg": "https://galaximex.com/wp-content/uploads/2024/04/G240428.jpg",
+        "img_018.jpg": "https://thumbs.dreamstime.com/b/traditional-asian-rattan-woven-wicker-baskets-containers-counter-street-market-vietnam-338870224.jpg?w=992",
+        "img_020.jpg": "https://keico.com.vn/wp-content/uploads/2023/06/16-1-1000x1000.png",
+        "img_021.jpg": "https://keico.com.vn/wp-content/uploads/2023/06/26-1.png",
+        "img_023.jpg": "https://trangphucdien.vn/wp-content/uploads/2016/09/gui-tn.jpg",
+        "img_024.jpg": "https://dantra.vn/uploads/san-pham/khay-sot-cac-loai/gui/gui-tre-dan-toc-5.jpg",
+        "img_025.jpg": "https://down-vn.img.susercontent.com/file/vn-11134207-7ras8-m1u11cq4cehf5d",
+        "img_026.jpg": "https://down-vn.img.susercontent.com/file/vn-11134207-7r98o-lzsmycmd23dt9a",
+        "img_027.jpg": "https://dantra.vn/uploads/san-pham/khay-sot-cac-loai/gui/gui-dan-toc-9.jpg",
+        "img_028.jpg": "https://down-vn.img.susercontent.com/file/4b07d5401665109bcf9833588db9c0a3",
+        "img_029.jpg": "https://tretruchuyhoang.com/wp-content/uploads/2023/09/hinh-anh-gui-tre-tren-lung-nguoi-phu-nu.jpg",
+        "img_030.jpg": "https://dantra.vn/uploads/san-pham/khay-sot-cac-loai/gui/gui-dan-toc-7.jpg",
+        "img_031.jpg": "https://tretruchuyhoang.com/wp-content/uploads/2023/09/dan-gui-tre.jpg",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2024/09/25/gui-3-ngan1.png",
+        "vme_official_02.jpg": "https://vme.org.vn/content/uploads/cms/2024/09/25/gui-3-ngan2.png"
+      }
+    },
+    {
+      "class_id": "vme_sach_la_buong_khome",
+      "display_name": "Sách lá buông của người Khơ-me",
+      "count": 13,
+      "files": [
+        "img_002.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_005.jpg",
+        "img_009.jpg",
+        "img_015.jpg",
+        "img_016.jpg",
+        "img_017.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_021.jpg",
+        "vme_official_01.jpg",
+        "vme_official_02.jpg"
+      ],
+      "sources": {
+        "img_002.jpg": "https://khuongviet.com.vn/wp-content/uploads/2021/11/kinh-la-buong-121121-1218.jpeg",
+        "img_003.jpg": "https://media-cdn-v2.laodong.vn/Storage/NewsPortal/2022/4/23/1037272/71D0a470d334126a4b25-01.jpg",
+        "img_004.jpg": "https://imgnvsk.vnanet.vn/MediaUpload/Content/2024/09/27/screenshot-2024-09-27-19320727-19-39-22.png",
+        "img_005.jpg": "https://images.baoangiang.com.vn/image/fckeditor/upload/2024/20241014/images/A8.jpg",
+        "img_009.jpg": "https://thoidai.com.vn/stores/news_dataimages/2023/052023/07/07/981118431048a90f135f4575f2de3815.jpg?rt=20230507074744",
+        "img_015.jpg": "https://static-images.vnncdn.net/vps_images_publish/000001/00000Q/2025/4/20/preserving-khmer-palm-leaf-scripture-in-an-giang-province-355b300d910649d8b9f9d84ec1f2b2b4-8524.jpg?width=0&s=w4_OlO-IV0DaTcD4RL7KcA",
+        "img_016.jpg": "https://i.etsystatic.com/21575079/r/il/528762/6711971408/il_fullxfull.6711971408_qfsb.jpg",
+        "img_017.jpg": "https://i.etsystatic.com/21575079/r/il/90e1ee/6711971298/il_fullxfull.6711971298_7kaj.jpg",
+        "img_018.jpg": "https://c8.alamy.com/comp/2GD206M/pages-of-ancient-handwritten-book-probably-old-khmer-language-made-of-palm-leaf-on-exposition-in-museum-in-thailand-2GD206M.jpg",
+        "img_019.jpg": "http://www.fontpad.co.uk/wp-content/uploads/2015/01/Palm-leaf-17.jpg",
+        "img_021.jpg": "https://static-images.vnncdn.net/vps_images_publish/000001/00000Q/2025/4/20/preserving-khmer-palm-leaf-scripture-in-an-giang-province-14d50cf5c03544388467959e9374021a-8528.jpg?width=0&s=3UvM7lwX1Gdz51b_jVfI6Q",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2024/09/25/sach-la-buong1.png",
+        "vme_official_02.jpg": "https://vme.org.vn/content/uploads/cms/2024/09/25/sach-la-buong2.png"
+      }
+    },
+    {
+      "class_id": "vme_gui_co_nap_ede",
+      "display_name": "Gùi có nắp (Sơ-tiêng) của người Ê-đê",
+      "count": 13,
+      "files": [
+        "img_001.jpg",
+        "img_002.jpg",
+        "img_003.jpg",
+        "img_004.jpg",
+        "img_007.jpg",
+        "img_008.jpg",
+        "img_016.jpg",
+        "img_017.jpg",
+        "img_018.jpg",
+        "img_019.jpg",
+        "img_020.jpg",
+        "img_022.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://daklakmuseum.vn/baotangdaklak/imgs/169707788414043.jpeg",
+        "img_002.jpg": "https://bazantravel.com/cdn/medias/uploads/28/28301-images1037263_44gui1-700x420.jpg",
+        "img_003.jpg": "https://baodaklak.vn/file/fb9e3a03798789de0179a1704dea238e/old-data/dataimages/202008/original/images2925681__nh_1_G_i_c__n_p___y_c_a_d_n_t_c_Bahnar.jpg",
+        "img_004.jpg": "http://daklakmuseum.vn/baotangdaklak/imgs/169707792221527.jpeg",
+        "img_007.jpg": "https://media.sketchfab.com/models/dad2b1377b8b41269b77f69e5d270a38/thumbnails/95730f946af14f65acc3753f97806b27/35a4287986484a6b9633c9d62948176d.jpeg",
+        "img_008.jpg": "https://baokhanhhoa.vn/file/e7837c02857c8ca30185a8c39b582c03/012025/img_2311_20250114221416.jpg",
+        "img_016.jpg": "https://i.pinimg.com/736x/6f/3e/de/6f3ede375a3d78f8c53c39672a9a6dec.jpg",
+        "img_017.jpg": "https://i.pinimg.com/736x/0e/d7/3f/0ed73fccfa51fe8ab5229db1820d3161.jpg",
+        "img_018.jpg": "https://s.alicdn.com/@sc04/kf/A697bb6d356b14e4399c724bf5228884bD.jpg_720x720q50.jpg",
+        "img_019.jpg": "https://galaximex.com/wp-content/uploads/2025/09/Untitled-2-15.png",
+        "img_020.jpg": "https://i.pinimg.com/736x/93/0e/ed/930eedff6d92f02c664a4d5311eb732a.jpg",
+        "img_022.jpg": "https://c8.alamy.com/comp/2RBA378/woven-baskets-for-sale-by-a-vietnamese-vendor-2RBA378.jpg",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2024/09/25/gui-co-nap.png"
+      }
+    },
+    {
+      "class_id": "vme_tau_thuoc_brau",
+      "display_name": "Tẩu thuốc của người Brâu",
+      "count": 6,
+      "files": [
+        "img_001.jpg",
+        "img_003.jpg",
+        "img_023.jpg",
+        "img_024.jpg",
+        "img_027.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "https://baodaklak.vn/file/fb9e3a03798789de0179a1704dea238e/old-data/dataimages/202103/original/images3007550_image003_10_.jpg",
+        "img_003.jpg": "https://dambri.com.vn/uploads/news/2025_09/plai-yu.jpg",
+        "img_023.jpg": "https://www.magy.photo/media/images/115/MAG-100094-thangsoi-hut-thuoc-lao.width-1200.jpg",
+        "img_024.jpg": "https://tmso.baotanglamdong.com.vn/wp-content/uploads/2021/10/TAU-HUT-THUOC.jpg",
+        "img_027.jpg": "https://cdn.24h.com.vn/upload/4-2019/images/2019-10-06/1570345252-anh-8-15703414778761126251277.jpg",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2024/08/29/tau-thuoc-brau.png"
+      }
+    },
+    {
+      "class_id": "vme_vay_hmong_hoa",
+      "display_name": "Váy của phụ nữ Hmông Hoa",
+      "count": 9,
+      "files": [
+        "img_012.jpg",
+        "img_021.jpg",
+        "img_022.jpg",
+        "img_024.jpg",
+        "img_025.jpg",
+        "img_026.jpg",
+        "img_029.jpg",
+        "img_032.jpg",
+        "vme_official_01.jpg"
+      ],
+      "sources": {
+        "img_012.jpg": "https://daklakmuseum.vn/static/huyquansu/imgs/1589961679434282.jpg",
+        "img_021.jpg": "https://i.etsystatic.com/44297209/r/il/acdc45/6039314885/il_794xN.6039314885_b14d.jpg",
+        "img_022.jpg": "https://i.etsystatic.com/17686635/r/il/ad3252/6807088571/il_1080xN.6807088571_6o0g.jpg",
+        "img_024.jpg": "https://bizweb.dktcdn.net/100/489/974/products/khung2000px-1690432949633.jpg?v=1690432969957",
+        "img_025.jpg": "https://down-vn.img.susercontent.com/file/vn-11134207-820l4-mj9k1ftz4kjpd7",
+        "img_026.jpg": "https://cf.shopee.vn/file/b2d8d8a950868ea2eae81e13a8c2f669",
+        "img_029.jpg": "https://bizweb.dktcdn.net/thumb/1024x1024/100/489/974/products/5cfc0149-5986-4359-8160-f4c9247693a1.png?v=1690432969957",
+        "img_032.jpg": "https://down-vn.img.susercontent.com/file/vn-11134207-7ra0g-m866btojfmnibf",
+        "vme_official_01.jpg": "https://vme.org.vn/content/uploads/cms/2024/08/02/vay-hmong-hoa.jpg"
+      }
+    },
+    {
+      "class_id": "vme_bu_nhin_bana",
+      "display_name": "Bù nhìn hình vượn của người Ba-na",
+      "count": 1,
+      "files": [
+        "img_001.jpg"
+      ],
+      "sources": {
+        "img_001.jpg": "user_uploaded_reference"
+      }
+    }
+  ]
+}

@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
+  ArrowUpRight,
   ImagePlus,
+  Loader2,
   MessageSquare,
   Mic,
   MicOff,
-  Network,
   Send,
+  Sparkles,
   Volume2,
   X,
 } from 'lucide-react';
@@ -13,12 +15,12 @@ import {
   ARTIFACTS_COLLECTION,
   CHATBOT_INITIAL_MESSAGES,
   CHATBOT_QUICK_PROMPTS,
-  LANGUAGE_FAMILIES,
-  VME_INFO,
-  VOICE_SAMPLE_PHRASES,
+  type ChatArtifactCard,
+  type ChatSimilarSuggestion,
   type MuseumArtifact,
   type VisitorChatMessage,
 } from './vmeData';
+import type { VisitorPageId } from './pages/visitorTypes';
 
 interface GlobalChatbotWidgetProps {
   isOpen: boolean;
@@ -27,103 +29,77 @@ interface GlobalChatbotWidgetProps {
   currentPageLabel: string;
   attachedArtifact: MuseumArtifact | null;
   onClearAttachedArtifact: () => void;
+  onNavigate?: (page: VisitorPageId) => void;
+  onSelectArtifact?: (artifact: MuseumArtifact) => void;
 }
 
-function buildDemoAssistantReply(
-  query: string,
-  lang: 'VI' | 'EN' | 'FR',
-  attachedArtifact: MuseumArtifact | null,
-  hasUploadedImage: boolean
-): { text: string; graphTriples: string[] } {
-  const q = query.toLowerCase();
+interface ChatApiResponse {
+  reply: string;
+  language: 'VI' | 'EN' | 'FR';
+  detected_intent: string;
+  active_artifact_id: string | null;
+  vision_result: {
+    confidence_tier?: 'high' | 'suggest_similar' | 'low';
+  } | null;
+  similar_suggestions: ChatSimilarSuggestion[];
+  related_artifacts: ChatArtifactCard[];
+  follow_up_prompts: string[];
+}
 
-  if (attachedArtifact) {
-    return {
-      text:
-        lang === 'EN'
-          ? `[Artifact Context: ${attachedArtifact.name}] Created by the ${attachedArtifact.ethnicGroup} community (${attachedArtifact.languageFamily}). Displayed at ${attachedArtifact.location}. ${attachedArtifact.culturalMeaning}`
-          : lang === 'FR'
-            ? `[Objet : ${attachedArtifact.name}] Patrimoine de l'ethnie ${attachedArtifact.ethnicGroup} (${attachedArtifact.languageFamily}), exposé à ${attachedArtifact.location}.`
-            : `Theo hồ sơ "${attachedArtifact.name}" (${attachedArtifact.catalogCode}) của dân tộc ${attachedArtifact.ethnicGroup}: Hiện vật trưng bày tại ${attachedArtifact.location}. Chất liệu: ${attachedArtifact.material}. Ý nghĩa: ${attachedArtifact.culturalMeaning}`,
-      graphTriples: [
-        `${attachedArtifact.name} —[CỦA_DÂN_TỘC]→ Người ${attachedArtifact.ethnicGroup}`,
-        `Người ${attachedArtifact.ethnicGroup} —[THUỘC_NGỮ_HỆ]→ ${attachedArtifact.languageFamily}`,
-        `${attachedArtifact.name} —[TRƯNG_BÀY_TẠI]→ ${attachedArtifact.location}`,
-      ],
-    };
-  }
+interface SpeechRecognitionAlternativeLike {
+  transcript: string;
+}
 
-  const matchedArtifact = ARTIFACTS_COLLECTION.find(
-    (a) =>
-      q.includes(a.name.toLowerCase().split(' ')[0]) ||
-      q.includes(a.ethnicGroup.toLowerCase()) ||
-      (q.includes('paranưng') && a.id === 'trong-paranung') ||
-      (q.includes('lá buông') && a.id === 'sach-la-buong') ||
-      (q.includes('lịch đoi') && a.id === 'lich-doi-muong') ||
-      ((q.includes('sáp ong') || q.includes('hmông')) && a.id === 'vay-hmong-hoa') ||
-      (q.includes('gùi') && a.id === 'gui-so-tieng-ede')
-  );
+interface SpeechRecognitionResultLike {
+  0: SpeechRecognitionAlternativeLike;
+}
 
-  if (matchedArtifact) {
-    return {
-      text: `${matchedArtifact.name} (${matchedArtifact.catalogCode}) thuộc văn hóa dân tộc ${matchedArtifact.ethnicGroup}, trưng bày tại ${matchedArtifact.location}. ${matchedArtifact.description} ${matchedArtifact.culturalMeaning}`,
-      graphTriples: [
-        `${matchedArtifact.name} —[CỦA_DÂN_TỘC]→ Người ${matchedArtifact.ethnicGroup}`,
-        `Người ${matchedArtifact.ethnicGroup} —[THUỘC_NGỮ_HỆ]→ ${matchedArtifact.languageFamily}`,
-      ],
-    };
-  }
+interface SpeechRecognitionEventLike {
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
 
-  if (q.includes('vé') || q.includes('giờ') || q.includes('ticket') || q.includes('hours') || q.includes('open')) {
-    return {
-      text:
-        lang === 'EN'
-          ? `VME is open ${VME_INFO.hours} (closed Mondays & Lunar New Year). Adult: 40,000 VND; Student: 20,000 VND; Pupil: 10,000 VND; Free for children under 6.`
-          : `Bảo tàng mở cửa ${VME_INFO.hours} (${VME_INFO.closedNote}). Giá vé niêm yết: 40.000 ₫ (Người lớn), 20.000 ₫ (Sinh viên / Giảm 50%), 10.000 ₫ (Học sinh), miễn vé trẻ em < 6 tuổi.`,
-      graphTriples: [
-        'Bảo tàng VME —[GIỜ_MỞ_CỬA]→ 08:30 – 17:30',
-        'Vé Người lớn —[NIÊM_YẾT]→ 40.000 ₫ / lượt',
-      ],
-    };
-  }
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  continuous: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
 
-  if (q.includes('vườn') || q.includes('rối nước') || q.includes('garden') || q.includes('jardin') || q.includes('cánh diều')) {
-    return {
-      text:
-        lang === 'EN'
-          ? 'The Outdoor Architecture Garden showcases 10 traditional folk houses (Ba-na communal house, Ede longhouse, Viet tiled house...) plus weekend folk water puppetry.'
-          : lang === 'FR'
-            ? 'Le Jardin architectural réunit 10 maisons traditionnelles et des spectacles de marionnettes sur l’eau le week-end.'
-            : 'Vườn Kiến trúc quy tụ 10 công trình truyền thống nguyên bản (Nhà Rông Ba-na, Nhà sàn dài Ê-đê, Nhà ngói Việt...) và biểu diễn múa rối nước vào Thứ Bảy & Chủ nhật.',
-      graphTriples: [
-        'Vườn Kiến trúc —[GỒM]→ 10 Công trình Dân gian',
-        'Thủy đình Nhà Việt —[BIỂU_DIỄN]→ Múa rối nước cuối tuần',
-      ],
-    };
-  }
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
 
-  if (hasUploadedImage) {
-    return {
-      text: 'Đã nhận ảnh đính kèm trong khung chat (chế độ UI Demo). Khi nối API mô hình ConvNeXt-Tiny & GraphRAG, trợ lý sẽ tự động nhận diện cổ vật trong ảnh và thuyết minh chi tiết.',
-      graphTriples: [
-        'Ảnh tải lên —[PHÂN_TÍCH_BỞI]→ ConvNeXt-Tiny (UI Demo)',
-        'Thực thể —[TRUY_VẤN]→ Đồ thị Tri thức 54 Dân tộc',
-      ],
-    };
-  }
+const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:8000';
 
-  return {
-    text:
-      lang === 'EN'
-        ? 'Thank you! Try asking about Paranưng drum, Khmer palm-leaf manuscripts, VME opening hours, or attach an artifact photo anytime while browsing.'
-        : lang === 'FR'
-          ? 'Merci ! Posez-moi vos questions sur les collections (tambour Paranưng, livres sur feuilles de latanier) ou les horaires.'
-          : `Cảm ơn quý khách! Tôi luôn đồng hành trên mọi trang của Bảo tàng (${LANGUAGE_FAMILIES[0].name}, 54 dân tộc, Sách lá buông, Trống Paranưng, giá vé 40.000 ₫...). Quý khách có thể gõ, nói bằng Micro hoặc gửi ảnh hiện vật.`,
-    graphTriples: [
-      'Bảo tàng VME —[PHÂN_LOẠI]→ 5 Ngữ hệ · 8 Nhóm ngôn ngữ',
-      'Trợ lý Đa phương tiện —[HỖ_TRỢ]→ Văn bản · Voice-to-Text · Ảnh',
-    ],
-  };
+const SPEECH_LOCALE: Record<'VI' | 'EN' | 'FR', string> = {
+  VI: 'vi-VN',
+  EN: 'en-US',
+  FR: 'fr-FR',
+};
+
+function renderFormattedText(text: string) {
+  const lines = text.split('\n');
+  return lines.map((line, lineIdx) => {
+    const parts = line.split(/(\*\*.*?\*\*)/g);
+    return (
+      <Fragment key={lineIdx}>
+        {parts.map((part, partIdx) => {
+          if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+            return (
+              <strong key={partIdx} className="font-semibold text-[#09090B]">
+                {part.slice(2, -2)}
+              </strong>
+            );
+          }
+          return <Fragment key={partIdx}>{part}</Fragment>;
+        })}
+        {lineIdx < lines.length - 1 && <br />}
+      </Fragment>
+    );
+  });
 }
 
 export function GlobalChatbotWidget({
@@ -133,71 +109,287 @@ export function GlobalChatbotWidget({
   currentPageLabel,
   attachedArtifact,
   onClearAttachedArtifact,
+  onNavigate,
+  onSelectArtifact,
 }: GlobalChatbotWidgetProps) {
   const [chatLang, setChatLang] = useState<'VI' | 'EN' | 'FR'>('VI');
   const [messages, setMessages] = useState<VisitorChatMessage[]>(CHATBOT_INITIAL_MESSAGES);
   const [draftInput, setDraftInput] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const [sendingWithImage, setSendingWithImage] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [voiceTranscriptPreview, setVoiceTranscriptPreview] = useState('');
-  const [ttsEnabled, setTtsEnabled] = useState(true);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
+  const [autoSpeak, setAutoSpeak] = useState(false);
+  const [ttsLoadingId, setTtsLoadingId] = useState<string | null>(null);
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
-  const [uploadedChatImage, setUploadedChatImage] = useState<{ name: string; url: string } | null>(
-    null
-  );
+  const [uploadedChatImage, setUploadedChatImage] = useState<{
+    file: File;
+    name: string;
+    url: string;
+  } | null>(null);
+
   const chatImageInputRef = useRef<HTMLInputElement | null>(null);
   const chatEndRef = useRef<HTMLDivElement | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const usedVoiceInputRef = useRef(false);
+
+  const stopAudioPlayback = useCallback(() => {
+    if (audioPlayerRef.current) {
+      audioPlayerRef.current.pause();
+      audioPlayerRef.current = null;
+    }
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingMsgId(null);
+    setTtsLoadingId(null);
+  }, []);
+
+  const stopVoiceRecording = useCallback(() => {
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore already-stopped recognition instance
+      }
+      recognitionRef.current = null;
+    }
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.stop();
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+    setIsRecording(false);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
     chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-  }, [isOpen, messages.length]);
+  }, [isOpen, messages.length, isSending]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      stopAudioPlayback();
+      return;
+    }
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, stopAudioPlayback]);
 
   useEffect(() => {
-    if (!isRecording) return;
-    const phrases = VOICE_SAMPLE_PHRASES[chatLang];
-    const targetPhrase = phrases[messages.length % phrases.length];
-    const words = targetPhrase.split(' ');
-    let idx = 0;
-    setVoiceTranscriptPreview('');
+    return () => {
+      stopAudioPlayback();
+      stopVoiceRecording();
+    };
+  }, [stopAudioPlayback, stopVoiceRecording]);
 
-    const timer = window.setInterval(() => {
-      idx += 1;
-      const partial = words.slice(0, idx).join(' ');
-      setVoiceTranscriptPreview(partial);
-      setDraftInput(partial);
-      if (idx >= words.length) {
-        window.clearInterval(timer);
-        setIsRecording(false);
+  const handleOpenArtifactTarget = useCallback(
+    (artifactId: string | null, detailRoute: string) => {
+      if (artifactId) {
+        const found = ARTIFACTS_COLLECTION.find((a) => a.id === artifactId);
+        if (found) {
+          if (onSelectArtifact) {
+            onSelectArtifact(found);
+          } else {
+            window.location.hash = `#/hien-vat/${found.id}`;
+          }
+          if (window.innerWidth < 640) onClose();
+          return;
+        }
       }
-    }, 150);
+      if (detailRoute.startsWith('#/hien-vat/')) {
+        window.location.hash = detailRoute;
+      } else if (onNavigate) {
+        onNavigate('suu-tap');
+      } else {
+        window.location.hash = '#/suu-tap';
+      }
+      if (window.innerWidth < 640) onClose();
+    },
+    [onClose, onNavigate, onSelectArtifact]
+  );
 
-    return () => window.clearInterval(timer);
-  }, [isRecording, chatLang, messages.length]);
+  const playSpeechForMessage = useCallback(
+    async (msgId: string, text: string, lang: 'VI' | 'EN' | 'FR') => {
+      if (speakingMsgId === msgId) {
+        stopAudioPlayback();
+        return;
+      }
+      stopAudioPlayback();
+      setTtsLoadingId(msgId);
+      try {
+        const resp = await fetch(`${API_BASE_URL}/api/chat/tts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, language: lang }),
+        });
+        if (!resp.ok) {
+          throw new Error(`HTTP ${resp.status}`);
+        }
+        const blob = await resp.blob();
+        const url = URL.createObjectURL(blob);
+        audioUrlRef.current = url;
+        const audio = new Audio(url);
+        audioPlayerRef.current = audio;
+        setTtsLoadingId(null);
+        setSpeakingMsgId(msgId);
+        audio.onended = () => {
+          stopAudioPlayback();
+        };
+        audio.onerror = () => {
+          stopAudioPlayback();
+        };
+        await audio.play();
+      } catch {
+        setTtsLoadingId(null);
+        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+          const utterance = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''));
+          utterance.lang = SPEECH_LOCALE[lang];
+          utterance.onend = () => setSpeakingMsgId(null);
+          utterance.onerror = () => setSpeakingMsgId(null);
+          setSpeakingMsgId(msgId);
+          window.speechSynthesis.speak(utterance);
+        }
+      }
+    },
+    [speakingMsgId, stopAudioPlayback]
+  );
 
-  const handleSendMessage = (overrideText?: string, mode?: 'text' | 'voice' | 'multimodal') => {
+  const handleToggleRecording = async () => {
+    if (isRecording) {
+      stopVoiceRecording();
+      return;
+    }
+
+    setVoiceNotice(null);
+    const speechWin = window as unknown as {
+      SpeechRecognition?: SpeechRecognitionCtor;
+      webkitSpeechRecognition?: SpeechRecognitionCtor;
+    };
+    const Recognition = speechWin.SpeechRecognition ?? speechWin.webkitSpeechRecognition;
+
+    if (Recognition) {
+      try {
+        const rec = new Recognition();
+        rec.lang = SPEECH_LOCALE[chatLang];
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.onresult = (event) => {
+          let combined = '';
+          for (let i = 0; i < event.results.length; i += 1) {
+            combined += event.results[i][0].transcript;
+          }
+          setDraftInput(combined.trim());
+          usedVoiceInputRef.current = true;
+        };
+        rec.onerror = () => {
+          setIsRecording(false);
+          setVoiceNotice(
+            'Trình duyệt chưa cấp quyền micro hoặc không thu được giọng nói. Quý khách có thể nhập câu hỏi trực tiếp.'
+          );
+        };
+        rec.onend = () => {
+          setIsRecording(false);
+        };
+        recognitionRef.current = rec;
+        setIsRecording(true);
+        rec.start();
+        return;
+      } catch {
+        // Fall through to MediaRecorder + backend STT
+      }
+    }
+
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setVoiceNotice(
+        'Thiết bị hoặc trình duyệt chưa hỗ trợ thu âm trực tiếp. Quý khách vui lòng nhập câu hỏi bằng bàn phím.'
+      );
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      audioChunksRef.current = [];
+      const recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = (ev) => {
+        if (ev.data.size > 0) audioChunksRef.current.push(ev.data);
+      };
+      recorder.onstop = async () => {
+        const chunks = audioChunksRef.current;
+        if (!chunks.length) return;
+        const audioBlob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        const formData = new FormData();
+        formData.append('audio', audioBlob, 'voice.webm');
+        formData.append('language', chatLang);
+        try {
+          const resp = await fetch(`${API_BASE_URL}/api/chat/stt`, {
+            method: 'POST',
+            body: formData,
+          });
+          if (resp.ok) {
+            const data = (await resp.json()) as { text?: string };
+            if (data.text) {
+              setDraftInput(data.text);
+              usedVoiceInputRef.current = true;
+            }
+          }
+        } catch {
+          setVoiceNotice('Không thể chuyển đổi giọng nói lúc này. Quý khách vui lòng nhập câu hỏi.');
+        }
+      };
+      mediaRecorderRef.current = recorder;
+      setIsRecording(true);
+      recorder.start();
+    } catch {
+      setIsRecording(false);
+      setVoiceNotice(
+        'Trình duyệt chưa cấp quyền micro hoặc thiết bị không có micro. Quý khách có thể nhập câu hỏi trực tiếp.'
+      );
+    }
+  };
+
+  const handleSendMessage = async (
+    overrideText?: string,
+    overrideLang?: 'VI' | 'EN' | 'FR',
+    mode?: 'text' | 'voice' | 'multimodal'
+  ) => {
+    if (isSending) return;
+    const effectiveLang = overrideLang ?? chatLang;
     const content = (overrideText ?? draftInput).trim();
-    if (!content && !attachedArtifact && !uploadedChatImage) return;
+    const currentImage = uploadedChatImage;
+    if (!content && !attachedArtifact && !currentImage) return;
+
+    if (isRecording) {
+      stopVoiceRecording();
+    }
+    setVoiceNotice(null);
 
     const finalText =
       content ||
       (attachedArtifact
-        ? `Hãy thuyết minh chi tiết về ${attachedArtifact.name}.`
-        : 'Hãy nhận diện và giới thiệu cổ vật trong ảnh đính kèm.');
+        ? `Hãy giới thiệu chi tiết về ${attachedArtifact.name}.`
+        : 'Hãy nhận diện và giới thiệu hiện vật trong ảnh đính kèm.');
 
     const resolvedMode: 'text' | 'voice' | 'multimodal' =
       mode ??
-      (attachedArtifact || uploadedChatImage
+      (attachedArtifact || currentImage
         ? 'multimodal'
-        : voiceTranscriptPreview
+        : usedVoiceInputRef.current
           ? 'voice'
           : 'text');
 
@@ -205,40 +397,84 @@ export function GlobalChatbotWidget({
       id: `user-${Date.now()}`,
       role: 'user',
       text: finalText,
-      language: chatLang,
+      language: effectiveLang,
       inputMode: resolvedMode,
       attachedArtifactName: attachedArtifact?.name,
-      attachedImageUrl: uploadedChatImage?.url ?? attachedArtifact?.image,
+      attachedImageUrl: currentImage?.url ?? attachedArtifact?.image,
       timestamp: 'Vừa xong',
     };
 
-    const reply = buildDemoAssistantReply(
-      finalText,
-      chatLang,
-      attachedArtifact,
-      Boolean(uploadedChatImage)
-    );
+    const historySnapshot = messages.slice(-6).map((m) => ({
+      role: m.role,
+      text: m.text,
+      active_artifact_id: m.activeArtifactId ?? null,
+    }));
 
-    const botMsg: VisitorChatMessage = {
-      id: `bot-${Date.now() + 1}`,
-      role: 'assistant',
-      text: reply.text,
-      language: chatLang,
-      inputMode: resolvedMode,
-      graphTriples: reply.graphTriples,
-      timestamp: 'Trả lời mẫu',
-    };
-
-    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setMessages((prev) => [...prev, userMsg]);
     setDraftInput('');
-    setVoiceTranscriptPreview('');
-    setIsRecording(false);
+    usedVoiceInputRef.current = false;
     setUploadedChatImage(null);
+    const attachedId = attachedArtifact?.id ?? null;
     if (attachedArtifact) {
       onClearAttachedArtifact();
     }
-    if (ttsEnabled) {
-      setSpeakingMsgId(botMsg.id);
+
+    setIsSending(true);
+    setSendingWithImage(Boolean(currentImage));
+
+    try {
+      const formData = new FormData();
+      formData.append('message', finalText);
+      formData.append('language', effectiveLang);
+      formData.append('current_page', currentPageLabel);
+      formData.append('history', JSON.stringify(historySnapshot));
+      if (attachedId) {
+        formData.append('attached_artifact_id', attachedId);
+      }
+      if (currentImage?.file) {
+        formData.append('image', currentImage.file, currentImage.name);
+      }
+
+      const resp = await fetch(`${API_BASE_URL}/api/chat/multimodal`, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+
+      const data = (await resp.json()) as ChatApiResponse;
+      const botMsg: VisitorChatMessage = {
+        id: `bot-${Date.now() + 1}`,
+        role: 'assistant',
+        text: data.reply,
+        language: data.language ?? effectiveLang,
+        inputMode: resolvedMode,
+        activeArtifactId: data.active_artifact_id ?? null,
+        visionTier: data.vision_result?.confidence_tier ?? null,
+        similarSuggestions: data.similar_suggestions ?? [],
+        relatedArtifacts: data.related_artifacts ?? [],
+        followUpPrompts: data.follow_up_prompts ?? [],
+        timestamp: 'Vừa xong',
+      };
+
+      setMessages((prev) => [...prev, botMsg]);
+      if (autoSpeak) {
+        void playSpeechForMessage(botMsg.id, botMsg.text, botMsg.language);
+      }
+    } catch {
+      const errorMsg: VisitorChatMessage = {
+        id: `bot-err-${Date.now() + 1}`,
+        role: 'assistant',
+        text: 'Xin lỗi quý khách, hiện kết nối tới máy chủ hỗ trợ đang gián đoạn. Vui lòng thử gửi lại câu hỏi sau giây lát.',
+        language: effectiveLang,
+        timestamp: 'Vừa xong',
+      };
+      setMessages((prev) => [...prev, errorMsg]);
+    } finally {
+      setIsSending(false);
+      setSendingWithImage(false);
     }
   };
 
@@ -246,26 +482,27 @@ export function GlobalChatbotWidget({
     const file = e.target.files?.[0];
     if (!file) return;
     const url = URL.createObjectURL(file);
-    setUploadedChatImage({ name: file.name, url });
+    setUploadedChatImage({ file, name: file.name, url });
     e.target.value = '';
   };
 
+  const lastAssistantId = [...messages].reverse().find((m) => m.role === 'assistant')?.id;
+
   return (
     <>
-      {/* Global Floating Chatbot Drawer — summonable from every Visitor page */}
       {isOpen && (
         <section
-          aria-label="Trợ lý Bảo tàng VME Đa phương tiện"
+          aria-label="Hỗ trợ khách tham quan Bảo tàng"
           className="fixed z-40 inset-x-3 bottom-20 top-16 sm:inset-auto sm:right-5 sm:bottom-20 sm:w-[440px] sm:h-[600px] sm:max-h-[calc(100vh-7rem)] rounded-2xl border border-[#D4D4D8] bg-white shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Drawer Header */}
           <div className="bg-[#18181B] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 text-amber-300">
-                <Network className="w-4 h-4" aria-hidden="true" />
+                <MessageSquare className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <div className="text-sm font-semibold truncate">Trợ lý Bảo tàng VME</div>
+                <div className="text-sm font-semibold truncate">Hỗ trợ khách tham quan</div>
                 <div className="text-[11px] text-zinc-300 truncate">
                   Đang xem: {currentPageLabel}
                 </div>
@@ -295,13 +532,14 @@ export function GlobalChatbotWidget({
               <button
                 type="button"
                 onClick={() => {
-                  setTtsEnabled((v) => !v);
-                  setSpeakingMsgId(null);
+                  const next = !autoSpeak;
+                  setAutoSpeak(next);
+                  if (!next) stopAudioPlayback();
                 }}
-                title={ttsEnabled ? 'Tắt đọc thuyết minh' : 'Bật đọc thuyết minh'}
-                aria-label={ttsEnabled ? 'Tắt đọc thuyết minh' : 'Bật đọc thuyết minh'}
+                title={autoSpeak ? 'Tắt tự động đọc câu trả lời' : 'Bật tự động đọc câu trả lời'}
+                aria-label={autoSpeak ? 'Tắt tự động đọc câu trả lời' : 'Bật tự động đọc câu trả lời'}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
-                  ttsEnabled
+                  autoSpeak
                     ? 'border-amber-300/60 bg-amber-300/20 text-amber-200'
                     : 'border-white/20 text-zinc-300'
                 }`}
@@ -328,7 +566,7 @@ export function GlobalChatbotWidget({
                 type="button"
                 onClick={() => {
                   setChatLang(qp.language);
-                  handleSendMessage(qp.prompt, 'text');
+                  void handleSendMessage(qp.prompt, qp.language, 'text');
                 }}
                 className="whitespace-nowrap rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-medium text-[#18181B] hover:border-[#18181B] transition-colors cursor-pointer shrink-0"
               >
@@ -341,14 +579,17 @@ export function GlobalChatbotWidget({
           <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-white">
             {messages.map((msg) => {
               const isUser = msg.role === 'user';
-              const isSpeaking = speakingMsgId === msg.id && ttsEnabled;
+              const isSpeaking = speakingMsgId === msg.id;
+              const isLoadingTts = ttsLoadingId === msg.id;
+              const showFollowUps = !isUser && msg.id === lastAssistantId && msg.followUpPrompts?.length;
+
               return (
                 <div
                   key={msg.id}
-                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} space-y-1`}
+                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'} space-y-1.5`}
                 >
                   <div
-                    className={`max-w-[90%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
+                    className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm leading-relaxed ${
                       isUser
                         ? 'bg-[#18181B] text-white rounded-br-sm'
                         : 'border border-[#E4E4E7] bg-[#FAFAFA] text-[#09090B] rounded-bl-sm'
@@ -360,7 +601,7 @@ export function GlobalChatbotWidget({
                           <img
                             src={msg.attachedImageUrl}
                             alt={msg.attachedArtifactName ?? 'Ảnh đính kèm'}
-                            className="h-8 w-8 rounded-lg object-cover shrink-0"
+                            className="h-9 w-9 rounded-lg object-cover shrink-0"
                           />
                         )}
                         <span className="truncate font-medium">
@@ -369,48 +610,172 @@ export function GlobalChatbotWidget({
                       </div>
                     )}
 
-                    <p>{msg.text}</p>
+                    <div className="break-words">{renderFormattedText(msg.text)}</div>
 
-                    {!isUser && msg.graphTriples && msg.graphTriples.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-[#E4E4E7] flex flex-wrap gap-1">
-                        {msg.graphTriples.map((triple) => (
-                          <span
-                            key={triple}
-                            className="inline-flex items-center rounded bg-white border border-[#E4E4E7] px-1.5 py-0.5 font-mono text-[10px] text-[#78350F]"
-                          >
-                            {triple}
-                          </span>
-                        ))}
-                      </div>
-                    )}
+                    {/* Vision >50% - <95%: Similar Artifact Suggestions */}
+                    {!isUser &&
+                      msg.visionTier === 'suggest_similar' &&
+                      msg.similarSuggestions &&
+                      msg.similarSuggestions.length > 0 && (
+                        <div className="mt-3 rounded-xl border border-amber-300 bg-[#FEFCE8] p-2.5 space-y-2">
+                          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#78350F]">
+                            <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                            Đề xuất hiện vật tương tự
+                          </div>
+                          <div className="space-y-1.5">
+                            {msg.similarSuggestions.slice(0, 4).map((sug) => (
+                              <div
+                                key={sug.class_id}
+                                className="rounded-lg border border-amber-200 bg-white p-2 flex items-center justify-between gap-2"
+                              >
+                                <div className="flex items-center gap-2 min-w-0">
+                                  {sug.image_url && (
+                                    <img
+                                      src={sug.image_url}
+                                      alt={sug.display_name}
+                                      className="h-9 w-9 rounded object-cover shrink-0 border border-[#E4E4E7]"
+                                    />
+                                  )}
+                                  <div className="min-w-0">
+                                    <div className="text-[11px] font-semibold text-[#09090B] truncate">
+                                      {sug.display_name}
+                                    </div>
+                                    <div className="text-[10px] text-[#78350F] font-mono">
+                                      {sug.confidence_pct.toFixed(1)}% · {sug.ethnic_group || sug.category}
+                                    </div>
+                                  </div>
+                                </div>
+                                <a
+                                  href={sug.detail_route}
+                                  onClick={(e) => {
+                                    e.preventDefault();
+                                    handleOpenArtifactTarget(sug.artifact_id, sug.detail_route);
+                                  }}
+                                  className="inline-flex items-center gap-0.5 rounded-md bg-[#18181B] px-2 py-1 text-[10px] font-semibold text-white shrink-0 hover:opacity-90"
+                                >
+                                  {sug.is_vme ? 'Xem hiện vật' : 'Trang sưu tầm'}
+                                  <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                                </a>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                    {/* Related VME Artifact Cards */}
+                    {!isUser &&
+                      msg.visionTier !== 'suggest_similar' &&
+                      msg.relatedArtifacts &&
+                      msg.relatedArtifacts.length > 0 && (
+                        <div className="mt-3 pt-2.5 border-t border-[#E4E4E7] space-y-1.5">
+                          {msg.relatedArtifacts.slice(0, 3).map((card) => (
+                            <div
+                              key={card.id}
+                              className="rounded-lg border border-[#E4E4E7] bg-white p-2 flex items-center justify-between gap-2"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                {card.image && (
+                                  <img
+                                    src={card.image}
+                                    alt={card.name}
+                                    className="h-9 w-9 rounded object-cover shrink-0 border border-[#E4E4E7]"
+                                  />
+                                )}
+                                <div className="min-w-0">
+                                  <div className="text-[11px] font-semibold text-[#09090B] truncate">
+                                    {card.name}
+                                  </div>
+                                  <div className="text-[10px] text-[#475569] truncate">
+                                    Dân tộc {card.ethnic_group}
+                                  </div>
+                                </div>
+                              </div>
+                              <a
+                                href={card.detail_route}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  handleOpenArtifactTarget(card.id, card.detail_route);
+                                }}
+                                className="inline-flex items-center gap-0.5 rounded-md border border-[#18181B] px-2 py-1 text-[10px] font-semibold text-[#18181B] shrink-0 hover:bg-[#18181B] hover:text-white transition-colors"
+                              >
+                                Xem chi tiết
+                                <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                   </div>
 
                   <div className="flex items-center gap-2 text-[10px] text-[#475569] px-1">
                     {msg.inputMode === 'voice' && (
                       <span className="inline-flex items-center gap-0.5 font-mono text-[#78350F]">
-                        <Mic className="w-2.5 h-2.5" aria-hidden="true" /> Voice-to-Text
+                        <Mic className="w-2.5 h-2.5" aria-hidden="true" /> Giọng nói
                       </span>
                     )}
                     <span>{msg.timestamp}</span>
                     {!isUser && (
                       <button
                         type="button"
-                        onClick={() => setSpeakingMsgId(isSpeaking ? null : msg.id)}
+                        onClick={() => void playSpeechForMessage(msg.id, msg.text, msg.language)}
                         className="inline-flex items-center gap-1 font-medium text-[#18181B] hover:underline cursor-pointer"
                       >
-                        <Volume2 className="w-3 h-3" aria-hidden="true" />
-                        {isSpeaking ? 'Đang đọc mẫu...' : 'Nghe'}
+                        {isLoadingTts ? (
+                          <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Volume2 className="w-3 h-3" aria-hidden="true" />
+                        )}
+                        {isLoadingTts ? 'Đang tạo âm thanh...' : isSpeaking ? 'Dừng nghe' : 'Nghe'}
                       </button>
                     )}
                   </div>
+
+                  {showFollowUps && !isSending && (
+                    <div className="flex flex-wrap gap-1.5 pt-1 max-w-[92%]">
+                      {msg.followUpPrompts!.map((prompt) => (
+                        <button
+                          key={prompt}
+                          type="button"
+                          onClick={() => void handleSendMessage(prompt, msg.language, 'text')}
+                          className="text-left rounded-full border border-[#D4D4D8] bg-white px-2.5 py-1 text-[11px] text-[#3F3F46] hover:border-[#18181B] hover:text-[#09090B] transition-colors cursor-pointer"
+                        >
+                          {prompt}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               );
             })}
+
+            {isSending && (
+              <div className="flex items-start">
+                <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 text-xs text-[#475569]">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#78350F]" aria-hidden="true" />
+                  <span>{sendingWithImage ? 'Đang nhận diện ảnh và tra cứu...' : 'Đang trả lời...'}</span>
+                </div>
+              </div>
+            )}
+
             <div ref={chatEndRef} />
           </div>
 
           {/* Composer */}
           <div className="border-t border-[#E4E4E7] bg-[#FAFAFA] p-3 space-y-2 shrink-0">
+            {voiceNotice && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 flex items-center justify-between gap-2">
+                <span>{voiceNotice}</span>
+                <button
+                  type="button"
+                  onClick={() => setVoiceNotice(null)}
+                  aria-label="Đóng thông báo"
+                  className="shrink-0 hover:text-[#09090B] cursor-pointer"
+                >
+                  <X className="w-3 h-3" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+
             {(attachedArtifact || uploadedChatImage || isRecording) && (
               <div className="flex flex-wrap items-center gap-1.5">
                 {attachedArtifact && (
@@ -465,7 +830,7 @@ export function GlobalChatbotWidget({
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                handleSendMessage();
+                void handleSendMessage();
               }}
               className="flex items-center gap-1.5"
             >
@@ -490,9 +855,9 @@ export function GlobalChatbotWidget({
 
               <button
                 type="button"
-                onClick={() => setIsRecording((v) => !v)}
-                title={isRecording ? 'Dừng thu giọng nói' : 'Nhập bằng giọng nói (Voice-to-Text)'}
-                aria-label={isRecording ? 'Dừng thu giọng nói' : 'Nhập bằng giọng nói (Voice-to-Text)'}
+                onClick={() => void handleToggleRecording()}
+                title={isRecording ? 'Dừng thu giọng nói' : 'Nhập bằng giọng nói'}
+                aria-label={isRecording ? 'Dừng thu giọng nói' : 'Nhập bằng giọng nói'}
                 aria-pressed={isRecording}
                 className={`inline-flex h-10 px-2.5 shrink-0 items-center justify-center gap-1 rounded-xl border text-xs font-semibold cursor-pointer ${
                   isRecording
@@ -522,8 +887,9 @@ export function GlobalChatbotWidget({
 
               <button
                 type="submit"
+                disabled={isSending}
                 aria-label="Gửi câu hỏi"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#18181B] text-white hover:opacity-90 cursor-pointer"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#18181B] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -532,12 +898,12 @@ export function GlobalChatbotWidget({
         </section>
       )}
 
-      {/* Persistent Global Floating Launcher Pill */}
+      {/* Persistent Floating Launcher Pill */}
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Thu gọn Trợ lý Bảo tàng' : 'Mở Trợ lý Bảo tàng Đa phương tiện'}
+        aria-label={isOpen ? 'Thu gọn Trợ lý Bảo tàng' : 'Mở hỗ trợ khách tham quan'}
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#18181B] px-4 py-3 text-xs font-semibold text-white shadow-xl border border-white/20 hover:bg-[#27272A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2"
       >
         {isOpen ? (

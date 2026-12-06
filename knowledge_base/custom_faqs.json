@@ -1,0 +1,98 @@
+[
+  {
+    "id": "faq-weekend-open",
+    "category": "Thông tin tham quan",
+    "question_vi": "Thứ Bảy và Chủ nhật Bảo tàng có mở cửa không?",
+    "question_en": "Is the museum open on Saturdays and Sundays?",
+    "question_fr": "Le musée est-il ouvert le samedi et le dimanche ?",
+    "answer_vi": "Có. Bảo tàng mở cửa cả Thứ Bảy và Chủ nhật từ 08:30 đến 17:30, đồng thời có biểu diễn múa rối nước dân gian vào cuối tuần tại Vườn Kiến trúc. Bảo tàng chỉ đóng cửa các ngày Thứ Hai và Tết Nguyên đán.",
+    "answer_en": "Yes. The museum is open on Saturdays and Sundays from 08:30 to 17:30, featuring weekend folk water puppetry in the Outdoor Architecture Garden. It closes only on Mondays and Lunar New Year.",
+    "answer_fr": "Oui, le musée est ouvert le samedi et le dimanche de 08h30 à 17h30, avec des spectacles de marionnettes sur l'eau dans le jardin architectural. Il est fermé uniquement le lundi et pendant le Têt.",
+    "related_entity_ids": ["vme-museum", "vuon-kien-truc", "act-water-puppetry"],
+    "tags": ["chủ nhật", "thứ bảy", "cuối tuần", "mở cửa", "thứ hai"]
+  },
+  {
+    "id": "faq-children-under-6",
+    "category": "Giá vé & Dịch vụ",
+    "question_vi": "Trẻ em dưới 6 tuổi (hoặc 4–5 tuổi) vào Bảo tàng có mất vé không?",
+    "question_en": "Do children under 6 need to pay for admission?",
+    "question_fr": "Les enfants de moins de 6 ans doivent-ils payer un billet ?",
+    "answer_vi": "Không. Trẻ em dưới 6 tuổi được miễn hoàn toàn vé vào cửa. Học sinh phổ thông áp dụng mức vé 10.000 ₫/lượt và sinh viên có thẻ áp dụng mức 20.000 ₫/lượt.",
+    "answer_en": "No. Admission is free for children under 6 years old. School pupils pay 10,000 VND and university students with a valid ID pay 20,000 VND.",
+    "answer_fr": "Non. L'entrée est gratuite pour les enfants de moins de 6 ans. Les écoliers paient 10 000 VND et les étudiants munis d'une carte valide paient 20 000 VND.",
+    "related_entity_ids": ["vme-museum"],
+    "tags": ["trẻ em", "dưới 6 tuổi", "miễn vé", "vé gia đình", "5 tuổi"]
+  },
+  {
+    "id": "faq-best-time-duration",
+    "category": "Kinh nghiệm tham quan",
+    "question_vi": "Nên đi tham quan Bảo tàng vào khung giờ nào để đỡ đông và mất khoảng bao lâu?",
+    "question_en": "When is the best time to visit to avoid crowds, and how long does a visit take?",
+    "question_fr": "Quel est le meilleur moment pour visiter et combien de temps faut-il prévoir ?",
+    "answer_vi": "Khung giờ buổi sáng (08:30 – 10:30) hoặc đầu giờ chiều các ngày từ Thứ Ba đến Thứ Sáu thường thông thoáng nhất. Một lượt tham quan tiêu chuẩn cả 3 khu (Tòa Trống Đồng, Tòa Cánh Diều và Vườn Kiến trúc) thường kéo dài khoảng 1,5 đến 2,5 giờ.",
+    "answer_en": "Weekday mornings (08:30 – 10:30) or early afternoons from Tuesday to Friday are usually quietest. A standard visit covering all three zones takes around 1.5 to 2.5 hours.",
+    "answer_fr": "Les matinées en semaine (08h30 – 10h30) du mardi au vendredi sont généralement les plus calmes. Une visite complète des trois espaces dure environ 1h30 à 2h30.",
+    "related_entity_ids": ["trong-dong", "canh-dieu", "vuon-kien-truc"],
+    "tags": ["khung giờ", "đỡ đông", "bao lâu", "thời lượng"]
+  },
+  {
+    "id": "faq-rainy-day",
+    "category": "Kinh nghiệm tham quan",
+    "question_vi": "Trời mưa có tham quan Bảo tàng được không?",
+    "question_en": "Is it suitable to visit the museum on a rainy day?",
+    "question_fr": "Peut-on visiter le musée s'il pleut ?",
+    "answer_vi": "Có. Hai khu trưng bày chính là Tòa Trống Đồng (2 tầng) và Tòa Cánh Diều đều nằm hoàn toàn trong nhà với đầy đủ hiện vật 54 dân tộc Việt Nam và Đông Nam Á, rất phù hợp tham quan khi trời mưa. Riêng Vườn Kiến trúc nằm ngoài trời nên quý khách có thể mang theo ô/áo mưa nhẹ khi di chuyển.",
+    "answer_en": "Yes. Both the Bronze Drum Building and Kite Building are fully indoors with extensive exhibitions, making the museum great on rainy days. Only the Architecture Garden is outdoors.",
+    "answer_fr": "Oui. Les bâtiments Tambour de Bronze et Cerf-Volant sont entièrement couverts et très adaptés par temps de pluie ; seul le Jardin architectural est en plein air.",
+    "related_entity_ids": ["trong-dong", "canh-dieu", "vuon-kien-truc"],
+    "tags": ["trời mưa", "trong nhà", "ngoài trời"]
+  },
+  {
+    "id": "faq-amenities",
+    "category": "Tiện ích tại Bảo tàng",
+    "question_vi": "Trong Bảo tàng có chỗ gửi xe, gửi đồ, khu nghỉ ngơi hoặc quầy lưu niệm không?",
+    "question_en": "Are parking, luggage storage, restrooms, and a souvenir shop available?",
+    "question_fr": "Le musée dispose-t-il d'un parking, d'une consigne et d'une boutique souvenirs ?",
+    "answer_vi": "Khuôn viên Bảo tàng tại đường Nguyễn Văn Huyên có khu vực đỗ xe, quầy gửi đồ hành lý gọn nhẹ gần khu đón tiếp, nhà vệ sinh công cộng tại các khu nhà và không gian nghỉ chân giữa Vườn Kiến trúc. Quý khách có thể hỏi trực tiếp nhân viên lễ tân tại cổng chính để được chỉ dẫn vị trí cụ thể.",
+    "answer_en": "Parking, cloakroom/luggage drop-off near reception, public restrooms, and resting areas around the garden are available. Staff at the main entrance reception can direct you upon arrival.",
+    "answer_fr": "Un parking, une consigne près de l'accueil, des sanitaires et des espaces de repos dans le jardin sont disponibles. Adressez-vous à l'accueil à l'entrée principale.",
+    "related_entity_ids": ["vme-museum"],
+    "tags": ["gửi xe", "gửi đồ", "hành lý", "nhà vệ sinh", "lưu niệm"]
+  },
+  {
+    "id": "faq-transport",
+    "category": "Thông tin tham quan",
+    "question_vi": "Đi đến Bảo tàng Dân tộc học Việt Nam ở Nghĩa Đô bằng phương tiện gì thuận tiện?",
+    "question_en": "How do visitors get to the Vietnam Museum of Ethnology?",
+    "question_fr": "Comment se rendre au Musée d'Ethnographie du Vietnam ?",
+    "answer_vi": "Bảo tàng nằm trên đường Nguyễn Văn Huyên, phường Nghĩa Đô, quận Cầu Giấy, Hà Nội (đối diện Công viên Nghĩa Đô). Quý khách có thể đi xe cá nhân, taxi/xe công nghệ hoặc các tuyến xe buýt qua trục đường Nguyễn Văn Huyên – Hoàng Quốc Việt – Tô Hiệu.",
+    "answer_en": "The museum sits on Nguyen Van Huyen Street, Nghia Do, Cau Giay, Hanoi (opposite Nghia Do Park), easily accessible by taxi, ride-hailing apps, private vehicle, or city buses along Nguyen Van Huyen and Hoang Quoc Viet.",
+    "answer_fr": "Le musée est situé rue Nguyen Van Huyen (face au parc Nghia Do), à Hanoï, facilement accessible en taxi, VTC, voiture personnelle ou bus.",
+    "related_entity_ids": ["vme-museum"],
+    "tags": ["đường đi", "xe buýt", "cầu giấy", "công viên nghĩa đô", "giao thông"]
+  },
+  {
+    "id": "faq-photography-policy",
+    "category": "Nội quy tham quan",
+    "question_vi": "Du khách có được chụp ảnh, quay phim trong phòng trưng bày không?",
+    "question_en": "Can visitors take photos or film inside the galleries?",
+    "question_fr": "Est-il autorisé de photographier dans les salles d'exposition ?",
+    "answer_vi": "Du khách được phép chụp ảnh kỷ niệm tại các khu trưng bày và Vườn Kiến trúc nhưng không sử dụng đèn flash trong phòng hiện vật để bảo vệ chất liệu nhạy sáng (vải chàm, giấy dó, lá buông, gỗ cổ).",
+    "answer_en": "Visitors may take personal photos in the galleries and garden, provided flash is turned off indoors to protect light-sensitive textiles, wood, and manuscripts.",
+    "answer_fr": "La photographie sans flash est autorisée dans les salles afin de protéger les textiles, bois et manuscrits anciens sensibles à la lumière.",
+    "related_entity_ids": ["vme-museum"],
+    "tags": ["chụp ảnh", "quay phim", "không flash"]
+  },
+  {
+    "id": "faq-accessibility-family",
+    "category": "Kinh nghiệm tham quan",
+    "question_vi": "Gia đình có xe đẩy em bé hoặc người cao tuổi tham quan có thuận tiện không?",
+    "question_en": "Is the museum convenient for families with strollers or senior visitors?",
+    "question_fr": "La visite est-elle adaptée aux poussettes et aux personnes âgées ?",
+    "answer_vi": "Có. Các lối đi chính ngoài Vườn Kiến trúc bằng phẳng, rợp bóng cây xanh và có nhiều ghế nghỉ; đồng thời người cao tuổi và người khuyết tật nặng được áp dụng chính sách giảm 50% giá vé (20.000 ₫/lượt).",
+    "answer_en": "Yes. Main paths in the shaded Architecture Garden are easy to walk with resting benches, and seniors as well as visitors with severe disabilities receive a 50% ticket discount (20,000 VND).",
+    "answer_fr": "Oui. Les allées principales du jardin ombragé sont accessibles avec de nombreux bancs, et les seniors bénéficient d'une réduction de 50 % (20 000 VND).",
+    "related_entity_ids": ["vme-museum", "vuon-kien-truc"],
+    "tags": ["người cao tuổi", "trẻ nhỏ", "xe đẩy", "giảm giá"]
+  }
+]

@@ -2,6 +2,7 @@ export type VisitorPageId =
   | 'home'
   | 'trung-bay'
   | 'suu-tap'
+  | 'hien-vat'
   | 'tra-cuu-co-vat'
   | 'dat-ve'
   | 'tham-quan';

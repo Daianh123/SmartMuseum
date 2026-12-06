@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Landmark, Lock, MapPin, Menu, Phone, Ticket, X } from 'lucide-react';
-import { ArtifactModal } from './ArtifactModal';
 import { GlobalChatbotWidget } from './GlobalChatbotWidget';
+import { ArtifactDetailPage } from './pages/ArtifactDetailPage';
 import { ArtifactLookupPage } from './pages/ArtifactLookupPage';
 import { BookingPage } from './pages/BookingPage';
 import { CollectionPage } from './pages/CollectionPage';
@@ -9,16 +9,23 @@ import { ExhibitionPage } from './pages/ExhibitionPage';
 import { HomePage } from './pages/HomePage';
 import { VisitInfoPage } from './pages/VisitInfoPage';
 import { VISITOR_ROUTES, type VisitorPageId } from './pages/visitorTypes';
-import { VME_INFO, type MuseumArtifact } from './vmeData';
+import { ARTIFACTS_COLLECTION, VME_INFO, type MuseumArtifact } from './vmeData';
 
-function resolveVisitorPageFromHash(): VisitorPageId {
-  if (typeof window === 'undefined') return 'home';
+function resolveVisitorRouteFromHash(): { page: VisitorPageId; artifactId: string | null } {
+  if (typeof window === 'undefined') return { page: 'home', artifactId: null };
   const rawHash = window.location.hash.replace(/^#/, '');
+  if (rawHash.startsWith('/hien-vat/')) {
+    const id = rawHash.slice('/hien-vat/'.length).split('?')[0].replace(/\/+$/, '');
+    if (ARTIFACTS_COLLECTION.some((a) => a.id === id)) {
+      return { page: 'hien-vat', artifactId: id };
+    }
+    return { page: 'suu-tap', artifactId: null };
+  }
   const matched = VISITOR_ROUTES.find((r) => {
     const cleanTarget = r.hash.replace(/^#/, '');
     return rawHash === cleanTarget || (r.id !== 'home' && rawHash.startsWith(cleanTarget));
   });
-  return matched?.id ?? 'home';
+  return { page: matched?.id ?? 'home', artifactId: null };
 }
 
 const HEADER_NAV_IDS: VisitorPageId[] = [
@@ -34,10 +41,9 @@ interface MuseumDemoAppProps {
 }
 
 export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
-  const [activePage, setActivePage] = useState<VisitorPageId>(resolveVisitorPageFromHash);
+  const [routeState, setRouteState] = useState(resolveVisitorRouteFromHash);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeLang, setActiveLang] = useState<'VI' | 'EN' | 'FR'>('VI');
-  const [selectedArtifact, setSelectedArtifact] = useState<MuseumArtifact | null>(null);
 
   // Global Multimodal Chatbot state — persists across every subpage
   const [chatbotOpen, setChatbotOpen] = useState(false);
@@ -51,7 +57,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
       ) {
         return;
       }
-      setActivePage(resolveVisitorPageFromHash());
+      setRouteState(resolveVisitorRouteFromHash());
     };
     window.addEventListener('hashchange', syncFromUrl);
     window.addEventListener('popstate', syncFromUrl);
@@ -61,23 +67,36 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
     };
   }, []);
 
+  const activePage = routeState.page;
+  const activeArtifact =
+    activePage === 'hien-vat'
+      ? ARTIFACTS_COLLECTION.find((a) => a.id === routeState.artifactId) ?? ARTIFACTS_COLLECTION[0]
+      : null;
+
   const currentRouteMeta =
     VISITOR_ROUTES.find((r) => r.id === activePage) ?? VISITOR_ROUTES[0];
+  const currentPageLabel = activeArtifact ? activeArtifact.name : currentRouteMeta.pageTitle;
 
   useEffect(() => {
-    document.title = `${currentRouteMeta.pageTitle} — Bảo tàng Dân tộc học Việt Nam`;
-  }, [currentRouteMeta]);
+    document.title = `${currentPageLabel} — Bảo tàng Dân tộc học Việt Nam`;
+  }, [currentPageLabel]);
 
   const navigateToPage = useCallback((page: VisitorPageId) => {
     const target = VISITOR_ROUTES.find((r) => r.id === page) ?? VISITOR_ROUTES[0];
     window.location.hash = target.hash;
-    setActivePage(target.id);
+    setRouteState({ page: target.id, artifactId: null });
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateToArtifact = useCallback((artifact: MuseumArtifact) => {
+    window.location.hash = `#/hien-vat/${artifact.id}`;
+    setRouteState({ page: 'hien-vat', artifactId: artifact.id });
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const handleAskChatbotAboutArtifact = useCallback((artifact: MuseumArtifact) => {
-    setSelectedArtifact(null);
     setChatbotArtifact(artifact);
     setChatbotOpen(true);
   }, []);
@@ -109,7 +128,9 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-6">
               {HEADER_NAV_IDS.map((id) => {
                 const route = VISITOR_ROUTES.find((r) => r.id === id)!;
-                const active = activePage === route.id;
+                const active =
+                  activePage === route.id ||
+                  (route.id === 'suu-tap' && activePage === 'hien-vat');
                 return (
                   <button
                     key={route.id}
@@ -190,7 +211,9 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#E4E4E7] bg-white px-4 py-4 space-y-1.5">
             {VISITOR_ROUTES.map((route) => {
-              const active = activePage === route.id;
+              const active =
+                activePage === route.id ||
+                (route.id === 'suu-tap' && activePage === 'hien-vat');
               return (
                 <button
                   key={route.id}
@@ -215,7 +238,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
         {activePage === 'home' && (
           <HomePage
             onNavigate={navigateToPage}
-            onSelectArtifact={setSelectedArtifact}
+            onSelectArtifact={navigateToArtifact}
             onOpenChatbot={() => setChatbotOpen(true)}
           />
         )}
@@ -223,13 +246,21 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
         {activePage === 'suu-tap' && (
           <CollectionPage
             onNavigate={navigateToPage}
-            onSelectArtifact={setSelectedArtifact}
+            onSelectArtifact={navigateToArtifact}
+          />
+        )}
+        {activePage === 'hien-vat' && activeArtifact && (
+          <ArtifactDetailPage
+            artifact={activeArtifact}
+            onNavigate={navigateToPage}
+            onSelectArtifact={navigateToArtifact}
+            onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
           />
         )}
         {activePage === 'tra-cuu-co-vat' && (
           <ArtifactLookupPage
             onNavigate={navigateToPage}
-            onSelectArtifact={setSelectedArtifact}
+            onSelectArtifact={navigateToArtifact}
             onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
           />
         )}
@@ -247,7 +278,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                 <span className="font-serif text-lg font-semibold">{VME_INFO.brand}</span>
               </div>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Cổng thông tin &amp; dịch vụ thông minh dành riêng cho Du khách Bảo tàng Dân tộc học Việt Nam (chế độ UI Demo).
+                Cổng thông tin điện tử dành cho khách tham quan Bảo tàng Dân tộc học Việt Nam.
               </p>
             </div>
 
@@ -290,27 +321,22 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
           </div>
 
           <div className="mt-10 pt-6 pb-12 sm:pb-0 sm:pr-52 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
-            <span>VME-SmartAI • Cổng Du khách Đa trang</span>
-            <span>Dữ liệu tham chiếu từ vme.org.vn</span>
+            <span>© Bảo tàng Dân tộc học Việt Nam</span>
+            <span>Thông tin tham khảo từ vme.org.vn</span>
           </div>
         </div>
       </footer>
 
-      {/* Global Artifact Detail Modal (z-50) */}
-      <ArtifactModal
-        artifact={selectedArtifact}
-        onClose={() => setSelectedArtifact(null)}
-        onAskChatbot={handleAskChatbotAboutArtifact}
-      />
-
-      {/* Global Multimodal Chatbot + Voice-to-Text (z-40) — available on every visitor page */}
+      {/* Floating Visitor Support Widget (z-40) — available on every visitor page */}
       <GlobalChatbotWidget
         isOpen={chatbotOpen}
         onToggle={() => setChatbotOpen((v) => !v)}
         onClose={() => setChatbotOpen(false)}
-        currentPageLabel={currentRouteMeta.pageTitle}
+        currentPageLabel={currentPageLabel}
         attachedArtifact={chatbotArtifact}
         onClearAttachedArtifact={() => setChatbotArtifact(null)}
+        onNavigate={navigateToPage}
+        onSelectArtifact={navigateToArtifact}
       />
     </div>
   );

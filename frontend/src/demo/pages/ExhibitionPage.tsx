@@ -142,7 +142,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Cấu trúc Dân tộc học
+                Các Nhóm Ngôn ngữ
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#09090B]">
                 5 Ngữ hệ của 54 Dân tộc Việt Nam

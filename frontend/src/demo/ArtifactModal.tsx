@@ -125,7 +125,7 @@ export function ArtifactModal({ artifact, onClose, onAskChatbot }: ArtifactModal
                     className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#18181B] bg-white px-3.5 py-2.5 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2"
                   >
                     <MessageSquare className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
-                    Hỏi Chatbot về hiện vật này
+                    Hỏi về hiện vật này
                   </button>
                 )}
                 <button

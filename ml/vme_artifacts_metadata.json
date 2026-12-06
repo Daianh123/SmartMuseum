@@ -1,0 +1,271 @@
+{
+  "version": "1.0.0",
+  "description": "Hồ sơ thông tin bảo tàng hợp nhất cho mô hình Thị giác Máy tính 247 lớp (230 cổ vật gốm & kim loại + 17 hiện vật dân tộc học VME).",
+  "vme_classes": {
+    "vme_tranh_dong_ho": {
+      "catalogCode": "VME-FOLK-04",
+      "name": "Tranh Đông Hồ “Em bé ôm cá chép”",
+      "ethnicGroup": "Việt (Kinh)",
+      "languageFamily": "Nam Á (Việt – Mường)",
+      "category": "Nghệ thuật dân gian",
+      "location": "Tầng 1 · Tòa Trống Đồng · Không gian Người Việt",
+      "material": "Giấy dó quét điệp, màu tự nhiên (gạch non, hoa hòe, lá chàm, than rơm)",
+      "eraOrYear": "Dòng tranh khắc gỗ dân gian Đông Hồ (Bắc Ninh)",
+      "description": "In từ bộ ván khắc gỗ thủ công trên giấy dó phủ lớp vỏ sò điệp óng ánh, dùng sắc tố thiên nhiên bền màu.",
+      "culturalMeaning": "Biểu tượng cát tường ngày Tết gắn với tích “Cá chép vượt vũ môn”, ước vọng đỗ đạt và sung túc.",
+      "referenceUrl": "https://vme.org.vn/vi/p/tranh-dong-ho-em-be-om-ca-chep-81854.html"
+    },
+    "vme_ao_dai_dao_do": {
+      "catalogCode": "VME-CFT-06",
+      "name": "Áo dài của người Dao đỏ",
+      "ethnicGroup": "Dao Đỏ",
+      "languageFamily": "Hmông – Dao",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao",
+      "material": "Vải chàm dệt tay, chỉ thêu màu sặc sỡ, tua len đỏ, khuy bạc",
+      "eraOrYear": "Trang phục truyền thống miền núi phía Bắc",
+      "description": "Áo xẻ tà thêu tay đếm sợi từ mặt trái vải không cần phác họa trước, nổi bật với sắc đỏ ở nẹp ngực, cổ áo và lưng.",
+      "culturalMeaning": "Thước đo tài năng, sự kiên nhẫn của phụ nữ Dao Đỏ và dấu ấn nhận diện cộng đồng trong lễ cưới, cấp sắc.",
+      "referenceUrl": "https://vme.org.vn/vi/p/ao-dai-cua-nguoi-dao-do-98341.html"
+    },
+    "vme_do_bat_ca_co_tu": {
+      "catalogCode": "VME-TOL-09",
+      "name": "Đó bắt cá bống của người Cơ-tu",
+      "ethnicGroup": "Cơ-tu",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Di sản & Tri thức",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Nan tre vót mảnh, sợi mây buộc",
+      "eraOrYear": "Ngư cụ đan lát truyền thống Trường Sơn",
+      "description": "Ngư cụ hình ống thuôn đan thưa đều bằng nan tre có hom một chiều giúp đặt đón dòng nước suối bắt cá bống.",
+      "culturalMeaning": "Phản ánh tri thức khai thác nguồn lợi thủy sản tự nhiên bền vững gắn với địa hình khe suối miền núi.",
+      "referenceUrl": "https://vme.org.vn/vi/p/do-bat-ca-bong-cua-nguoi-co-tu-77176.html"
+    },
+    "vme_goi_co_tu": {
+      "catalogCode": "VME-CFT-10",
+      "name": "Gối của người Cơ-tu",
+      "ethnicGroup": "Cơ-tu",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Mây, tre đan hoặc gỗ đẽo thủ công, vải thổ cẩm",
+      "eraOrYear": "Đồ dùng sinh hoạt truyền thống Quảng Nam – Thừa Thiên Huế",
+      "description": "Chiếc gối thủ công hình khối cân đối dùng trong gia đình và nhà Gươl của cộng đồng Cơ-tu.",
+      "culturalMeaning": "Thể hiện nét khéo léo trong nghề đan lát, dệt thổ cẩm gắn với nếp sinh hoạt cộng đồng Trường Sơn.",
+      "referenceUrl": "https://vme.org.vn/vi/p/goi-cua-nguoi-co-tu-24432.html"
+    },
+    "vme_ong_dung_ten_co_tu": {
+      "catalogCode": "VME-TOL-11",
+      "name": "Ống đựng tên của người Cơ-tu",
+      "ethnicGroup": "Cơ-tu",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Di sản & Tri thức",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Ống nứa/tre già, đai mây đan, nắp đậy bảo quản mũi tên",
+      "eraOrYear": "Dụng cụ săn bắn truyền thống vùng núi Trung Bộ",
+      "description": "Ống tre chọn đốt kín một đầu, bọc đai mây chắc chắn để đeo bên hông khi mang tên nỏ vào rừng.",
+      "culturalMeaning": "Gắn với tập quán săn bắn và bảo vệ buôn làng của nam giới Cơ-tu trong rừng già Trường Sơn.",
+      "referenceUrl": "https://vme.org.vn/vi/p/ong-dung-ten-cua-nguoi-co-tu-10601.html"
+    },
+    "vme_vay_gie_trieng": {
+      "catalogCode": "VME-CFT-12",
+      "name": "Váy của phụ nữ Gié-Triêng",
+      "ethnicGroup": "Gié-Triêng",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Vải bông dệt tay khung cửi lưng, nhuộm chàm đen và sọc hoa văn đỏ trắng",
+      "eraOrYear": "Trang phục truyền thống Bắc Tây Nguyên (Kon Tum – Quảng Nam)",
+      "description": "Tấm váy quấn dệt thủ công bằng sợi bông tự nhiên với đường sọc ngang và hoa văn hình học truyền thống.",
+      "culturalMeaning": "Thể hiện kỹ nghệ dệt khung cửi truyền thống và bản sắc thẩm mỹ của phụ nữ Gié-Triêng.",
+      "referenceUrl": "https://vme.org.vn/vi/p/vay-cua-phu-nu-gie-trieng-27145.html"
+    },
+    "vme_lich_doi_muong": {
+      "catalogCode": "VME-ARM-02",
+      "name": "Lịch Đoi của người Mường",
+      "ethnicGroup": "Mường",
+      "languageFamily": "Nam Á (Việt – Mường)",
+      "category": "Di sản & Tri thức",
+      "location": "Tầng 1 · Tòa Trống Đồng · Không gian Mường, Thổ, Chứt",
+      "material": "12 thẻ tre vót thủ công, khắc vạch ký hiệu",
+      "eraOrYear": "Tri thức thiên văn dân gian cổ truyền",
+      "description": "Bộ lịch gồm 12 thanh tre tương ứng 12 tháng, khắc ký hiệu tuần trăng, ngày tốt – xấu theo quy luật sao Tua Rua (sao Đoi).",
+      "culturalMeaning": "Minh chứng cho trình độ quan sát thiên văn tinh tế để định mùa gieo cấy, cưới hỏi và dựng nhà của người Mường.",
+      "referenceUrl": "https://vme.org.vn/vi/p/lich-doi-cua-nguoi-muong-38344.html"
+    },
+    "vme_trong_paranung_cham": {
+      "catalogCode": "VME-MUS-03",
+      "name": "Trống Paranưng của người Chăm",
+      "ethnicGroup": "Chăm",
+      "languageFamily": "Nam Đảo",
+      "category": "Nhạc cụ & Tín ngưỡng",
+      "location": "Tầng 2 · Tòa Trống Đồng · Không gian Chăm, Hoa, Khơ-me",
+      "material": "Gỗ lim/gỗ cóc/cà chít liền khối, da hoẵng/dê/trâu tơ, đai mây song, nêm gỗ",
+      "eraOrYear": "Nhạc cụ nghi lễ truyền thống Ninh Thuận – Bình Thuận",
+      "description": "Nhạc cụ họ màng rung một mặt, tang thấp cao ~15 cm đục rỗng liền khối, điều chỉnh cao độ bằng nêm gỗ khi diễn tấu.",
+      "culturalMeaning": "Giữ nhịp chủ đạo cùng kèn Saranai và trống Ginăng trong lễ hội Katê và Rija Nưgar linh thiêng của người Chăm.",
+      "referenceUrl": "https://vme.org.vn/vi/p/trong-paranung-cua-nguoi-cham-26069.html"
+    },
+    "vme_long_ga_pa_then": {
+      "catalogCode": "VME-CFT-13",
+      "name": "Lồng đựng gà xin dâu của người Pà Thẻn",
+      "ethnicGroup": "Pà Thẻn",
+      "languageFamily": "Hmông – Dao",
+      "category": "Nhạc cụ & Tín ngưỡng",
+      "location": "Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao",
+      "material": "Nan tre, cật nứa và dây mây đan kín",
+      "eraOrYear": "Đồ nghi lễ cưới hỏi truyền thống (Tuyên Quang – Hà Giang)",
+      "description": "Chiếc lồng tre đan tỉ mỉ có cửa cài dùng đựng đôi gà lễ vật trong nghi thức đón/xin dâu của người Pà Thẻn.",
+      "culturalMeaning": "Mang ý nghĩa chúc phúc hòa hợp âm dương và sự sung túc cho cặp vợ chồng mới.",
+      "referenceUrl": "https://vme.org.vn/vi/p/long-dung-ga-xin-dau-cua-nguoi-pa-then-40863.html"
+    },
+    "vme_gio_thoc_bru_van_kieu": {
+      "catalogCode": "VME-CFT-14",
+      "name": "Giỏ đựng thóc giống của người Bru-Vân Kiều",
+      "ethnicGroup": "Bru – Vân Kiều",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Di sản & Tri thức",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Nan tre, giang và mây rừng đan hai lớp chắc chắn",
+      "eraOrYear": "Nông cụ bảo quản hạt giống truyền thống Quảng Bình – Quảng Trị",
+      "description": "Giỏ đan kín khít chống ẩm mốc để giữ thóc giống qua mùa trước khi lên rẫy gieo hạt.",
+      "culturalMeaning": "Thể hiện sự trân trọng hạt giống và hồn lúa trong văn hóa canh tác nương rẫy của cư dân Trường Sơn.",
+      "referenceUrl": "https://vme.org.vn/vi/p/gio-dung-thoc-giong-cua-nguoi-bru-van-kieu-52066.html"
+    },
+    "vme_mu_be_gai_dao_do": {
+      "catalogCode": "VME-CFT-15",
+      "name": "Mũ đội đầu của bé gái Dao Đỏ",
+      "ethnicGroup": "Dao Đỏ",
+      "languageFamily": "Hmông – Dao",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao",
+      "material": "Vải chàm, vải đỏ, chỉ thêu màu, hạt cườm và tua len đỏ",
+      "eraOrYear": "Trang phục trẻ em truyền thống vùng cao phía Bắc",
+      "description": "Chiếc mũ nhỏ thêu hoa văn hình học cầu kỳ gắn tua len đỏ và chuông/khuy bạc trang trí quanh vành mũ.",
+      "culturalMeaning": "Vừa giữ ấm vùng núi cao vừa gửi gắm mong ước che chở, bình an cho bé gái từ thuở ấu thơ.",
+      "referenceUrl": "https://vme.org.vn/vi/p/mu-doi-dau-cua-be-gai-dao-do-22700.html"
+    },
+    "vme_gui_ba_ngan_gie_trieng": {
+      "catalogCode": "VME-CFT-16",
+      "name": "Gùi ba ngăn của người Gié-Triêng",
+      "ethnicGroup": "Gié-Triêng",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Nan lồ ô, mây song và đế gỗ",
+      "eraOrYear": "Đồ đan lát thủ công Tây Nguyên",
+      "description": "Chiếc gùi thiết kế ba khoang tách biệt để phân loại lương thực, dụng cụ hoặc đồ dùng cá nhân khi đi rừng, lên rẫy.",
+      "culturalMeaning": "Minh chứng cho tư duy thiết kế tiện dụng và kỹ thuật đan nan tinh xảo của người Gié-Triêng.",
+      "referenceUrl": "https://vme.org.vn/vi/p/gui-ba-ngan-cua-nguoi-gie-trieng-55912.html"
+    },
+    "vme_sach_la_buong_khome": {
+      "catalogCode": "VME-ARM-01",
+      "name": "Sách lá buông của người Khơ-me",
+      "ethnicGroup": "Khơ-me",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Di sản & Tri thức",
+      "location": "Tầng 2 · Tòa Trống Đồng · Khu trưng bày Khơ-me",
+      "material": "Lá cây buông cắt phiến dài ~60 cm, mực dầu chống mối mọt, dây buộc",
+      "eraOrYear": "Di sản văn hóa phi vật thể quốc gia (2017)",
+      "description": "Chế tác từ phiến lá buông dài ~60 cm, rộng 5 cm; khắc 5 dòng chữ Khơ-me cổ mỗi mặt bằng bút đầu kim và quét mực dầu.",
+      "culturalMeaning": "Lưu giữ kinh Phật, truyện cổ, y học dân gian và đạo lý ứng xử của cộng đồng Khơ-me Đồng bằng sông Cửu Long.",
+      "referenceUrl": "https://vme.org.vn/vi/p/sach-la-buong-cua-nguoi-kho-me-40437.html"
+    },
+    "vme_gui_co_nap_ede": {
+      "catalogCode": "VME-CFT-05",
+      "name": "Gùi có nắp (Sơ-tiêng) của người Ê-đê",
+      "ethnicGroup": "Ê-đê",
+      "languageFamily": "Nam Đảo",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 2 · Tòa Trống Đồng · Không gian Nam Đảo",
+      "material": "Nan lồ ô đan 2 lớp nhuộm đỏ/nâu đen, đế gỗ trụ vuông cao ~20 cm, dây mây",
+      "eraOrYear": "Thủ công mỹ nghệ Tây Nguyên",
+      "description": "Thân và nắp gùi đan hai lớp kín kẽ bằng nan lồ ô mảnh, phối hoa văn mô phỏng họa tiết váy áo phụ nữ Ê-đê.",
+      "culturalMeaning": "Dùng cất giữ y phục, vải thổ cẩm và trang sức quý của gia đình mẫu hệ Tây Nguyên.",
+      "referenceUrl": "https://vme.org.vn/vi/p/gui-co-nap-cua-nguoi-e-de-44358.html"
+    },
+    "vme_tau_thuoc_brau": {
+      "catalogCode": "VME-TOL-17",
+      "name": "Tẩu thuốc của người Brâu",
+      "ethnicGroup": "Brâu",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Di sản & Tri thức",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Gỗ rừng hoặc rễ tre chạm khắc thủ công, cần hút bằng trúc mảnh",
+      "eraOrYear": "Đồ dùng sinh hoạt truyền thống vùng ngã ba Đông Dương (Kon Tum)",
+      "description": "Tẩu thuốc chế tác thủ công với bầu gỗ đẽo gọt chắc chắn và cần hút mảnh, gắn với sinh hoạt thường nhật.",
+      "culturalMeaning": "Phản ánh nếp sinh hoạt cộng đồng bên bếp lửa nhà sàn của dân tộc Brâu — một trong những dân tộc ít người nhất Việt Nam.",
+      "referenceUrl": "https://vme.org.vn/vi/p/tau-thuoc-cua-nguoi-brau-20161.html"
+    },
+    "vme_vay_hmong_hoa": {
+      "catalogCode": "VME-CFT-08",
+      "name": "Váy của phụ nữ Hmông Hoa",
+      "ethnicGroup": "Hmông Hoa",
+      "languageFamily": "Hmông – Dao",
+      "category": "Trang phục & Đan lát",
+      "location": "Tầng 1 · Tòa Trống Đồng · Không gian Hmông – Dao",
+      "material": "Vải lanh dệt tay, sáp ong vẽ hoa văn, nhuộm chàm, vải ghép màu và chỉ thêu",
+      "eraOrYear": "Nghệ thuật dệt lanh & vẽ sáp ong Tây Bắc",
+      "description": "Váy xếp hàng trăm nếp ly xòe tròn, vẽ hoa văn sáp ong nóng trên nền lanh trước khi nhuộm chàm nhiều lần rồi ghép vải màu.",
+      "culturalMeaning": "Biểu tượng thẩm mỹ độc đáo của phụ nữ Hmông Hoa, gắn liền với vòng đời và lễ hội mùa xuân.",
+      "referenceUrl": "https://vme.org.vn/vi/p/vay-cua-phu-nu-hmong-hoa-79214.html"
+    },
+    "vme_bu_nhin_bana": {
+      "catalogCode": "VME-FOLK-07",
+      "name": "Bù nhìn hình vượn của người Ba-na",
+      "ethnicGroup": "Ba-na",
+      "languageFamily": "Nam Á (Môn – Khơ-me)",
+      "category": "Nhạc cụ & Tín ngưỡng",
+      "location": "Tầng 2 · Tòa Trống Đồng · Môn – Khơ-me Trường Sơn – Tây Nguyên",
+      "material": "Gỗ đẽo thủ công, nan tre, sợi mây",
+      "eraOrYear": "Nông cụ & điêu khắc dân gian giữ rẫy Tây Nguyên",
+      "description": "Tạo hình vượn bằng gỗ đặt trên nương rẫy, nối dây với hệ thống ống tre gõ vang trong gió để đuổi chim thú bảo vệ lúa.",
+      "culturalMeaning": "Kết hợp hài hòa giữa điêu khắc dân gian và tri thức bảo vệ mùa màng của cư dân Trường Sơn – Tây Nguyên.",
+      "referenceUrl": "https://vme.org.vn/vi/p/bu-nhin-hinh-vuon-cua-nguoi-bana-48045.html"
+    }
+  },
+  "original_230_superclass_templates": {
+    "ceramic_vases": {
+      "categoryLabel": "Bình / Lọ gốm cổ",
+      "culturalArea": "Sưu tập Gốm cổ & Đông Nam Á – Châu Á (Tòa Cánh Diều)",
+      "material": "Đất nung / Gốm tráng men truyền thống",
+      "descriptionTemplate": "Mẫu bình/lọ gốm số hiệu {code} thuộc nhóm 120 hiện vật gốm dáng cao được số hóa đa góc nhìn 3D.",
+      "culturalMeaning": "Thể hiện kỹ thuật tạo hình bàn xoay, phối men và hoa văn gốm truyền thống dùng trong trưng bày và nghi lễ."
+    },
+    "ceramic_pots": {
+      "categoryLabel": "Chum / Vò / Nồi gốm",
+      "culturalArea": "Sưu tập Gốm gia dụng & Nghi lễ",
+      "material": "Gốm đất nung / Sành nung nhiệt cao",
+      "descriptionTemplate": "Mẫu chum/vò gốm số hiệu {code} thuộc nhóm 78 hiện vật thân phình dùng tích trữ hoặc nấu nướng truyền thống.",
+      "culturalMeaning": "Phản ánh đời sống sinh hoạt, lưu giữ lương thực, nước và rượu cần của các cộng đồng cư dân."
+    },
+    "ceramic_bowls": {
+      "categoryLabel": "Bát gốm cổ",
+      "culturalArea": "Sưu tập Gốm gia dụng & Mỹ thuật",
+      "material": "Đất sét mịn tráng men",
+      "descriptionTemplate": "Mẫu bát gốm số hiệu {code} thuộc nhóm 16 hiện vật bát ăn/tô gốm với nhiều kiểu dáng và họa tiết khác nhau.",
+      "culturalMeaning": "Minh chứng cho sự giao thoa kỹ nghệ làm gốm trong sinh hoạt ẩm thực và thờ cúng."
+    },
+    "ceramic_cups": {
+      "categoryLabel": "Chén / Cốc gốm",
+      "culturalArea": "Sưu tập Gốm trà & Nghi lễ",
+      "material": "Gốm men ngọc / Men nâu / Sứ thô",
+      "descriptionTemplate": "Mẫu chén/cốc gốm số hiệu {code} thuộc nhóm 8 hiện vật kích thước nhỏ dùng uống trà, rượu.",
+      "culturalMeaning": "Gắn với văn hóa thưởng trà, tiếp khách và nghi thức dâng lễ truyền thống."
+    },
+    "ceramic_plates": {
+      "categoryLabel": "Đĩa gốm trưng bày",
+      "culturalArea": "Sưu tập Gốm mỹ nghệ",
+      "material": "Gốm tráng men vẽ hoa văn",
+      "descriptionTemplate": "Mẫu đĩa gốm số hiệu {code} thuộc nhóm 7 hiện vật mặt phẳng lòng nông trang trí họa tiết cổ.",
+      "culturalMeaning": "Thể hiện trình độ trang trí lòng đĩa và kỹ thuật nung xếp chồng của thợ gốm cổ."
+    },
+    "metal_cups": {
+      "categoryLabel": "Cốc / Chén kim loại",
+      "culturalArea": "Sưu tập Đồ đồng & Kim khí",
+      "material": "Hợp kim đồng / Kim loại đúc",
+      "descriptionTemplate": "Hiện vật cốc kim loại số hiệu {code} được số hóa 180 góc nhìn trong bộ sưu tập kim khí bảo tàng.",
+      "culturalMeaning": "Đại diện cho kỹ nghệ đúc và tạo tác đồ đựng bằng kim loại quý giá trong nghi lễ và đời sống."
+    }
+  }
+}

@@ -73,7 +73,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
           >
             <div className="border-b border-[#E4E4E7] pb-4">
               <div className="font-mono text-xs uppercase tracking-wider text-[#78350F]">
-                Biểu giá niêm yết VME (UI Demo)
+                Biểu giá vé niêm yết
               </div>
               <h2 className="font-serif text-2xl font-semibold text-[#09090B] mt-1">
                 Thông tin Đăng ký Vé
@@ -195,7 +195,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
                     onChange={(e) => setGuideLang(e.target.value as 'none' | 'vi' | 'foreign')}
                     className="w-full h-11 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3 text-xs text-[#09090B] cursor-pointer"
                   >
-                    <option value="none">Tự tham quan / Dùng Trợ lý AI (0 ₫)</option>
+                    <option value="none">Tự tham quan (0 ₫)</option>
                     <option value="vi">Thuyết minh Tiếng Việt (+200.000 ₫)</option>
                     <option value="foreign">Thuyết minh Ngoại ngữ (+300.000 ₫)</option>
                   </select>
@@ -215,7 +215,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
                 className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-5 py-3 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <QrCode className="w-4 h-4 text-amber-300" aria-hidden="true" />
-                Tạo Thẻ QR Demo
+                Tạo Vé QR
               </button>
             </div>
           </form>
@@ -225,7 +225,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
             <div className="flex items-center justify-between border-b border-white/15 pb-4">
               <div>
                 <span className="font-mono text-[11px] uppercase tracking-widest text-amber-300">
-                  Thẻ Tham quan Điện tử (Demo)
+                  Vé Tham quan Điện tử
                 </span>
                 <h2 className="font-serif text-xl font-semibold mt-1">
                   {visitorName || 'Khách tham quan VME'}
@@ -265,7 +265,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
             <div className="flex items-start gap-2 rounded-xl bg-white/10 p-3.5 text-xs text-zinc-200">
               <CheckCircle2 className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" aria-hidden="true" />
               <span>
-                Bản Demo hiển thị thẻ QR dành cho du khách. Dữ liệu kiểm soát soát vé thuộc về Cổng Quản trị.
+                Quý khách vui lòng xuất trình mã QR này tại cổng soát vé khi đến tham quan Bảo tàng.
               </span>
             </div>
           </div>

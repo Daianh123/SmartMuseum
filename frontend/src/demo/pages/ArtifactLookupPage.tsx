@@ -1,5 +1,17 @@
-import { useMemo, useRef, useState } from 'react';
-import { BookOpen, Camera, MessageSquare, Sparkles, Upload } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowUpRight,
+  BookOpen,
+  Camera,
+  CheckCircle2,
+  HelpCircle,
+  Loader2,
+  MessageSquare,
+  RotateCcw,
+  Sparkles,
+  Upload,
+} from 'lucide-react';
 import {
   ARTIFACTS_COLLECTION,
   SAMPLE_VISION_SCANS,
@@ -14,6 +26,63 @@ interface ArtifactLookupPageProps {
   onAskChatbotAboutArtifact: (artifact: MuseumArtifact) => void;
 }
 
+export type ConfidenceTier = 'high' | 'suggest_similar' | 'low';
+
+export interface OnnxPredictionItem {
+  rank: number;
+  class_index: number;
+  class_id: string;
+  is_vme: boolean;
+  artifact_id: string | null;
+  detail_route: string;
+  display_name: string;
+  catalog_code: string;
+  ethnic_group: string;
+  language_family: string;
+  category: string;
+  location: string;
+  material: string;
+  era_or_year: string;
+  short_description: string;
+  cultural_meaning: string;
+  image_url: string | null;
+  reference_url: string;
+  confidence: number;
+  confidence_pct: number;
+}
+
+export interface SimilarSuggestionItem {
+  class_id: string;
+  artifact_id: string | null;
+  detail_route: string;
+  collection_route: string;
+  display_name: string;
+  ethnic_group: string;
+  category: string;
+  image_url: string | null;
+  confidence: number;
+  confidence_pct: number;
+  short_description: string;
+  is_vme: boolean;
+  is_top1: boolean;
+  similarity_note: string;
+}
+
+export interface OnnxClassifyResponse {
+  model_name: string;
+  num_classes: number;
+  inference_ms: number;
+  confidence_tier: ConfidenceTier;
+  tier_label: string;
+  tier_message: string;
+  top1_prediction: OnnxPredictionItem;
+  similar_suggestions: SimilarSuggestionItem[];
+  top_predictions: OnnxPredictionItem[];
+}
+
+const API_BASE_URL =
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:8000';
+
 export function ArtifactLookupPage({
   onNavigate,
   onSelectArtifact,
@@ -22,23 +91,159 @@ export function ArtifactLookupPage({
   const [selectedScan, setSelectedScan] = useState<SampleVisionScan>(SAMPLE_VISION_SCANS[0]);
   const [customPhoto, setCustomPhoto] = useState<{ name: string; url: string } | null>(null);
   const [cameraPreviewActive, setCameraPreviewActive] = useState(false);
+  const [isClassifying, setIsClassifying] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [classifyResult, setClassifyResult] = useState<OnnxClassifyResponse | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const customUrlRef = useRef<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
-  const matchedArtifact = useMemo(
+  const fallbackArtifact = useMemo(
     () =>
       ARTIFACTS_COLLECTION.find((a) => a.id === selectedScan.artifactId) ??
       ARTIFACTS_COLLECTION[0],
     [selectedScan]
   );
 
+  const matchedArtifact = useMemo(() => {
+    const top1Id = classifyResult?.top1_prediction?.artifact_id;
+    if (top1Id) {
+      return ARTIFACTS_COLLECTION.find((a) => a.id === top1Id) ?? null;
+    }
+    return customPhoto ? null : fallbackArtifact;
+  }, [classifyResult, customPhoto, fallbackArtifact]);
+
+  const classifyBlob = useCallback(async (blob: Blob, filename: string, signal?: AbortSignal) => {
+    setIsClassifying(true);
+    setApiError(null);
+    try {
+      const formData = new FormData();
+      formData.append('file', blob, filename);
+      formData.append('top_k', '5');
+
+      const resp = await fetch(`${API_BASE_URL}/api/vision/classify`, {
+        method: 'POST',
+        body: formData,
+        signal,
+      });
+      if (!resp.ok) {
+        const errBody = await resp.json().catch(() => ({}));
+        throw new Error(errBody.detail || `HTTP ${resp.status}`);
+      }
+      const data = (await resp.json()) as OnnxClassifyResponse;
+      setClassifyResult(data);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return;
+      setClassifyResult(null);
+      setApiError(
+        err instanceof Error
+          ? 'Hiện chưa kết nối được dịch vụ nhận diện ảnh. Đang hiển thị thông tin tham khảo.'
+          : 'Hiện chưa kết nối được dịch vụ nhận diện ảnh.'
+      );
+    } finally {
+      if (!signal?.aborted) {
+        setIsClassifying(false);
+      }
+    }
+  }, []);
+
+  const classifySampleScan = useCallback(
+    async (scan: SampleVisionScan) => {
+      abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      try {
+        const imgResp = await fetch(scan.image, { signal: ctrl.signal });
+        if (!imgResp.ok) {
+          throw new Error(`Không tải được ảnh mẫu (${imgResp.status})`);
+        }
+        const blob = await imgResp.blob();
+        await classifyBlob(blob, `${scan.id}.jpg`, ctrl.signal);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') return;
+        setClassifyResult(null);
+        setApiError(
+          err instanceof Error
+            ? `Lỗi phân tích ảnh mẫu: ${err.message}`
+            : 'Lỗi phân tích ảnh mẫu.'
+        );
+      }
+    },
+    [classifyBlob]
+  );
+
+  useEffect(() => {
+    void classifySampleScan(SAMPLE_VISION_SCANS[0]);
+    return () => {
+      abortRef.current?.abort();
+      if (customUrlRef.current) {
+        URL.revokeObjectURL(customUrlRef.current);
+      }
+    };
+  }, [classifySampleScan]);
+
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    if (customUrlRef.current) {
+      URL.revokeObjectURL(customUrlRef.current);
+    }
     const url = URL.createObjectURL(file);
+    customUrlRef.current = url;
     setCustomPhoto({ name: file.name, url });
     setCameraPreviewActive(false);
+    void classifyBlob(file, file.name, ctrl.signal);
     e.target.value = '';
   };
+
+  const handleOpenClassRoute = (artifactId: string | null, detailRoute: string) => {
+    if (artifactId) {
+      const target = ARTIFACTS_COLLECTION.find((a) => a.id === artifactId);
+      if (target) {
+        onSelectArtifact(target);
+        return;
+      }
+    }
+    if (detailRoute.startsWith('#/hien-vat/')) {
+      window.location.hash = detailRoute;
+    } else {
+      onNavigate('suu-tap');
+    }
+  };
+
+  const top1 = classifyResult?.top1_prediction ?? null;
+  const tier: ConfidenceTier = classifyResult?.confidence_tier ?? 'high';
+  const top1PctLabel = top1 ? `${top1.confidence_pct.toFixed(1)}%` : selectedScan.confidence;
+
+  const viewfinderBorderClass =
+    tier === 'high'
+      ? 'border-emerald-400'
+      : tier === 'suggest_similar'
+      ? 'border-amber-400'
+      : 'border-rose-400';
+
+  const viewfinderBadgeClass =
+    tier === 'high'
+      ? 'bg-emerald-700 text-white'
+      : tier === 'suggest_similar'
+      ? 'bg-amber-600 text-white'
+      : 'bg-rose-700 text-white';
+
+  const displayName = top1?.display_name ?? matchedArtifact?.name ?? 'Đang nhận diện hiện vật';
+  const displayEthnic =
+    top1?.ethnic_group ||
+    (matchedArtifact ? `Dân tộc ${matchedArtifact.ethnicGroup}` : 'Bộ sưu tập Cổ vật');
+  const displayLang = top1?.language_family || matchedArtifact?.languageFamily || 'Bộ sưu tập Bảo tàng';
+  const displayLocation =
+    top1?.location || matchedArtifact?.location || 'Kho sưu tập Bảo tàng · Trang Sưu tập';
+  const displayDescription =
+    top1?.short_description ||
+    matchedArtifact?.description ||
+    'Thông tin hiện vật được đối chiếu từ kho tư liệu Bảo tàng.';
+  const displayCulturalMeaning = top1?.cultural_meaning || matchedArtifact?.culturalMeaning || '';
 
   return (
     <div className="py-10 sm:py-16">
@@ -61,27 +266,38 @@ export function ArtifactLookupPage({
             <div className="max-w-2xl space-y-2.5">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#D4D4D8] bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-[#78350F]">
                 <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                Thị giác Máy tính cho Khách tham quan
+                Tìm kiếm Hiện vật qua Hình ảnh
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
                 Tra cứu Cổ vật &amp; Hiện vật qua Ảnh
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Chụp hoặc tải ảnh cổ vật trước tủ kính để tìm hiểu dân tộc, ngữ hệ, chất liệu chế tác và câu chuyện lịch sử.
+                Chụp hoặc tải ảnh hiện vật để nhanh chóng tìm hiểu nguồn gốc, dân tộc, chất liệu và câu chuyện văn hóa.
               </p>
             </div>
 
-            <span className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-medium text-[#27272A]">
-              <span className="h-2 w-2 rounded-full bg-amber-600" aria-hidden="true" />
-              UI Demo · 230 mẫu hiện vật (ConvNeXt-Tiny)
+            <span className="inline-flex flex-wrap items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-2 text-xs font-medium text-[#27272A] max-w-full">
+              <span
+                className={`h-2 w-2 rounded-full shrink-0 ${
+                  apiError ? 'bg-amber-600' : 'bg-emerald-600'
+                }`}
+                aria-hidden="true"
+              />
+              <span className="break-words">
+                {apiError
+                  ? 'Tạm gián đoạn dịch vụ nhận diện'
+                  : classifyResult
+                  ? 'Đã nhận diện xong'
+                  : 'Sẵn sàng tra cứu qua ảnh'}
+              </span>
             </span>
           </div>
         </div>
 
         {/* 2-Column Scanner Workspace */}
-        <div className="grid lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left: Viewfinder & Sample Picker */}
-          <div className="lg:col-span-6 rounded-2xl border border-[#E4E4E7] bg-white p-6 space-y-5 shadow-xs">
+          <div className="lg:col-span-6 min-w-0 rounded-2xl border border-[#E4E4E7] bg-white p-4 sm:p-6 space-y-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
@@ -124,22 +340,29 @@ export function ArtifactLookupPage({
               </div>
             </div>
 
-            <div className="relative overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#18181B] aspect-[4/3]">
+            <div className="relative overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#18181B] aspect-[4/3] flex items-center justify-center p-2">
               <img
                 src={customPhoto?.url ?? selectedScan.image}
                 alt={customPhoto?.name ?? selectedScan.label}
-                className="h-full w-full object-cover"
+                className="max-h-full max-w-full object-contain rounded"
               />
-              <div className="absolute inset-5 rounded-lg border-2 border-emerald-400 pointer-events-none">
-                <span className="inline-flex items-center gap-1.5 bg-emerald-700 text-white font-mono text-[10px] px-2.5 py-1 rounded-br">
-                  {customPhoto
-                    ? `UPLOAD DEMO · ${selectedScan.confidence}`
-                    : `${selectedScan.bboxLabel} · ${selectedScan.confidence}`}
+              <div className={`absolute inset-4 sm:inset-5 rounded-lg border-2 pointer-events-none ${viewfinderBorderClass}`}>
+                <span className={`inline-flex items-center gap-1.5 font-mono text-[10px] px-2.5 py-1 rounded-br max-w-full truncate ${viewfinderBadgeClass}`}>
+                  {isClassifying ? (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
+                      Đang tìm kiếm hiện vật...
+                    </>
+                  ) : top1 ? (
+                    `${top1.display_name} · ${top1PctLabel}`
+                  ) : (
+                    `${selectedScan.bboxLabel} · ${selectedScan.confidence}`
+                  )}
                 </span>
               </div>
               {cameraPreviewActive && (
                 <div className="absolute bottom-3 right-3 rounded-full bg-black/75 px-3 py-1 font-mono text-[10px] text-amber-300">
-                  CAMERA VIEWFINDER · UI DEMO
+                  Đang bật khung chụp ảnh
                 </div>
               )}
             </div>
@@ -148,7 +371,7 @@ export function ArtifactLookupPage({
               <div className="text-xs font-semibold text-[#09090B]">
                 Chọn cổ vật mẫu chụp tại bảo tàng:
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {SAMPLE_VISION_SCANS.map((scan) => {
                   const active = !customPhoto && selectedScan.id === scan.id;
                   return (
@@ -158,8 +381,9 @@ export function ArtifactLookupPage({
                       onClick={() => {
                         setCustomPhoto(null);
                         setSelectedScan(scan);
+                        void classifySampleScan(scan);
                       }}
-                      className={`rounded-xl border p-2.5 text-left text-xs transition-all cursor-pointer ${
+                      className={`min-w-0 w-full rounded-xl border p-2.5 text-left text-xs transition-all cursor-pointer ${
                         active
                           ? 'border-[#18181B] bg-[#18181B] text-white'
                           : 'border-[#E4E4E7] bg-[#FAFAFA] text-[#18181B] hover:border-[#18181B]/40'
@@ -167,11 +391,11 @@ export function ArtifactLookupPage({
                     >
                       <div className="font-semibold truncate">{scan.label}</div>
                       <div
-                        className={`font-mono text-[10px] mt-0.5 ${
-                          active ? 'text-amber-300' : 'text-[#78350F]'
+                        className={`text-[11px] mt-0.5 truncate ${
+                          active ? 'text-amber-200' : 'text-[#78350F]'
                         }`}
                       >
-                        Độ tin cậy: {scan.confidence}
+                        {scan.galleryNote}
                       </div>
                     </button>
                   );
@@ -180,66 +404,226 @@ export function ArtifactLookupPage({
             </div>
           </div>
 
-          {/* Right: Visitor Identification Card */}
-          <div className="lg:col-span-6 rounded-2xl border border-[#E4E4E7] bg-white p-6 sm:p-8 space-y-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E4E7] pb-4">
+          {/* Right: Visitor Identification Card (3 Confidence Tiers) */}
+          <div className="lg:col-span-6 min-w-0 rounded-2xl border border-[#E4E4E7] bg-white p-4 sm:p-8 space-y-5 shadow-xs">
+            {apiError && (
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
+                <span>{apiError}</span>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E4E4E7] pb-4">
               <div>
                 <span className="font-mono text-xs uppercase tracking-wider text-[#78350F]">
-                  Hồ sơ Cổ vật Nhận diện
+                  {classifyResult?.tier_label ?? 'Hồ sơ Cổ vật Nhận diện'}
                 </span>
                 <h2 className="font-serif text-2xl font-semibold text-[#09090B] mt-1">
-                  {matchedArtifact.name}
+                  {displayName}
                 </h2>
               </div>
-              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-mono text-xs font-semibold text-emerald-800">
-                Khớp {selectedScan.confidence}
-              </span>
+
+              {tier === 'high' && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 font-mono text-xs font-semibold text-emerald-800">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  Khớp {top1PctLabel}
+                </span>
+              )}
+              {tier === 'suggest_similar' && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3 py-1 font-mono text-xs font-semibold text-amber-900">
+                  <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  Tương đồng · {top1PctLabel}
+                </span>
+              )}
+              {tier === 'low' && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 font-mono text-xs font-semibold text-rose-800">
+                  <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+                  Chưa rõ · {top1PctLabel}
+                </span>
+              )}
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
-                <div className="text-[#475569]">Cộng đồng dân tộc</div>
-                <div className="font-semibold text-[#09090B] mt-1">
-                  Dân tộc {matchedArtifact.ethnicGroup}
+            {/* Tier 2 (>50% and <95%): Similar Artifact Suggestions with Collection Links */}
+            {classifyResult && tier === 'suggest_similar' && (
+              <div className="rounded-2xl border border-amber-300 bg-[#FEFCE8] p-4 sm:p-5 space-y-3.5">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[#78350F]">
+                    <Sparkles className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    Đề xuất hiện vật tương tự
+                  </div>
+                  <p className="text-xs text-[#57534E] leading-relaxed">
+                    {classifyResult.tier_message}
+                  </p>
+                </div>
+
+                <div className="space-y-2.5">
+                  {classifyResult.similar_suggestions.map((sug) => (
+                    <div
+                      key={sug.class_id}
+                      className="rounded-xl border border-amber-200/90 bg-white p-3 flex flex-col sm:flex-row sm:items-center gap-3 sm:justify-between"
+                    >
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-12 h-12 rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] shrink-0 overflow-hidden flex items-center justify-center">
+                          {sug.image_url ? (
+                            <img
+                              src={sug.image_url}
+                              alt={sug.display_name}
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <span className="font-mono text-[10px] text-[#78350F] px-1 text-center">
+                              Cổ vật
+                            </span>
+                          )}
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-semibold text-xs text-[#09090B] break-words">
+                              {sug.display_name}
+                            </span>
+                            <span className="font-mono text-[11px] font-semibold text-[#78350F] shrink-0">
+                              {sug.confidence_pct.toFixed(1)}%
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#475569] mt-0.5 line-clamp-1">
+                            {sug.similarity_note} · {sug.ethnic_group || sug.category}
+                          </div>
+                        </div>
+                      </div>
+
+                      <a
+                        href={sug.detail_route}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          handleOpenClassRoute(sug.artifact_id, sug.detail_route);
+                        }}
+                        className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#18181B] px-3 py-1.5 text-[11px] font-semibold text-white hover:opacity-90 shrink-0 self-start sm:self-center"
+                      >
+                        {sug.is_vme ? 'Xem hiện vật' : 'Trang sưu tầm'}
+                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
-                <div className="text-[#475569]">Ngữ hệ</div>
-                <div className="font-semibold text-[#09090B] mt-1">
-                  {matchedArtifact.languageFamily}
+            )}
+
+            {/* Tier 3 (<= 50%): Retake guidance */}
+            {classifyResult && tier === 'low' && (
+              <div className="rounded-2xl border border-rose-200 bg-rose-50/70 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-rose-900">
+                  <RotateCcw className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  Chưa nhận diện rõ hiện vật — Vui lòng thử chụp lại
                 </div>
+                <p className="text-xs text-rose-800 leading-relaxed">
+                  {classifyResult.tier_message}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                >
+                  <Upload className="w-3.5 h-3.5" aria-hidden="true" />
+                  Chụp / Tải ảnh rõ hơn
+                </button>
+              </div>
+            )}
+
+            {/* Metadata cards */}
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
+                <div className="text-[#475569]">Dân tộc / Nhóm hiện vật</div>
+                <div className="font-semibold text-[#09090B] mt-1">{displayEthnic}</div>
+              </div>
+              <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
+                <div className="text-[#475569]">Ngữ hệ / Phân loại</div>
+                <div className="font-semibold text-[#09090B] mt-1">{displayLang}</div>
               </div>
               <div className="col-span-2 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
                 <div className="text-[#475569]">Vị trí trưng bày</div>
-                <div className="font-semibold text-[#09090B] mt-1">{matchedArtifact.location}</div>
+                <div className="font-semibold text-[#09090B] mt-1">{displayLocation}</div>
               </div>
             </div>
 
-            <p className="text-sm text-[#3F3F46] leading-relaxed">{matchedArtifact.description}</p>
+            <p className="text-sm text-[#3F3F46] leading-relaxed">{displayDescription}</p>
 
-            <div className="rounded-xl border-l-4 border-[#78350F] bg-[#FEFCE8]/70 p-4 text-xs sm:text-sm text-[#3F3F46]">
-              <strong className="text-[#09090B] block mb-1">Giá trị văn hóa:</strong>
-              {matchedArtifact.culturalMeaning}
-            </div>
+            {displayCulturalMeaning && (
+              <div className="rounded-xl border-l-4 border-[#78350F] bg-[#FEFCE8]/70 p-4 text-xs sm:text-sm text-[#3F3F46]">
+                <strong className="text-[#09090B] block mb-1">Giá trị văn hóa:</strong>
+                {displayCulturalMeaning}
+              </div>
+            )}
 
-            <div className="pt-2 flex flex-wrap gap-3">
+            <div className="pt-1 flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => onSelectArtifact(matchedArtifact)}
+                onClick={() =>
+                  handleOpenClassRoute(
+                    top1?.artifact_id ?? matchedArtifact?.id ?? null,
+                    top1?.detail_route ??
+                      (matchedArtifact ? `#/hien-vat/${matchedArtifact.id}` : '#/suu-tap')
+                  )
+                }
                 className="inline-flex items-center gap-2 rounded-xl border border-[#18181B] bg-white px-4 py-2.5 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] transition-colors cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" aria-hidden="true" />
-                Xem hồ sơ đầy đủ
+                {matchedArtifact || top1?.artifact_id
+                  ? 'Xem hồ sơ đầy đủ'
+                  : 'Mở trang Sưu tập hiện vật'}
               </button>
-              <button
-                type="button"
-                onClick={() => onAskChatbotAboutArtifact(matchedArtifact)}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4 text-amber-300" aria-hidden="true" />
-                Hỏi Trợ lý về cổ vật này
-              </button>
+              {matchedArtifact && (
+                <button
+                  type="button"
+                  onClick={() => onAskChatbotAboutArtifact(matchedArtifact)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                >
+                  <MessageSquare className="w-4 h-4 text-amber-300" aria-hidden="true" />
+                  Hỏi Trợ lý về cổ vật này
+                </button>
+              )}
             </div>
+
+            {/* Similar matches breakdown */}
+            {classifyResult && classifyResult.top_predictions.length > 0 && (
+              <div className="pt-3 border-t border-[#E4E4E7] space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-semibold text-[#09090B]">
+                  <span>Các hiện vật gần giống nhất</span>
+                </div>
+                <div className="space-y-2">
+                  {classifyResult.top_predictions.map((pred) => (
+                    <div key={pred.class_id} className="space-y-1 text-xs min-w-0">
+                      <div className="flex items-center justify-between gap-2 min-w-0">
+                        <a
+                          href={pred.detail_route}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            handleOpenClassRoute(pred.artifact_id, pred.detail_route);
+                          }}
+                          className="font-medium text-[#18181B] hover:text-[#78350F] hover:underline truncate min-w-0"
+                        >
+                          #{pred.rank} · {pred.display_name}
+                        </a>
+                        <span className="font-mono text-[11px] text-[#475569] shrink-0">
+                          {pred.confidence_pct.toFixed(2)}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[#F4F4F5] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            pred.rank === 1 && tier === 'high'
+                              ? 'bg-emerald-600'
+                              : pred.rank === 1 && tier === 'suggest_similar'
+                              ? 'bg-amber-600'
+                              : 'bg-[#78350F]/70'
+                          }`}
+                          style={{ width: `${Math.max(2, Math.min(100, pred.confidence_pct))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

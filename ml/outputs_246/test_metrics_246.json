@@ -1,0 +1,128 @@
+{
+  "best_epoch": 5,
+  "num_classes": 246,
+  "vme_num_classes": 16,
+  "test_combined_top1": 0.9823661429945495,
+  "test_combined_top5": 0.9996793844180827,
+  "test_orig_230_top1": 0.9837359098228663,
+  "test_vme_top1": 0.6785714285714286,
+  "vme_macro_f1": 0.6377777777777778,
+  "vme_per_class_report": {
+    "vme_ao_dai_dao_do": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 3.0
+    },
+    "vme_bu_nhin_bana": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 0.0
+    },
+    "vme_do_bat_ca_co_tu": {
+      "precision": 0.42857142857142855,
+      "recall": 1.0,
+      "f1-score": 0.6,
+      "support": 3.0
+    },
+    "vme_gio_thoc_bru_van_kieu": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 3.0
+    },
+    "vme_goi_co_tu": {
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1-score": 0.6666666666666666,
+      "support": 2.0
+    },
+    "vme_gui_ba_ngan_gie_trieng": {
+      "precision": 0.4,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.5,
+      "support": 3.0
+    },
+    "vme_gui_co_nap_ede": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 2.0
+    },
+    "vme_lich_doi_muong": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1.0
+    },
+    "vme_mu_be_gai_dao_do": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "vme_ong_dung_ten_co_tu": {
+      "precision": 0.6666666666666666,
+      "recall": 1.0,
+      "f1-score": 0.8,
+      "support": 2.0
+    },
+    "vme_sach_la_buong_khome": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "vme_tau_thuoc_brau": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "vme_tranh_dong_ho": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 2.0
+    },
+    "vme_trong_paranung_cham": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "vme_vay_gie_trieng": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1-score": 0.0,
+      "support": 1.0
+    },
+    "vme_vay_hmong_hoa": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1-score": 1.0,
+      "support": 1.0
+    },
+    "accuracy": 0.6785714285714286,
+    "macro avg": {
+      "precision": 0.593452380952381,
+      "recall": 0.6354166666666666,
+      "f1-score": 0.5979166666666667,
+      "support": 28.0
+    },
+    "weighted avg": {
+      "precision": 0.6006802721088436,
+      "recall": 0.6785714285714286,
+      "f1-score": 0.6154761904761904,
+      "support": 28.0
+    }
+  },
+  "onnx_sizes_mb": {
+    "pytorch": 106.92,
+    "onnx_fp32": 106.92,
+    "onnx_int8": 32.42
+  },
+  "onnx_int8_agreement": 1.0,
+  "onnx_int8_cpu_ms": 78.81
+}

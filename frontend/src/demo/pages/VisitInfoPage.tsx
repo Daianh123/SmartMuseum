@@ -27,7 +27,7 @@ export function VisitInfoPage({ onNavigate }: VisitInfoPageProps) {
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4">
             <div className="max-w-2xl space-y-2.5">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Hướng dẫn Du khách Thực tế
+                Hướng dẫn Tham quan
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
                 Giờ Mở cửa, Biểu giá Vé &amp; Nội quy Bảo tồn
