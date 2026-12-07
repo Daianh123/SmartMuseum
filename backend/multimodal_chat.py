@@ -751,6 +751,26 @@ def handle_multimodal_chat(
             "follow_up_prompts": _followup_prompts_for_artifact(resolved_art, lang),
         }
 
+    # Fallback sang Module 4 GraphRAG (8 bảo vật + Vimuseum_QA + OOS Guard) cho các câu lịch sử ngoài 17 hiện vật VME
+    is_greeting = bool(
+        re.match(r"^(xin chao|chao ban|chao|hello|hi|cam on|ban la ai)\b", norm_q)
+    )
+    if lang == "VI" and query.strip() and not is_greeting:
+        from graph_rag import query_graph_rag
+
+        gr_res = query_graph_rag(question=query, api_key=os.environ.get("GEMINI_API_KEY") or None)
+        if gr_res.get("seed_node_ids") or gr_res.get("is_oos") or "Open History" in gr_res.get("engine_mode", ""):
+            return {
+                "reply": gr_res["answer"],
+                "language": lang,
+                "detected_intent": "out_of_scope" if gr_res.get("is_oos") else f"graphrag_{gr_res.get('intent', 'factoid')}",
+                "active_artifact_id": None,
+                "vision_result": None,
+                "similar_suggestions": [],
+                "related_artifacts": [],
+                "follow_up_prompts": gr_res.get("suggestions", [])[:3],
+            }
+
     # Fallback helpful museum response with quick featured artifacts
     if lang == "EN":
         reply = (

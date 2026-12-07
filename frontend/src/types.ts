@@ -215,9 +215,6 @@ export interface GraphRagResponse {
   question: string;
   answer: string;
   engine_mode: string;
-  intent?: string;
-  is_oos?: boolean;
-  latency_ms?: number;
   seed_node_ids: string[];
   matched_node_ids: string[];
   traversed_edge_ids: string[];
@@ -227,7 +224,6 @@ export interface GraphRagResponse {
     relation: string;
     target: string;
     fact: string;
-    hop?: number;
   }[];
   suggestions: string[];
 }
