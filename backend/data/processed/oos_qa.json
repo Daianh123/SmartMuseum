@@ -1,0 +1,3828 @@
+[
+  {
+    "uid": "Vimuseum_QA_451",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 451,
+    "category": "oos",
+    "query": "Dự báo thời tiết tại thủ đô Hà Nội tuần này như thế nào, có mưa giông lớn không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "thời tiết",
+      "Hà Nội"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_452",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 452,
+    "category": "oos",
+    "query": "Làm thế nào để nấu món phở bò truyền thống chuẩn vị Hà Thành tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "phở bò truyền thống",
+      "Hà Thành"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_453",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 453,
+    "category": "oos",
+    "query": "Giải bóng đá Ngoại hạng Anh (Premier League) mùa giải năm nay đội nào đang dẫn đầu bảng xếp hạng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Ngoại hạng Anh",
+      "Premier League"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_454",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 454,
+    "category": "oos",
+    "query": "Kiến trúc Multi-Agent trong hệ thống Large Language Model (LLM) hoạt động dựa trên nguyên lý nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Multi-Agent",
+      "Large Language Model",
+      "LLM"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_455",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 455,
+    "category": "oos",
+    "query": "Làm sao để cấu hình một API Gateway sử dụng FastAPI kết hợp với Model Context Protocol (MCP)?",
+    "intent": "out_of_scope",
+    "entities": [
+      "API Gateway",
+      "FastAPI",
+      "Model Context Protocol",
+      "MCP"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_456",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 456,
+    "category": "oos",
+    "query": "Giá vàng SJC nội địa và giá vàng thế giới hôm nay biến động tăng hay giảm bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "giá vàng SJC",
+      "giá vàng thế giới"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_457",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 457,
+    "category": "oos",
+    "query": "Thuật toán tối ưu hóa Hyperparameter như Bayesian Optimization hoạt động hiệu quả hơn Grid Search như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Hyperparameter",
+      "Bayesian Optimization",
+      "Grid Search"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_458",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 458,
+    "category": "oos",
+    "query": "Phương pháp fine-tuning mô hình ngôn ngữ lớn bằng kỹ thuật LoRA (Low-Rank Adaptation) giúp tiết kiệm tài nguyên phần cứng ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "fine-tuning",
+      "LoRA",
+      "Low-Rank Adaptation"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_459",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 459,
+    "category": "oos",
+    "query": "Các bước cơ bản để triển khai một hệ thống nhúng điều khiển robot tự hành áp dụng Embodied AI là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hệ thống nhúng",
+      "robot tự hành",
+      "Embodied AI"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_460",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 460,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có mở cửa vào các ngày nghỉ lễ Quốc khánh 2/9 hay không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "Quốc khánh 2/9"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_461",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 461,
+    "category": "oos",
+    "query": "Giá vé vào cửa hiện tại dành cho khách du lịch nước ngoài khi đến tham quan Bảo tàng Lịch sử Quân sự Việt Nam là bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Giá vé",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_462",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 462,
+    "category": "oos",
+    "query": "Địa chỉ chính xác và các tuyến xe buýt công cộng nào đi qua cơ sở mới của Bảo tàng Lịch sử Quân sự Việt Nam?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tuyến xe buýt",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_463",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 463,
+    "category": "oos",
+    "query": "Làm thế nào để đăng ký làm hướng dẫn viên du lịch hoặc tình nguyện viên tại Bảo tàng Lịch sử Quân sự Việt Nam?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hướng dẫn viên du lịch",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_464",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 464,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam được xây dựng trên tổng diện tích bao nhiêu mét vuông và có bãi đỗ xe ô tô rộng không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "tổng diện tích"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_465",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 465,
+    "category": "oos",
+    "query": "Trong kho tri thức, chiếc máy bay tiêm kích bom tàng hình F-22 Raptor của quân đội Mỹ được nhắc đến ở vị trí nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "F-22 Raptor",
+      "quân đội Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_466",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 466,
+    "category": "oos",
+    "query": "Hãy cho biết thông tin về thanh bảo kiếm của Hoàng đế Napoléon Bonaparte đang được bảo tàng nào lưu giữ?",
+    "intent": "out_of_scope",
+    "entities": [
+      "thanh bảo kiếm",
+      "Napoléon Bonaparte"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_467",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 467,
+    "category": "oos",
+    "query": "Chiến dịch chi viện bằng đường hàng không của quân đội Liên Xô trong Chiến tranh thế giới thứ hai diễn ra như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "đường hàng không",
+      "quân đội Liên Xô",
+      "Chiến tranh thế giới thứ hai"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_468",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 468,
+    "category": "oos",
+    "query": "Lịch sử phát triển và sơ đồ cấu trúc chi tiết của các dòng xe tăng chủ lực T-90 của Nga gồm những phiên bản nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "xe tăng chủ lực T-90",
+      "Nga"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_469",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 469,
+    "category": "oos",
+    "query": "Cách thiết lập một hệ thống RAG (Retrieval-Augmented Generation) hiệu quả cao với cơ sở dữ liệu vector Qdrant là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "RAG",
+      "Retrieval-Augmented Generation",
+      "Qdrant"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_470",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 470,
+    "category": "oos",
+    "query": "Sự khác biệt cơ bản giữa thuật toán phân loại dữ liệu XGBoost và CatBoost trong học máy là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "XGBoost",
+      "CatBoost",
+      "học máy"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_471",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 471,
+    "category": "oos",
+    "query": "Làm thế nào để viết một chương trình Python tự động phát hiện đối tượng thời gian thực sử dụng thư viện YOLOv8?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Python",
+      "YOLOv8"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_472",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 472,
+    "category": "oos",
+    "query": "Trong bảo tàng có lưu giữ bức thư tay nào của Tổng thống Mỹ Abraham Lincoln viết trong thời kỳ nội chiến không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bức thư tay",
+      "Abraham Lincoln",
+      "nội chiến"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_473",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 473,
+    "category": "oos",
+    "query": "Các kỹ thuật chính trong việc tối ưu hóa bộ nhớ khi huấn luyện mô hình học sâu trên thư viện PyTorch là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "học sâu",
+      "PyTorch"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_474",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 474,
+    "category": "oos",
+    "query": "Bảo tàng có hệ thống thuyết minh tự động bằng mã QR tích hợp trí tuệ nhân tạo (AI Generative Voice) cho khách tham quan chưa?",
+    "intent": "out_of_scope",
+    "entities": [
+      "thuyết minh tự động",
+      "AI Generative Voice"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_475",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 475,
+    "category": "oos",
+    "query": "Lịch trình các chuyến bay nội địa từ Hà Nội đi ban đảo Phú Quốc trong ngày mai có những khung giờ nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chuyến bay nội địa",
+      "Phú Quốc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_476",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 476,
+    "category": "oos",
+    "query": "Học phí trung bình hiện nay của chương trình đào tạo Thạc sĩ công nghệ thông tin tại các trường đại học châu Âu là bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Học phí",
+      "Thạc sĩ công nghệ thông tin",
+      "châu Âu"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_477",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 477,
+    "category": "oos",
+    "query": "Làm cách nào để tự học tiếng Tây Ban Nha giao tiếp cơ bản hiệu quả trong vòng ba tháng tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tiếng Tây Ban Nha",
+      "giao tiếp cơ bản"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_478",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 478,
+    "category": "oos",
+    "query": "Hãy cho biết danh sách các món ăn đặc sản nổi tiếng nhất của vùng đất Tây Nguyên mà du khách nên thử.",
+    "intent": "out_of_scope",
+    "entities": [
+      "món ăn đặc sản",
+      "Tây Nguyên"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_479",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 479,
+    "category": "oos",
+    "query": "Thủ tục xin visa du lịch tự túc sang Nhật Bản năm nay có những thay đổi quan trọng nào cần lưu ý?",
+    "intent": "out_of_scope",
+    "entities": [
+      "visa du lịch",
+      "Nhật Bản"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_480",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 480,
+    "category": "oos",
+    "query": "Nội dung chi tiết của Hiệp định Geneve năm 1954 về đình chỉ chiến sự ở Việt Nam gồm những điều khoản gốc nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Hiệp định Geneve",
+      "đình chỉ chiến sự"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_481",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 481,
+    "category": "oos",
+    "query": "Nguyên lý vận hành cơ học của hệ thống kính ngắm quang học trên súng trường bắn tỉa hiện đại diễn ra ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "kính ngắm quang học",
+      "súng trường bắn tỉa"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_482",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 482,
+    "category": "oos",
+    "query": "Cách khắc phục lỗi tràn bộ nhớ 'CUDA out of memory' khi chạy ứng dụng xử lý ngôn ngữ tự nhiên bằng máy học?",
+    "intent": "out_of_scope",
+    "entities": [
+      "CUDA out of memory",
+      "xử lý ngôn ngữ tự nhiên",
+      "máy học"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_483",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 483,
+    "category": "oos",
+    "query": "Những quán cà phê nào có không gian yên tĩnh và thiết kế đẹp gần khu vực hồ Hoàn Kiếm, Hà Nội?",
+    "intent": "out_of_scope",
+    "entities": [
+      "quán cà phê",
+      "hồ Hoàn Kiếm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_484",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 484,
+    "category": "oos",
+    "query": "Thông tin chi tiết về các thế hệ chip xử lý đồ họa mới nhất của hãng NVIDIA được ra mắt năm nay là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chip xử lý đồ họa",
+      "NVIDIA"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_485",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 485,
+    "category": "oos",
+    "query": "Bộ phim điện ảnh nào đang đoạt doanh thu phòng vé cao nhất tại các rạp chiếu phim Việt Nam tuần này?",
+    "intent": "out_of_scope",
+    "entities": [
+      "phim điện ảnh",
+      "doanh thu phòng vé"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_486",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 486,
+    "category": "oos",
+    "query": "Làm thế nào để tạo một tài khoản và phân quyền người dùng trong hệ quản trị cơ sở dữ liệu PostgreSQL?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hệ quản trị cơ sở dữ liệu",
+      "PostgreSQL"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_487",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 487,
+    "category": "oos",
+    "query": "Chiếc xe tăng đầu tiên được nhân loại phát minh và đưa vào sử dụng trong lịch sử chiến tranh thế giới tên là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "xe tăng đầu tiên",
+      "chiến tranh thế giới"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_488",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 488,
+    "category": "oos",
+    "query": "Các bài tập thể dục tại nhà nào tốt nhất giúp giảm đau mỏi vai gáy hiệu quả cho dân văn phòng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bài tập thể dục",
+      "đau mỏi vai gáy"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_489",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 489,
+    "category": "oos",
+    "query": "Phương pháp trồng và chăm sóc hoa lan đột biến tại vườn nhà cần lưu ý những yếu tố kỹ thuật nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hoa lan đột biến",
+      "yếu tố kỹ thuật"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_490",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 490,
+    "category": "oos",
+    "query": "Tổng số lượng hiện vật lưu kho chưa trưng bày của Bảo tàng Lịch sử Quân sự Việt Nam là bao nhiêu nghìn món?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "hiện vật lưu kho"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_491",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 491,
+    "category": "oos",
+    "query": "Các chương trình khuyến mãi và giảm giá khi mua sách trực tuyến trên sàn thương mại điện tử lớn hiện nay như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chương trình khuyến mãi",
+      "thương mại điện tử"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_492",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 492,
+    "category": "oos",
+    "query": "Làm thế nào để phân biệt mật ong rừng nguyên chất tự nhiên và mật ong nuôi bằng mắt thường?",
+    "intent": "out_of_scope",
+    "entities": [
+      "mật ong rừng",
+      "mật ong nuôi"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_493",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 493,
+    "category": "oos",
+    "query": "Bản đồ phân bố các phòng trưng bày hiện vật thời kỳ phong kiến của Bảo tàng Lịch sử Quốc gia nằm ở đâu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quốc gia",
+      "phòng trưng bày"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_494",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 494,
+    "category": "oos",
+    "query": "Kỹ thuật viết câu lệnh prompt ngắn gọn, tối ưu để khai thác mô hình GPT-4o đạt kết quả lập trình chính xác nhất là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "prompt",
+      "GPT-4o",
+      "lập trình"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_495",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 495,
+    "category": "oos",
+    "query": "Lịch sử thành lập và phát triển của lực lượng Hiến binh Pháp (Gendarmerie) có những mốc quan trọng nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Hiến binh Pháp",
+      "Gendarmerie"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_496",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 496,
+    "category": "oos",
+    "query": "Điểm chuẩn trúng tuyển vào ngành Khoa học máy tính của Đại học Bách khoa Hà Nội năm vừa qua là bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Khoa học máy tính",
+      "Đại học Bách khoa Hà Nội"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_497",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 497,
+    "category": "oos",
+    "query": "Cách tự khắc phục lỗi mất kết nối mạng internet wifi trên máy tính hệ điều hành Windows 11 tại nhà nhanh nhất?",
+    "intent": "out_of_scope",
+    "entities": [
+      "mạng internet wifi",
+      "Windows 11"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_498",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 498,
+    "category": "oos",
+    "query": "Các giống mèo cảnh nào dễ nuôi, thân thiện và phổ biến nhất đối với người nuôi thú cưng tại Việt Nam hiện nay?",
+    "intent": "out_of_scope",
+    "entities": [
+      "mèo cảnh",
+      "thú cưng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_499",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 499,
+    "category": "oos",
+    "query": "Làm thế nào để đăng ký bảo hộ quyền sở hữu trí tuệ cho một phần mềm máy tính mới sáng chế tại Việt Nam?",
+    "intent": "out_of_scope",
+    "entities": [
+      "sở hữu trí tuệ",
+      "phần mềm máy tính"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_500",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 500,
+    "category": "oos",
+    "query": "Những lưu ý quan trọng về chế độ dinh dưỡng và thực phẩm cần tránh dành cho người bị bệnh tiểu đường tuýp 2 là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chế độ dinh dưỡng",
+      "tiểu đường tuýp 2"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_501",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 501,
+    "category": "oos",
+    "query": "Làm thế nào để phân biệt triệu chứng giữa bệnh cúm mùa thông thường và nhiễm chủng mới virus Corona?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cúm mùa",
+      "virus Corona"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_502",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 502,
+    "category": "oos",
+    "query": "Các bước tự thay lốp xe ô tô dự phòng khi gặp sự cố xịt lốp giữa đường cao tốc như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "lốp xe ô tô",
+      "đường cao tốc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_503",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 503,
+    "category": "oos",
+    "query": "Thị trường chứng khoán Việt Nam (VN-Index) phiên giao dịch sáng nay đóng cửa tăng hay giảm bao nhiêu điểm?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chứng khoán Việt Nam",
+      "VN-Index"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_504",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 504,
+    "category": "oos",
+    "query": "Cách làm món sườn xào chua ngọt miền Bắc chuẩn vị, thịt mềm sụn giòn ngon tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "sườn xào chua ngọt",
+      "miền Bắc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_505",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 505,
+    "category": "oos",
+    "query": "Làm thế nào để tối ưu hóa bộ nhớ đệm (cache) cho website WordPress sử dụng plugin Redis Object Cache?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cache",
+      "WordPress",
+      "Redis Object Cache"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_506",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 506,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có cung cấp hệ thống tai nghe Audio Guide tiếng Pháp cho khách quốc tế không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Audio Guide",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_507",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 507,
+    "category": "oos",
+    "query": "Nguyên lý hoạt động của mạng nơ-ron tích chập (CNN) trong bài toán nhận diện khuôn mặt là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "mạng nơ-ron tích chập",
+      "CNN",
+      "nhận diện khuôn mặt"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_508",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 508,
+    "category": "oos",
+    "query": "Lịch sử phát triển và nguồn gốc xuất xứ của dòng súng trường tấn công M16 do quân đội Mỹ chế tạo?",
+    "intent": "out_of_scope",
+    "entities": [
+      "súng trường tấn công M16",
+      "quân đội Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_509",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 509,
+    "category": "oos",
+    "query": "Làm thế nào để cài đặt môi trường ảo (virtual environment) cho dự án Python bằng thư viện venv hoặc conda?",
+    "intent": "out_of_scope",
+    "entities": [
+      "virtual environment",
+      "Python",
+      "venv",
+      "conda"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_510",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 510,
+    "category": "oos",
+    "query": "Trận chung kết UEFA Champions League năm nay diễn ra tại sân vận động nào và vào ngày mấy?",
+    "intent": "out_of_scope",
+    "entities": [
+      "UEFA Champions League",
+      "sân vận động"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_511",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 511,
+    "category": "oos",
+    "query": "Kỹ thuật bón phân và điều chỉnh ánh sáng để trồng dâu tây chịu nhiệt tại khu vực ban công chung cư?",
+    "intent": "out_of_scope",
+    "entities": [
+      "dâu tây chịu nhiệt",
+      "ban công chung cư"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_512",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 512,
+    "category": "oos",
+    "query": "Trong kho tư liệu có lưu giữ danh sách đầy đủ tên các liệt sĩ thuộc Sư đoàn 308 hy sinh tại đồi A1 không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Sư đoàn 308",
+      "đồi A1"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_513",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 513,
+    "category": "oos",
+    "query": "Làm thế nào để đăng ký tài khoản định danh điện tử VNeID mức độ 2 tại cơ quan công an xã phường?",
+    "intent": "out_of_scope",
+    "entities": [
+      "VNeID",
+      "định danh điện tử"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_514",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 514,
+    "category": "oos",
+    "query": "Lịch trình chạy của đoàn tàu du lịch di sản kết nối ga Hà Nội và ga Hải Phòng có những khung giờ nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ga Hà Nội",
+      "ga Hải Phòng",
+      "tàu du lịch di sản"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_515",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 515,
+    "category": "oos",
+    "query": "Các phương pháp học máy không giám sát (Unsupervised Learning) phổ biến bao gồm những thuật toán nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Unsupervised Learning",
+      "học máy không giám sát"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_516",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 516,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu vực căng tin bán đồ ăn nhanh phục vụ khách tham quan buổi trưa không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "khu vực căng tin"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_517",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 517,
+    "category": "oos",
+    "query": "Kiến trúc Transformer trong Deep Learning hoạt động dựa trên cơ chế Self-Attention như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Transformer",
+      "Deep Learning",
+      "Self-Attention"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_518",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 518,
+    "category": "oos",
+    "query": "Làm thế nào để trị dứt điểm bệnh nhện đỏ hại lá trên cây hoa hồng trồng ở sân thượng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "nhện đỏ",
+      "hoa hồng sân thượng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_519",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 519,
+    "category": "oos",
+    "query": "Lịch trình biểu diễn nhạc nước nghệ thuật tại quảng trường trung tâm thành phố tuần này như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "nhạc nước nghệ thuật",
+      "quảng trường"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_520",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 520,
+    "category": "oos",
+    "query": "Làm thế nào để viết câu lệnh SQL để truy vấn thông tin từ hai bảng dữ liệu bằng mệnh đề INNER JOIN?",
+    "intent": "out_of_scope",
+    "entities": [
+      "SQL",
+      "INNER JOIN",
+      "truy vấn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_521",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 521,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam nằm cách sân bay quốc tế Nội Bài bao nhiêu ki-lô-mét?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "sân bay Nội Bài"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_522",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 522,
+    "category": "oos",
+    "query": "Có thể tìm thấy thông tin chi tiết về các loại xe bọc thép Humvee của quân đội Mỹ trong tài liệu này không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "xe bọc thép Humvee",
+      "quân đội Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_523",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 523,
+    "category": "oos",
+    "query": "Các động tác khởi động cơ bản trước khi chạy bộ cự ly dài để tránh chấn thương khớp gối là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "khởi động",
+      "chạy bộ cự ly dài",
+      "chấn thương"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_524",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 524,
+    "category": "oos",
+    "query": "Làm thế nào để ngâm một hũ chanh đào mật ong đường phèn trị ho chuẩn tỷ lệ tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chanh đào mật ong",
+      "đường phèn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_525",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 525,
+    "category": "oos",
+    "query": "Tỷ giá hối đoái giữa đồng Việt Nam Đồng (VND) và Đô la Mỹ (USD) tại ngân hàng Vietcombank hôm nay là bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tỷ giá hối đoái",
+      "VND",
+      "USD"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_526",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 526,
+    "category": "oos",
+    "query": "Sự khác nhau giữa phương thức truyền dữ liệu GET và POST trong giao thức HTTP khi lập trình web là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "GET",
+      "POST",
+      "HTTP",
+      "lập trình web"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_527",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 527,
+    "category": "oos",
+    "query": "Kỹ thuật xử lý bất cân bằng dữ liệu (Class Imbalance) bằng phương pháp SMOTE trong phân loại học máy là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Class Imbalance",
+      "SMOTE",
+      "học máy"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_528",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 528,
+    "category": "oos",
+    "query": "Giá vé xem phim định dạng IMAX tại các cụm rạp CGV Cinema Hà Nội vào ngày cuối tuần là bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "vé xem phim",
+      "IMAX",
+      "CGV Cinema"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_529",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 529,
+    "category": "oos",
+    "query": "Các triệu chứng cảnh báo sớm của bệnh đột quỵ não theo quy tắc FAST mà mọi người cần biết là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "đột quỵ não",
+      "quy tắc FAST"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_530",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 530,
+    "category": "oos",
+    "query": "Có thể dùng hộ chiếu phổ thông để thay thế căn cước công dân khi làm thủ tục mua vé máy bay bay nội địa không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hộ chiếu",
+      "căn cước công dân",
+      "vé máy bay"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_531",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 531,
+    "category": "oos",
+    "query": "Làm thế nào để muối một vại dưa cải bẹ giòn ngon, màu vàng ruộm, không bị khú tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "muối dưa cải",
+      "cải bẹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_532",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 532,
+    "category": "oos",
+    "query": "Thông tin chi tiết về các loại vũ khí hóa học mà quân đội Mỹ từng rải xuống chiến trường Việt Nam có nằm trong file này không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "vũ khí hóa học",
+      "quân đội Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_533",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 533,
+    "category": "oos",
+    "query": "Cách cấu hình một con Docker container để chạy ứng dụng Node.js kết hợp cơ sở dữ liệu MongoDB?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Docker container",
+      "Node.js",
+      "MongoDB"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_534",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 534,
+    "category": "oos",
+    "query": "Nguyên lý mã hóa bất đối xứng RSA trong an toàn thông tin mạng hoạt động dựa trên cơ sở toán học nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "mã hóa bất đối xứng",
+      "RSA",
+      "an toàn thông tin"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_535",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 535,
+    "category": "oos",
+    "query": "Thành phố Đà Nẵng có những địa điểm tham quan du lịch nào nổi tiếng nhất dành cho gia đình có trẻ nhỏ?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Đà Nẵng",
+      "địa điểm tham quan"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_536",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 536,
+    "category": "oos",
+    "query": "Làm thế nào để tạo một chiến dịch quảng cáo Facebook Ads tối ưu chi phí cho cửa hàng quần áo thời trang?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Facebook Ads",
+      "quảng cáo"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_537",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 537,
+    "category": "oos",
+    "query": "Có bao nhiêu chiếc máy bay MiG-17 được trưng bày thực tế tại khuôn viên ngoài trời của Bảo tàng Lịch sử Quân sự Việt Nam?",
+    "intent": "out_of_scope",
+    "entities": [
+      "MiG-17",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_538",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 538,
+    "category": "oos",
+    "query": "Chỉ số ô nhiễm không khí AQI tại khu vực quận Nam Từ Liêm, Hà Nội ngày hôm nay ở mức bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "AQI",
+      "Nam Từ Liêm",
+      "ô nhiễm không khí"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_539",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 539,
+    "category": "oos",
+    "query": "Lập trình viên có thể dùng Git lệnh gì để gộp các thay đổi từ nhánh 'develop' vào nhánh 'main'?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Git",
+      "develop",
+      "main"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_540",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 540,
+    "category": "oos",
+    "query": "Các bước để đăng ký cấp lại thẻ bảo hiểm y tế bị mất trực tuyến qua ứng dụng VssID là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bảo hiểm y tế",
+      "VssID"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_541",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 541,
+    "category": "oos",
+    "query": "Cách nấu chè bưởi giòn ngon sần sật, cùi bưởi hết đắng hoàn toàn bằng mẹo dân gian?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chè bưởi",
+      "cùi bưởi"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_542",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 542,
+    "category": "oos",
+    "query": "Mô hình ngôn ngữ lớn Llama 3 bản 70B yêu cầu cấu hình phần cứng GPU tối thiểu như thế nào để chạy cục bộ?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Llama 3",
+      "70B",
+      "GPU"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_543",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 543,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có cho phép khách tham quan mang theo flycam để quay phim ngoại cảnh không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "flycam"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_544",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 544,
+    "category": "oos",
+    "query": "Kỹ thuật canh tác lúa nước thông minh thích ứng biến đổi khí hậu ở đồng bằng sông Cửu Long gồm những nội dung gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "lúa nước",
+      "đồng bằng sông Cửu Long",
+      "biến đổi khí hậu"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_545",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 545,
+    "category": "oos",
+    "query": "Sự khác biệt chiến thuật giữa sơ đồ chiến thuật bóng đá 4-3-3 và 4-2-3-1 trong bóng đá hiện đại là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "sơ đồ chiến thuật",
+      "bóng đá",
+      "4-3-3"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_546",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 546,
+    "category": "oos",
+    "query": "Làm thế nào để tạo hiệu ứng chuyển động mượt mà (animation) cho phần tử HTML bằng CSS3?",
+    "intent": "out_of_scope",
+    "entities": [
+      "animation",
+      "HTML",
+      "CSS3"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_547",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 547,
+    "category": "oos",
+    "query": "Tài liệu này có liệt kê danh sách toàn bộ các hiện vật lịch sử quân sự đang trưng bày tại các bảo tàng nước Pháp không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hiện vật lịch sử",
+      "bảo tàng nước Pháp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_548",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 548,
+    "category": "oos",
+    "query": "Cách xử lý vết thương khi bị ong vò vẽ đốt tại chỗ để tránh nguy cơ sốc phản vệ khẩn cấp?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ong vò vẽ đốt",
+      "sốc phản vệ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_549",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 549,
+    "category": "oos",
+    "query": "Các bước chăm sóc da cơ bản vào buổi tối dành cho người thuộc nhóm da dầu mụn là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chăm sóc da",
+      "da dầu mụn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_550",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 550,
+    "category": "oos",
+    "query": "Hệ thống quản lý bảo tàng thông minh sử dụng chip RFID để định danh và theo dõi vị trí hiện vật hoạt động ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "quản lý bảo tàng",
+      "chip RFID",
+      "hiện vật"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_551",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 551,
+    "category": "oos",
+    "query": "Làm thế nào để trồng và chăm sóc măng tây xanh đạt năng suất cao cho thu hoạch quanh năm?",
+    "intent": "out_of_scope",
+    "entities": [
+      "măng tây xanh",
+      "năng suất"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_552",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 552,
+    "category": "oos",
+    "query": "Cách làm bánh mì Việt Nam vỏ giòn ruột xốp bằng lò nướng gia đình đơn giản nhất?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bánh mì Việt Nam",
+      "lò nướng gia đình"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_553",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 553,
+    "category": "oos",
+    "query": "Trận bóng đá siêu kinh điển (El Clasico) giữa Real Madrid và Barcelona vòng tới đá ở sân nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "El Clasico",
+      "Real Madrid",
+      "Barcelona"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_554",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 554,
+    "category": "oos",
+    "query": "Các phương pháp nén mô hình mạng nơ-ron sâu như Pruning và Quantization giúp ích gì cho Edge AI?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Pruning",
+      "Quantization",
+      "Edge AI"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_555",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 555,
+    "category": "oos",
+    "query": "Làm thế nào để tối ưu hóa hiệu năng câu lệnh truy vấn bằng cách thiết lập Index trong MySQL?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Index",
+      "MySQL",
+      "truy vấn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_556",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 556,
+    "category": "oos",
+    "query": "Giá vé máy bay khứ hồi chặng Hà Nội đi Tokyo của hãng Vietnam Airlines tháng tới là bao nhiêu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "vé máy bay khứ hồi",
+      "Vietnam Airlines",
+      "Tokyo"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_557",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 557,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu vui chơi trải nghiệm bắn súng sơn dành cho thanh thiếu niên không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "bắn súng sơn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_558",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 558,
+    "category": "oos",
+    "query": "Nguyên lý làm mát của hệ thống điều hòa không khí inverter tiết kiệm điện năng hoạt động ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "điều hòa không khí",
+      "inverter"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_559",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 559,
+    "category": "oos",
+    "query": "Tài liệu này có đề cập đến lịch trình chi tiết các trận đánh của quân đội Mỹ trong chiến tranh vùng Vịnh không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "quân đội Mỹ",
+      "chiến tranh vùng Vịnh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_560",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 560,
+    "category": "oos",
+    "query": "Làm thế nào để tạo một ứng dụng di động cơ bản chạy đa nền tảng sử dụng Flutter framework?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Flutter framework",
+      "ứng dụng di động"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_561",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 561,
+    "category": "oos",
+    "query": "Các bài tập Yoga cơ bản tại nhà nào tốt nhất giúp giảm stress và căng thẳng cho bà bầu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Yoga",
+      "giảm stress",
+      "bà bầu"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_562",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 562,
+    "category": "oos",
+    "query": "Cách ngâm rượu tỏi cô đơn Sơn La chuẩn vị chữa bệnh đau xương khớp tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "rượu tỏi cô đơn",
+      "đau xương khớp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_563",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 563,
+    "category": "oos",
+    "query": "Thủ tục sang tên đổi chủ xe máy cũ cùng tỉnh năm nay yêu cầu những loại giấy tờ nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "sang tên đổi chủ",
+      "xe máy cũ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_564",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 564,
+    "category": "oos",
+    "query": "Kỹ thuật tối ưu hóa mô hình Reinforcement Learning from Human Feedback (RLHF) áp dụng trong ChatGPT như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "RLHF",
+      "Reinforcement Learning",
+      "ChatGPT"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_565",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 565,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có mở lớp học giáo dục quốc phòng cho học sinh tiểu học vào dịp hè không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "giáo dục quốc phòng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_566",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 566,
+    "category": "oos",
+    "query": "Làm thế nào để viết code JavaScript bất đồng bộ sử dụng cú pháp Async/Await đạt hiệu quả tốt nhất?",
+    "intent": "out_of_scope",
+    "entities": [
+      "JavaScript",
+      "Async/Await",
+      "bất đồng bộ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_567",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 567,
+    "category": "oos",
+    "query": "Tài liệu file JSON này có ghi lại chi tiết các thông số kỹ thuật của tàu ngầm hạt nhân lớp Ohio Mỹ không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tau ngầm hạt nhân",
+      "lớp Ohio Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_568",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 568,
+    "category": "oos",
+    "query": "Cách nấu lẩu thái hải sản chua cay, nước lẩu trong, đậm đà vị cốt dừa cho bữa tiệc gia đình?",
+    "intent": "out_of_scope",
+    "entities": [
+      "lẩu thái hải sản",
+      "cốt dừa"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_569",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 569,
+    "category": "oos",
+    "query": "Hội chợ triển lãm sách quốc tế Hà Nội năm nay được tổ chức tại địa điểm nào, kéo dài bao nhiêu ngày?",
+    "intent": "out_of_scope",
+    "entities": [
+      "triển lãm sách quốc tế",
+      "Hà Nội"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_570",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 570,
+    "category": "oos",
+    "query": "Các chỉ số tài chính P/E và P/B trong phân tích kỹ thuật cổ phiếu có ý nghĩa cốt lõi như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "P/E",
+      "P/B",
+      "phân tích kỹ thuật"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_571",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 571,
+    "category": "oos",
+    "query": "Làm thế nào để trị ve rận triệt để cho chó Phốc sóc nuôi trong không gian nhà chung cư?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ve rận",
+      "chó Phốc sóc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_572",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 572,
+    "category": "oos",
+    "query": "Hệ thống số hóa bảo tàng 3D bằng công nghệ Laser Scanning kết hợp photogrammetry triển khai thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "số hóa bảo tàng 3D",
+      "Laser Scanning",
+      "photogrammetry"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_573",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 573,
+    "category": "oos",
+    "query": "Các bước đăng ký thi bằng lái xe ô tô hạng B2 tại các trung tâm đào tạo lái xe uy tín ở Hà Nội?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bằng lái xe ô tô",
+      "hạng B2"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_574",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 574,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu trưng bày quà lưu niệm bán các mô hình máy bay quân sự thu nhỏ không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "mô hình máy bay"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_575",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 575,
+    "category": "oos",
+    "query": "Cách nấu món đông trùng hạ thảo hầm gà ác bổ dưỡng dành cho người già suy nhược cơ thể?",
+    "intent": "out_of_scope",
+    "entities": [
+      "đông trùng hạ thảo",
+      "gà ác hầm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_576",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 576,
+    "category": "oos",
+    "query": "Mô hình Generative Adversarial Networks (GANs) ứng dụng tạo ảnh nhân tạo hoạt động dựa trên cơ chế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "GANs",
+      "Generative Adversarial Networks",
+      "ảnh nhân tạo"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_577",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 577,
+    "category": "oos",
+    "query": "Có thể tìm thấy thông tin chi tiết về các loại trực thăng Apache quân đội Mỹ trong tài liệu này không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "trực thăng Apache",
+      "quân đội Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_578",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 578,
+    "category": "oos",
+    "query": "Làm thế nào để tạo một repo mới trên GitHub và push mã nguồn từ máy cục bộ lên?",
+    "intent": "out_of_scope",
+    "entities": [
+      "GitHub",
+      "repo",
+      "push mã nguồn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_579",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 579,
+    "category": "oos",
+    "query": "Chỉ số tài chính ROE (Return on Equity) của các doanh nghiệp bất động sản năm nay biến động thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ROE",
+      "Return on Equity",
+      "bất động sản"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_580",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 580,
+    "category": "oos",
+    "query": "Cách làm món cà phê muối Huế béo ngậy, chuẩn vị cố đô ngay tại gian bếp nhà bạn?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cà phê muối Huế",
+      "chuẩn vị cố đô"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_581",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 581,
+    "category": "oos",
+    "query": "Các bước cơ bản để thiết lập một chiến dịch Email Marketing tự động bằng công cụ Mailchimp là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Email Marketing",
+      "Mailchimp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_582",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 582,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu vực sạc pin xe máy điện miễn phí cho khách không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "sạc pin xe máy điện"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_583",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 583,
+    "category": "oos",
+    "query": "Phương pháp bảo quản bộ sưu tập tranh sơn mài cổ trong môi trường bảo tàng tránh ẩm mốc ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tranh sơn mài cổ",
+      "bảo quản bảo tàng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_584",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 584,
+    "category": "oos",
+    "query": "Nguyên lý mã hóa dữ liệu của giao thức bảo mật HTTPS bảo vệ thông tin người dùng như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "HTTPS",
+      "mã hóa dữ liệu",
+      "bảo mật"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_585",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 585,
+    "category": "oos",
+    "query": "Làm thế nào để phân biệt kính cường lực thật và kính thường bằng phương pháp thủ công bằng mắt?",
+    "intent": "out_of_scope",
+    "entities": [
+      "kính cường lực",
+      "phân biệt"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_586",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 586,
+    "category": "oos",
+    "query": "Tài liệu này có ghi lại chi tiết các bức mật điện của quân đội Đức Quốc Xã trong Thế chiến 2 không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "mật điện",
+      "Đức Quốc Xã",
+      "Thế chiến 2"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_587",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 587,
+    "category": "oos",
+    "query": "Các bài tập gym cơ bản nào giúp phát triển cơ ngực hiệu quả nhất cho người mới bắt đầu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bài tập gym",
+      "cơ ngực"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_588",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 588,
+    "category": "oos",
+    "query": "Cách ngâm sấu đường phèn gừng giòn ngon, nước sấu trong veo không bị lên váng trắng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ngâm sấu đường phèn",
+      "lên váng trắng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_589",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 589,
+    "category": "oos",
+    "query": "Kỹ thuật fine-tuning mô hình ngôn ngữ lớn bằng cơ chế QLoRA giúp tiết kiệm VRAM như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "QLoRA",
+      "fine-tuning",
+      "VRAM"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_590",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 590,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu vực trông giữ đồ đạc hành lý lớn cho khách du lịch không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "trông giữ đồ đạc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_591",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 591,
+    "category": "oos",
+    "query": "Làm thế nào để tạo một component tái sử dụng được trong ReactJS sử dụng Functional Component?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ReactJS",
+      "component",
+      "Functional Component"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_592",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 592,
+    "category": "oos",
+    "query": "Chỉ số chứng khoán Mỹ Nasdaq Composite ngày hôm nay biến động tăng giảm ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Nasdaq Composite",
+      "chứng khoán Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_593",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 593,
+    "category": "oos",
+    "query": "Cách kho cá trắm đen làng Vũ Đại thơm ngon, xương nhừ thịt chắc chuẩn vị truyền thống?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cá trắm đen",
+      "làng Vũ Đại"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_594",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 594,
+    "category": "oos",
+    "query": "Các bước cơ bản để tối ưu hóa SEO On-page cho một bài viết trên nền tảng website là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "SEO On-page",
+      "tối ưu hóa"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_595",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 595,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có bố trí các lối đi riêng dành cho người khuyết tật sử dụng xe lăn không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "người khuyết tật"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_596",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 596,
+    "category": "oos",
+    "query": "Nguyên lý hoạt động của hệ thống phanh chống bó cứng ABS trên xe máy tay ga hiện đại diễn ra ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "phanh chống bó cứng ABS",
+      "xe máy tay ga"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_597",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 597,
+    "category": "oos",
+    "query": "Tài liệu này có chứa thông tin mật về các loại radar mạng pha chủ động của không quân Nga không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "radar mạng pha chủ động",
+      "không quân Nga"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_598",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 598,
+    "category": "oos",
+    "query": "Các động tác yoga chữa đau lưng hiệu quả ngay tại giường ngủ vào buổi sáng sớm?",
+    "intent": "out_of_scope",
+    "entities": [
+      "yoga",
+      "chữa đau lưng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_599",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 599,
+    "category": "oos",
+    "query": "Cách tỉa hoa hồng từ củ cà rốt trang trí đĩa ăn cực đẹp mắt cho người mới học nấu ăn?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tỉa hoa hồng",
+      "cà rốt"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_600",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 600,
+    "category": "oos",
+    "query": "Mô hình phân tích cú pháp ngôn ngữ tự nhiên Dependency Parsing hoạt động dựa trên thuật toán nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Dependency Parsing",
+      "ngôn ngữ tự nhiên"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_601",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 601,
+    "category": "oos",
+    "query": "Lập trình viên có thể sử dụng câu lệnh gì trong Linux để kiểm tra dung lượng ổ đĩa còn trống?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Linux",
+      "dung lượng ổ đĩa"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_602",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 602,
+    "category": "oos",
+    "query": "Thủ tục đăng ký tạm trú tạm vắng online qua Cổng dịch vụ công quốc gia cần chuẩn bị những gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tạm trú tạm vắng",
+      "Cổng dịch vụ công quốc gia"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_603",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 603,
+    "category": "oos",
+    "query": "Cách nấu món canh sườn hạt sen long nhãn thanh mát bổ dưỡng giải nhiệt mùa hè?",
+    "intent": "out_of_scope",
+    "entities": [
+      "canh sườn hạt sen",
+      "long nhãn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_604",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 604,
+    "category": "oos",
+    "query": "Kỹ thuật tối ưu hóa thuật toán tìm kiếm cục bộ (Local Search) trong giải toán tối ưu tổ hợp là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Local Search",
+      "tối ưu tổ hợp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_605",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 605,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu bán đồ ăn chay dành cho du khách hành hương không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "đồ ăn chay"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_606",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 606,
+    "category": "oos",
+    "query": "Làm thế nào để kết nối cơ sở dữ liệu Redis với ứng dụng Spring Boot chạy Java?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Redis",
+      "Spring Boot",
+      "Java"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_607",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 607,
+    "category": "oos",
+    "query": "Thông tin chi tiết về các loại chiến đấu gia hạng nặng của quân đội Anh trong thế chiến thứ nhất?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chiến đấu gia",
+      "quân đội Anh",
+      "thế chiến thứ nhất"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_608",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 608,
+    "category": "oos",
+    "query": "Cách làm món bánh mousse chanh leo mướt mịn không cần dùng đến lò nướng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bánh mousse",
+      "chanh leo"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_609",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 609,
+    "category": "oos",
+    "query": "Lịch trình chiếu phim bom tấn Hollywood tại rạp chiếu phim Lotte Cinema tuần này ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Lotte Cinema",
+      "phim bom tấn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_610",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 610,
+    "category": "oos",
+    "query": "Các chỉ số đo lường hiệu quả quảng cáo ROAS và ROI có điểm gì khác nhau trong Marketing?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ROAS",
+      "ROI",
+      "Marketing"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_611",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 611,
+    "category": "oos",
+    "query": "Làm thế nào để trị dứt điểm rệp sáp hại rễ cây đu đủ trồng trong chậu cảnh?",
+    "intent": "out_of_scope",
+    "entities": [
+      "rệp sáp",
+      "cây đu đủ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_612",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 612,
+    "category": "oos",
+    "query": "Hệ thống bảo tàng ảo VR sử dụng kính Oculus Rift đem lại trải nghiệm tương tác như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bảo tàng ảo VR",
+      "Oculus Rift"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_613",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 613,
+    "category": "oos",
+    "query": "Các bước đăng ký thi tuyển công chức nhà nước năm nay cần chuẩn bị những loại chứng chỉ nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "thi tuyển công chức",
+      "chứng chỉ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_614",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 614,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có bán sách chuyên khảo nghiên cứu về vũ khí cổ Đại Việt không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "vũ khí cổ Đại Việt"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_615",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 615,
+    "category": "oos",
+    "query": "Cách nấu cháo yến mạch ức gà xé phay giảm cân giữ dáng hiệu quả cho chị em?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cháo yến mạch",
+      "ức gà xé phay"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_616",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 616,
+    "category": "oos",
+    "query": "Mô hình mạng nơ-ron sinh tự hồi phục Autoencoder ứng dụng khử nhiễu hình ảnh hoạt động ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Autoencoder",
+      "khử nhiễu hình ảnh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_617",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 617,
+    "category": "oos",
+    "query": "Tài liệu này có chứa sơ đồ bố phòng quân sự của căn cứ hải quân Mỹ tại Trân Châu Cảng không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "sơ đồ bố phòng",
+      "Trân Châu Cảng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_618",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 618,
+    "category": "oos",
+    "query": "Làm thế nào để đẩy toàn bộ code dự án Angular lên hệ thống GitLab để làm việc nhóm?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Angular",
+      "GitLab",
+      "code dự án"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_619",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 619,
+    "category": "oos",
+    "query": "Chỉ số biên lợi nhuận rộp (Gross Profit Margin) ngành bán lẻ quý này đạt mức tăng trưởng thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Gross Profit Margin",
+      "ngành bán lẻ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_620",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 620,
+    "category": "oos",
+    "query": "Cách muối sung nguyên quả giòn sần sật, không bị chát, ăn kèm ốc luộc cực ngon tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "muối sung giòn",
+      "ốc luộc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_621",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 621,
+    "category": "oos",
+    "query": "Các bước cơ bản để thiết lập một chiến dịch Google Ads tìm kiếm đạt tỷ lệ chuyển đổi cao là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Google Ads",
+      "tỷ lệ chuyển đổi"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_622",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 622,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có dịch vụ cho thuê hướng dẫn viên đi theo đoàn nhỏ không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "thuê hướng dẫn viên"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_623",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 623,
+    "category": "oos",
+    "query": "Kỹ thuật bảo quản cổ vật chất liệu gỗ chôn lấp dưới lòng đất lâu năm khỏi mủn mục?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bảo quản cổ vật",
+      "chất liệu gỗ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_624",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 624,
+    "category": "oos",
+    "query": "Nguyên lý truyền dẫn tín hiệu của sợi cáp quang internet dưới biển diễn ra như thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cáp quang internet",
+      "truyền dẫn tín hiệu"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_625",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 625,
+    "category": "oos",
+    "query": "Làm thế nào để tự xử lý lỗi kẹt giấy trên máy in văn phòng Canon LBP 2900 đơn giản?",
+    "intent": "out_of_scope",
+    "entities": [
+      "kẹt giấy",
+      "Canon LBP 2900"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_626",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 626,
+    "category": "oos",
+    "query": "Tài liệu này có liệt kê danh sách toàn bộ các chiến hạm của hạm đội 7 hải quân Mỹ không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chiến hạm",
+      "hạm đội 7 hải quân Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_627",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 627,
+    "category": "oos",
+    "query": "Các bài tập giãn cơ chân hiệu quả giúp giảm nhức mỏi sau khi tập luyện cường độ cao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "giãn cơ chân",
+      "giảm nhức mỏi"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_628",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 628,
+    "category": "oos",
+    "query": "Cách nấu canh cá nấu dọc mùng chuẩn vị chua mát miền Bắc ngon cơm ngày nắng nóng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "canh cá nấu dọc mùng",
+      "miền Bắc"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_629",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 629,
+    "category": "oos",
+    "query": "Kỹ thuật nén trọng số Weights Quantization giúp triển khai LLM lên các thiết bị di động ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Weights Quantization",
+      "LLM",
+      "thiết bị di động"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_630",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 630,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu trưng bày riêng về các hiện vật của phong trào Xô Viết Nghệ Tĩnh không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "Xô Viết Nghệ Tĩnh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_631",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 631,
+    "category": "oos",
+    "query": "Làm thế nào để tạo hiệu ứng hover thay đổi màu sắc nút bấm mượt mà bằng CSS transitions?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hover",
+      "CSS transitions",
+      "nút bấm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_632",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 632,
+    "category": "oos",
+    "query": "Chỉ số lạm phát CPI (Consumer Price Index) của nước ta trong quý I năm nay đạt mức tăng bao nhiêu phần trăm?",
+    "intent": "out_of_scope",
+    "entities": [
+      "CPI",
+      "Consumer Price Index",
+      "lạm phát"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_633",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 633,
+    "category": "oos",
+    "query": "Cách nấu chè đậu xanh nha đam đường phèn giòn sần sật không bị nhớt đắng tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chè đậu xanh nha đam",
+      "đường phèn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_634",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 634,
+    "category": "oos",
+    "query": "Các bước cơ bản để thiết lập mã theo dõi Google Analytics 4 (GA4) lên một website bán hàng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Google Analytics 4",
+      "GA4",
+      "website bán hàng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_635",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 635,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có phòng chiếu phim tư liệu lịch sử 3D phục vụ miễn phí không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "phim tư liệu 3D"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_636",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 636,
+    "category": "oos",
+    "query": "Nguyên lý đo lường khoảng cách của cảm biến siêu âm ứng dụng trên thiết bị thông minh ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "cảm biến siêu âm",
+      "đo lường khoảng cách"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_637",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 637,
+    "category": "oos",
+    "query": "Tài liệu này có ghi chép về thông số kỹ thuật của bom nguyên tử Little Boy thả xuống Hiroshima không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bom nguyên tử",
+      "Little Boy",
+      "Hiroshima"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_638",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 638,
+    "category": "oos",
+    "query": "Các tư thế ngủ đúng chuẩn giúp giảm triệu chứng đau mỏi cột sống cổ lưng cho dân văn phòng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tư thế ngủ",
+      "đau mỏi cột sống"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_639",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 639,
+    "category": "oos",
+    "query": "Cách tỉa con thiên nga từ quả táo tây cực kỳ sinh động để bày biện mâm cỗ trung thu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tỉa con thiên nga",
+      "quả táo tây"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_640",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 640,
+    "category": "oos",
+    "query": "Mô hình xử lý chuỗi ký tự bằng mạng nơ-ron Recurrent Neural Network (RNN) gặp lỗi biến mất đạo hàm ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "RNN",
+      "Recurrent Neural Network",
+      "biến mất đạo hàm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_641",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 641,
+    "category": "oos",
+    "query": "Lập trình viên có thể dùng Git lệnh gì để hoàn tác lại commit vừa thực hiện mà không mất code?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Git",
+      "commit",
+      "hoàn tác"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_642",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 642,
+    "category": "oos",
+    "query": "Thủ tục xin cấp hộ chiếu gắn chip điện tử trực tuyến thông qua Cổng dịch vụ công Bộ Công an ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hộ chiếu gắn chip",
+      "Cổng dịch vụ công"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_643",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 643,
+    "category": "oos",
+    "query": "Cách nấu món canh hoa thiên lý thịt băm thanh ngọt bùi béo giải nhiệt cho cả nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "canh hoa thiên lý",
+      "thịt băm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_644",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 644,
+    "category": "oos",
+    "query": "Kỹ thuật tối ưu hóa truy vấn dữ liệu phân tán (Distributed Query Optimization) hoạt động ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Distributed Query",
+      "tối ưu hóa truy vấn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_645",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 645,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu vui chơi trong nhà dành riêng cho trẻ em dưới 5 tuổi không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "khu vui chơi trẻ em"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_646",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 646,
+    "category": "oos",
+    "query": "Làm thế nào để cấu hình một dịch vụ web server cơ bản sử dụng Nginx chạy trên hệ điều hành Ubuntu?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Nginx",
+      "web server",
+      "Ubuntu"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_647",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 647,
+    "category": "oos",
+    "query": "Thông tin chi tiết về các loại áo giáp chống đạn của quân đội hoàng gia Anh thời chiến tranh hiện đại?",
+    "intent": "out_of_scope",
+    "entities": [
+      "áo giáp chống đạn",
+      "quân đội hoàng gia Anh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_648",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 648,
+    "category": "oos",
+    "query": "Cách làm món bánh pancake chuối yến mạch thơm ngon bổ dưỡng cho bữa sáng giảm cân?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bánh pancake",
+      "chuối yến mạch"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_649",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 649,
+    "category": "oos",
+    "query": "Vòng chung kết giải vô địch bóng đá thế giới World Cup diễn ra tại quốc gia nào vào năm tới?",
+    "intent": "out_of_scope",
+    "entities": [
+      "World Cup",
+      "vô địch bóng đá thế giới"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_650",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 650,
+    "category": "oos",
+    "query": "Các chỉ số đo lường mật độ phân bổ từ khóa Keyword Density tối ưu cho một bài viết chuẩn SEO là gì?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Keyword Density",
+      "chuẩn SEO"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_651",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 651,
+    "category": "oos",
+    "query": "Làm thế nào để xử lý triệt để tình trạng cây hoa mai vàng bị rụng nụ hàng loạt trước dịp Tết Nguyên Đán?",
+    "intent": "out_of_scope",
+    "entities": [
+      "hoa mai vàng",
+      "rụng nụ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_652",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 652,
+    "category": "oos",
+    "query": "Ứng dụng công nghệ blockchain vào việc xác thực nguồn gốc bảo vật tại các bảo tàng thế giới triển khai ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "blockchain",
+      "xác thực nguồn gốc",
+      "bảo vật"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_653",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 653,
+    "category": "oos",
+    "query": "Các bước đăng ký tài khoản doanh nghiệp trực tuyến trên Cổng thông tin quốc gia về đăng ký doanh nghiệp?",
+    "intent": "out_of_scope",
+    "entities": [
+      "đăng ký doanh nghiệp",
+      "Cổng thông tin quốc gia"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_654",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 654,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có tổ chức đêm nhạc hội chào năm mới ngoài trời không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "đêm nhạc hội"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_655",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 655,
+    "category": "oos",
+    "query": "Cách nấu món canh đu đủ hầm giò heo béo ngậy, bồi bổ sữa cho mẹ bỉm sữa sau sinh?",
+    "intent": "out_of_scope",
+    "entities": [
+      "canh đu đủ hầm",
+      "giò heo"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_656",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 656,
+    "category": "oos",
+    "query": "Kiến trúc mô hình Vision Transformer (ViT) ứng dụng trong phân tích hình ảnh hoạt động theo cơ chế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Vision Transformer",
+      "ViT",
+      "phân tích hình ảnh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_657",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 657,
+    "category": "oos",
+    "query": "Tài liệu này có chứa thông tin chi tiết về các loại máy bay tiêm kích bom Mirage của không quân Pháp không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Mirage",
+      "không quân Pháp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_658",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 658,
+    "category": "oos",
+    "query": "Làm thế nào để tạo một thanh điều hướng responsive navbar tự động co giãn bằng Bootstrap 5?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bootstrap 5",
+      "responsive navbar",
+      "thanh điều hướng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_659",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 659,
+    "category": "oos",
+    "query": "Chỉ số tỷ suất sinh lời trên tổng tài sản ROA (Return on Assets) ngành ngân hàng năm nay ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ROA",
+      "Return on Assets",
+      "ngành ngân hàng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_660",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 660,
+    "category": "oos",
+    "query": "Cách tẩm ướp thịt bò khô miếng bằng lò chiên không dầu chuẩn vị cay nồng nhậu Tết?",
+    "intent": "out_of_scope",
+    "entities": [
+      "thịt bò khô miếng",
+      "lò chiên không dầu"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_661",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 661,
+    "category": "oos",
+    "query": "Các bước để xây dựng một chiến dịch remarketing tiếp thị lại trên công cụ quảng cáo Google Display Network?",
+    "intent": "out_of_scope",
+    "entities": [
+      "remarketing",
+      "Google Display Network"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_662",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 662,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu bán trà đá và cà phê dạo phục vụ khách ngoài sân vườn không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "trà đá và cà phê"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_663",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 663,
+    "category": "oos",
+    "query": "Phương pháp phục chế các bản đồ giấy cổ bị rách sờn loang lổ mốc vàng bằng hóa chất bảo tàng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "phục chế bản đồ cổ",
+      "hóa chất bảo tàng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_664",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 664,
+    "category": "oos",
+    "query": "Nguyên lý định vị vị trí của hệ thống vệ tinh GPS toàn cầu truyền phát tín hiệu thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "vệ tinh GPS",
+      "định vị vị trí"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_665",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 665,
+    "category": "oos",
+    "query": "Làm thế nào để đổi mật khẩu quản trị mạng wifi modem cáp quang mạng VNPT tại nhà?",
+    "intent": "out_of_scope",
+    "entities": [
+      "đổi mật khẩu wifi",
+      "modem VNPT"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_666",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 666,
+    "category": "oos",
+    "query": "Tài liệu này có liệt kê đầy đủ hệ thống vũ khí phòng không Patriot quân đội Mỹ lắp đặt tại Trung Đông không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "vũ khí phòng không",
+      "Patriot quân đội Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_667",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 667,
+    "category": "oos",
+    "query": "Các động tác tập nhảy dây cơ bản giúp săn chắc bắp chân và đốt cháy mỡ thừa toàn thân?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tập nhảy dây",
+      "đốt cháy mỡ thừa"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_668",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 668,
+    "category": "oos",
+    "query": "Cách nấu canh riêu cua bắp bò sườn sụn riêu gạch nổi thành mảng dày chuẩn vị Hà Nội?",
+    "intent": "out_of_scope",
+    "entities": [
+      "canh riêu cua bắp bò",
+      "sườn sụn"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_669",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 669,
+    "category": "oos",
+    "query": "Kỹ thuật tối ưu hóa mô hình Retrieval-Augmented Generation (RAG) bằng cách rerank kết quả vector search?",
+    "intent": "out_of_scope",
+    "entities": [
+      "RAG",
+      "rerank",
+      "vector search"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_670",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 670,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu trưng bày lưu niệm bán huy hiệu cựu chiến binh không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "huy hiệu cựu chiến binh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_671",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 671,
+    "category": "oos",
+    "query": "Làm thế nào để sử dụng hàm map và filter xử lý mảng dữ liệu nhanh gọn trong ES6 JavaScript?",
+    "intent": "out_of_scope",
+    "entities": [
+      "map",
+      "filter",
+      "ES6 JavaScript"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_672",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 672,
+    "category": "oos",
+    "query": "Chỉ số doanh thu bình quân trên mỗi khách hàng ARPU ngành viễn thông di động năm nay thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "ARPU",
+      "ngành viễn thông"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_673",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 673,
+    "category": "oos",
+    "query": "Cách nấu chè sâm bổ lượng mát lịm, thanh nhiệt với củ năng, táo đỏ, phổ tai chuẩn vị Hoa?",
+    "intent": "out_of_scope",
+    "entities": [
+      "chè sâm bổ lượng",
+      "củ năng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_674",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 674,
+    "category": "oos",
+    "query": "Các bước cơ bản để cài đặt cấu hình chứng chỉ bảo mật SSL Let's Encrypt miễn phí trên máy chủ Certbot?",
+    "intent": "out_of_scope",
+    "entities": [
+      "SSL Let's Encrypt",
+      "Certbot"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_675",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 675,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có cung cấp xe đẩy em bé miễn phí cho khách tham quan không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "xe đẩy em bé"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_676",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 676,
+    "category": "oos",
+    "query": "Nguyên lý thu phát sóng điện từ của hệ thống đài phát thanh tầm xa truyền thanh AM và FM ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "sóng điện từ",
+      "đài phát thanh AM FM"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_677",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 677,
+    "category": "oos",
+    "query": "Tài liệu này có ghi chép về thông số tầm bắn của tên lửa đạn đạo liên lục địa Minuteman III Mỹ không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tên lửa đạn đạo",
+      "Minuteman III Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_678",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 678,
+    "category": "oos",
+    "query": "Các bài tập giãn cơ lưng hiệu quả phòng chống thoái hóa thoát vị đĩa đệm cột sống dân văn phòng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "giãn cơ lưng",
+      "thoát vị đĩa đệm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_679",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 679,
+    "category": "oos",
+    "query": "Cách bóc tôm tít nhanh bằng kéo cắt sườn, giữ nguyên khối thịt tôm ú nu mập mạp?",
+    "intent": "out_of_scope",
+    "entities": [
+      "bóc tôm tít",
+      "mẹo nhà bếp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_680",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 680,
+    "category": "oos",
+    "query": "Mô hình xử lý ngôn ngữ tự nhiên BERT (Bidirectional Encoder Representations from Transformers) huấn luyện bằng thuật toán nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "BERT",
+      "Transformers",
+      "huấn luyện"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_681",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 681,
+    "category": "oos",
+    "query": "Lập trình viên dùng câu lệnh SQL gì để cập nhật dữ liệu hàng loạt trong bảng bằng điều kiện WHERE?",
+    "intent": "out_of_scope",
+    "entities": [
+      "SQL",
+      "cập nhật dữ liệu",
+      "WHERE"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_682",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 682,
+    "category": "oos",
+    "query": "Thủ tục đăng ký kết hôn với người nước ngoài tại Phòng Tư pháp UBND quận huyện năm nay ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "đăng ký kết hôn",
+      "Phòng Tư pháp"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_683",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 683,
+    "category": "oos",
+    "query": "Cách nấu món gà ác hầm thuốc bắc, hạt sen, kỳ tử thơm lừng bổ dưỡng cho người ốm dậy?",
+    "intent": "out_of_scope",
+    "entities": [
+      "gà ác hầm thuốc bắc",
+      "hạt sen"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_684",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 684,
+    "category": "oos",
+    "query": "Kỹ thuật tối ưu hóa đồ thị bằng thuật toán tìm kiếm đường đi ngắn nhất Dijkstra phân tán ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Dijkstra phân tán",
+      "đường đi ngắn nhất"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_685",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 685,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có bãi đỗ xe dành cho xe ô tô điện của hãng VinFast không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "xe ô tô điện VinFast"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_686",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 686,
+    "category": "oos",
+    "query": "Làm thế nào để cấu hình kết nối Apache Kafka với ứng dụng viết bằng ngôn ngữ Golang?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Apache Kafka",
+      "Golang",
+      "cấu hình"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_687",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 687,
+    "category": "oos",
+    "query": "Thông tin chi tiết về các mẫu xe bọc thép Stryker hiện đại thuộc lục quân Mỹ đồn trú tại Đức?",
+    "intent": "out_of_scope",
+    "entities": [
+      "xe bọc thép Stryker",
+      "lục quân Mỹ"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_688",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 688,
+    "category": "oos",
+    "query": "Cách làm món panna cotta dâu tây thơm ngậy mướt mịn không cần dùng lò nướng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "panna cotta",
+      "dâu tây"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_689",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 689,
+    "category": "oos",
+    "query": "Lịch phát sóng trực tiếp giải đua xe công thức 1 (Formula 1) cuối tuần này trên các kênh thể thao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Formula 1",
+      "đua xe công thức 1"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_690",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 690,
+    "category": "oos",
+    "query": "Các bước cơ bản thiết kế giao diện UI/UX tối ưu trải nghiệm giỏ hàng trên ứng dụng e-commerce?",
+    "intent": "out_of_scope",
+    "entities": [
+      "UI/UX",
+      "e-commerce",
+      "giỏ hàng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_691",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 691,
+    "category": "oos",
+    "query": "Làm thế nào để trị triệt để rệp vảy hút nhựa thân cây chanh trồng trong chậu sân thượng?",
+    "intent": "out_of_scope",
+    "entities": [
+      "rệp vảy",
+      "cây chanh sân thượng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_692",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 692,
+    "category": "oos",
+    "query": "Hệ thống tủ kính bảo quản hiện vật tích hợp cảm biến kiểm soát độ ẩm Bluetooth vận hành ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "tủ kính bảo quản",
+      "cảm biến độ ẩm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_693",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 693,
+    "category": "oos",
+    "query": "Các bước chuẩn bị hồ sơ đăng ký thi tuyển cao học ngành quản trị kinh doanh năm nay ra sao?",
+    "intent": "out_of_scope",
+    "entities": [
+      "thi tuyển cao học",
+      "quản trị kinh doanh"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_694",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 694,
+    "category": "oos",
+    "query": "Bảo tàng Lịch sử Quân sự Việt Nam có khu quầy sách cũ trưng bày các tác phẩm tiểu thuyết kháng chiến không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "tiểu thuyết kháng chiến"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_695",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 695,
+    "category": "oos",
+    "query": "Cách nấu canh rong biển thịt bò bằm chuẩn vị Hàn Quốc, nước canh trong thanh không bị tanh?",
+    "intent": "out_of_scope",
+    "entities": [
+      "canh rong biển",
+      "thịt bò bằm"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_696",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 696,
+    "category": "oos",
+    "query": "Mô hình học sâu mạng nơ-ron đồ thị Graph Neural Networks (GNN) ứng dụng trong dự đoán cấu trúc phân tử hoạt động thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "GNN",
+      "Graph Neural Networks",
+      "cấu trúc phân tử"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_697",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 697,
+    "category": "oos",
+    "query": "Tài liệu này có chứa thông tin chi tiết về các loại pháo tự hành Panzerhaubitze 2000 quân đội Đức không?",
+    "intent": "out_of_scope",
+    "entities": [
+      "pháo tự hành",
+      "Panzerhaubitze 2000"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_698",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 698,
+    "category": "oos",
+    "query": "Làm thế nào để cấu hình biến môi trường Environment Variables trong hệ thống CI/CD của GitHub Actions?",
+    "intent": "out_of_scope",
+    "entities": [
+      "GitHub Actions",
+      "CI/CD",
+      "Environment Variables"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_699",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 699,
+    "category": "oos",
+    "query": "Chỉ số biên lợi nhuận hoạt động (Operating Profit Margin) ngành công nghiệp sản xuất ô tô điện năm nay thế nào?",
+    "intent": "out_of_scope",
+    "entities": [
+      "Operating Profit Margin",
+      "ô tô điện"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_700",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 700,
+    "category": "oos",
+    "query": "Cách làm dưa món đu đủ cà rốt giòn sần sật cắn nghe rôm rốp ăn kèm bánh chưng ngày Tết?",
+    "intent": "out_of_scope",
+    "entities": [
+      "dưa món đu đủ",
+      "bánh chưng"
+    ],
+    "reference_answer": "Xin lỗi, câu hỏi này nằm ngoài phạm vi tri thức của hệ thống.",
+    "source_doc": null,
+    "difficulty": "easy"
+  }
+]
