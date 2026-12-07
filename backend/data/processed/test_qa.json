@@ -1,0 +1,3216 @@
+[
+  {
+    "uid": "Vimuseum_QA_49",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 49,
+    "category": "artifact",
+    "query": "Bộ quần áo blouse trắng cũ trưng bày tại Bảo tàng Lịch sử Quân sự Việt Nam từng thuộc về vị Giám đốc nào của Học viện Quân y?",
+    "intent": "identification",
+    "entities": [
+      "blouse",
+      "Lê Thế Trung",
+      "Học viện Quân y"
+    ],
+    "reference_answer": "Bộ quần áo blouse trắng đó từng thuộc về Thiếu tướng, Giáo sư, Tiến sỹ khoa học Lê Thế Trung, nguyên Giám đốc Học viện Quân y.",
+    "source_doc": {
+      "name": "Bộ quần áo blouse của thầy thuốc Lê Thế Trung",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_242",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 242,
+    "category": "figure",
+    "query": "Hãy nêu tên tuổi, học vị và chức vụ của vị thầy thuốc gắn với bộ quần áo blouse trưng bày tại Bảo tàng LSQS Việt Nam.",
+    "intent": "description",
+    "entities": [
+      "Lê Thế Trung",
+      "Học viện Quân y"
+    ],
+    "reference_answer": "Đó là Thiếu tướng, Giáo sư, Tiến sỹ khoa học, Thầy thuốc Nhân dân Lê Thế Trung, nguyên Giám đốc Học viện Quân y.",
+    "source_doc": {
+      "name": "Bộ quần áo blouse của thầy thuốc Lê Thế Trung",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1044",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1044,
+    "category": "artifact",
+    "query": "Bộ quần áo blouse của GS.TS Lê Thế Trung ẩn chứa bên trong ý nghĩa sâu xa gì về cuộc đời ông?",
+    "intent": "description",
+    "entities": [
+      "blouse",
+      "Lê Thế Trung"
+    ],
+    "reference_answer": "Dù giản dị như bao bộ blouse khác, hiện vật này kể câu chuyện về sự cống hiến thầm lặng, về một trái tim nhân hậu và khối óc sáng tạo của vị bác sĩ Quân y huyền thoại.",
+    "source_doc": {
+      "name": "Bộ quần áo blouse của thầy thuốc Lê Thế Trung",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_891",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 891,
+    "category": "figure",
+    "query": "Lực lượng Đặc công thuộc Tiểu đoàn 40 Sư đoàn 3 Quân khu 5 lập chiến công vang dội tại chiến dịch nào?",
+    "intent": "factoid",
+    "entities": [
+      "Tiểu đoàn 40 đặc công",
+      "Sư đoàn 3",
+      "chiến dịch Bắc Bình Định"
+    ],
+    "reference_answer": "Tiểu đoàn 40 đặc công lập chiến công sử dụng giỏ đựng thủ pháo tại chiến dịch Bắc Bình Định giai đoạn 1972.",
+    "source_doc": {
+      "name": "Giỏ đựng thủ pháo",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_171",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 171,
+    "category": "artifact",
+    "query": "Cờ đơn vị Anh hùng Lực lượng vũ trang nhân dân mang số đăng ký 1019/ L- 158 thuộc về trung đoàn nào và được tặng khi nào?",
+    "intent": "factoid",
+    "entities": [
+      "1019/ L- 158",
+      "Trung đoàn Phòng không 241",
+      "Bảo tàng Quân đoàn 1"
+    ],
+    "reference_answer": "Lá cờ thuộc về Trung đoàn Phòng không 241, là phần thưởng cao quý do Đảng và Nhà nước tặng đơn vị vào ngày 3/6/1976.",
+    "source_doc": {
+      "name": "Cờ đơn vị Anh hùng Lực lượng vũ trang nhân dân Trung đoàn 241",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_878",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 878,
+    "category": "figure",
+    "query": "Cựu chiến binh Điện Biên Vũ Văn Ảnh gìn giữ phần thưởng Huy hiệu Chiến sĩ Điện Biên Phủ bước sang tuổi bao nhiêu năm 2018?",
+    "intent": "temporal",
+    "entities": [
+      "Vũ Văn Ảnh",
+      "Huy hiệu Chiến sĩ Điện Biên Phủ"
+    ],
+    "reference_answer": "Cụ Vũ Văn Ảnh bước sang tuổi 98 vào dịp kỷ niệm năm 2018, vẫn minh mẫn kể chuyện truyền thống.",
+    "source_doc": {
+      "name": "Ký ức về trận Him Lam và huy hiệu kỷ vật của người lính Điện Biên năm xưa",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_152",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 152,
+    "category": "artifact",
+    "query": "Đôi găng tay bay của Anh hùng phi công Lê Thanh Đạo được sử dụng trong khoảng thời gian nào và lập thành tích gì?",
+    "intent": "description",
+    "entities": [
+      "Lê Thanh Đạo",
+      "găng tay bay",
+      "bắn rơi 6 máy bay Mỹ"
+    ],
+    "reference_answer": "Đôi găng tay bay được Anh hùng Lê Thanh Đạo sử dụng từ năm 1968 - 1972, trong những lần cất cánh bắn rơi 6 máy bay Mỹ.",
+    "source_doc": {
+      "name": "Kỷ vật của Anh hùng phi công Lê Thanh Đạo",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_724",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 724,
+    "category": "figure",
+    "query": "Trung đoàn Không quân 927 từng ghi nhận chiến công xuất sắc của phi công anh hùng nào trong giai đoạn 1968 - 1972?",
+    "intent": "identification",
+    "entities": [
+      "Trung đoàn Không quân 927",
+      "Lê Thanh Đạo"
+    ],
+    "reference_answer": "Đó là Anh hùng phi công Lê Thanh Đạo thuộc Trung đoàn Không quân 927, người đã bắn rơi 6 máy bay Mỹ.",
+    "source_doc": {
+      "name": "Kỷ vật của Anh hùng phi công Lê Thanh Đạo",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_800",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 800,
+    "category": "figure",
+    "query": "Vị Tư lệnh chỉ huy tối cao cánh quân hướng Tây – Tây Nam thần tốc tiến công giải phóng Sài Gòn trưa ngày 30/4/1975 tên là gì?",
+    "intent": "identification",
+    "entities": [
+      "Lê Đức Anh",
+      "cánh quân hướng Tây – Tây Nam"
+    ],
+    "reference_answer": "Vị chỉ huy lỗi lạc điều hành cánh quân hướng Tây – Tây Nam là Đại tướng Lê Đức Anh (nguyên Chủ tịch nước).",
+    "source_doc": {
+      "name": "Chiếc ống nhòm của Đại tướng Lê Đức Anh",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_200",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 200,
+    "category": "artifact",
+    "query": "Đại tá Bùi Xuân Hình đã trao tặng chiếc đèn pin cổ nghéo, chiến lợi phẩm thu được từ trận đánh nào cho cán bộ bảo tàng?",
+    "intent": "factoid",
+    "entities": [
+      "Bùi Xuân Hình",
+      "đèn pin cổ nghéo",
+      "Pô-chen-tông"
+    ],
+    "reference_answer": "Đại tá Bùi Xuân Hình đã trao tặng chiếc đèn pin cổ nghéo, chiến lợi phẩm thu được trong trận đánh sân bay Pô-chen-tông (Cam-pu-chia) của ngụy quân Lol Nol năm 1971.",
+    "source_doc": {
+      "name": "Kỷ vật của Anh hùng Đặc công Bùi Xuân Hình",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_755",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 755,
+    "category": "figure",
+    "query": "Chiến sĩ Lê Xuân Phát thuộc lực lượng nào đã thực hiện hành động phất cờ giải phóng trên đảo Song Tử Tây năm 1975?",
+    "intent": "identification",
+    "entities": [
+      "Lê Xuân Phát",
+      "Song Tử Tây",
+      "Hải quân nhân dân Việt Nam"
+    ],
+    "reference_answer": "Chiến sĩ Lê Xuân Phát thuộc lực lượng Hải quân nhân dân Việt Nam đã kéo lá cờ Mặt trận Dân tộc Giải phóng lên đỉnh cột cờ đảo Song Tử Tây ngày 14/4/1975.",
+    "source_doc": {
+      "name": "Lá cờ báo hiệu giải phóng trên đảo Song Tử Tây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_830",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 830,
+    "category": "figure",
+    "query": "Chiến sĩ Quân y Nguyễn Thế Khải tình nguyện nhập ngũ tham gia cuộc kháng chiến thuộc biên chế trung đoàn và sư đoàn chủ lực nào?",
+    "intent": "factoid",
+    "entities": [
+      "Nguyễn Thế Khải",
+      "Trung đoàn 141",
+      "Sư đoàn 312"
+    ],
+    "reference_answer": "Đồng chí Nguyễn Thế Khải thuộc biên chế Đại đội Quân y 24, Trung đoàn 141, Sư đoàn 312.",
+    "source_doc": {
+      "name": "Trang thư có lửa",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_794",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 794,
+    "category": "figure",
+    "query": "Đại đoàn trưởng Đại đoàn Công pháo 351 lỗi lạc chỉ huy pháo binh nổ súng đánh sập tập đoàn cứ điểm Điện Biên Phủ tên là gì?",
+    "intent": "identification",
+    "entities": [
+      "Đào Văn Trường",
+      "Đại đoàn Công pháo 351",
+      "Điện Biên Phủ"
+    ],
+    "reference_answer": "Vị chỉ huy pháo binh xuất sắc tại chiến dịch Điện Biên Phủ năm 1954 là Đại tá Đào Văn Trường.",
+    "source_doc": {
+      "name": "Tấm bản đồ Điện Biên Phủ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_843",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 843,
+    "category": "figure",
+    "query": "Trung đội trưởng Nguyễn Thị Xuân Mai chỉ huy tổ chiến đấu dũng cảm phất cao cờ giữ đất tại địa bàn ngôi làng nào thuộc Đà Nẵng?",
+    "intent": "location",
+    "entities": [
+      "Nguyễn Thị Xuân Mai",
+      "Xuân Diệm",
+      "Đà Nẵng"
+    ],
+    "reference_answer": "Tổ chiến đấu anh dũng bám trụ kiên cường giữ đất tại làng Xuân Diệm, xã Hòa Phong, huyện Hòa Vang, thành phố Đà Nẵng.",
+    "source_doc": {
+      "name": "Bức thư của cô gái làng Xuân Diệm",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_875",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 875,
+    "category": "figure",
+    "query": "Anh hùng Lao động Ngô Gia Khảm chỉ huy điều hành công binh xưởng quân giới lập thành tích sản xuất thành công loại vũ khí nào?",
+    "intent": "factoid",
+    "entities": [
+      "Ngô Gia Khảm",
+      "vỏ lựu đạn",
+      "công binh xưởng"
+    ],
+    "reference_answer": "Công binh xưởng của anh hùng Ngô Gia Khảm đã sản xuất thành công các loại vỏ lựu đạn phục vụ kháng chiến Pháp.",
+    "source_doc": {
+      "name": "Vỏ lựu đạn do công binh xưởng của anh hùng Ngô Gia Khảm sản xuất",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_833",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 833,
+    "category": "figure",
+    "query": "Đại đoàn 320 tham gia chiến dịch Quang Trung năm 1951 sử dụng khẩu súng cối 120mm do công binh xưởng vùng nào sản xuất?",
+    "intent": "location",
+    "entities": [
+      "Đại đoàn 320",
+      "công binh xưởng Liên khu 3"
+    ],
+    "reference_answer": "Khẩu súng cối cỡ nòng 120mm do công binh xưởng Liên khu 3 sản xuất năm 1947.",
+    "source_doc": {
+      "name": "Súng cối trong chiến dịch Quang Trung 1951",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_130",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 130,
+    "category": "artifact",
+    "query": "Hộ chiếu mang tên Trần Văn Trung được Mặt trận Dân tộc Giải phóng miền Nam Việt Nam cấp cho vị thủ trưởng nào?",
+    "intent": "identification",
+    "entities": [
+      "Trần Văn Trung",
+      "Hoàng Cầm",
+      "Mặt trận Dân tộc Giải phóng miền Nam Việt Nam"
+    ],
+    "reference_answer": "Hộ chiếu mang tên Trần Văn Trung được cấp cho Thượng tướng Hoàng Cầm (nguyên Tư lệnh đầu tiên của Quân đoàn 4), sử dụng trong giai đoạn 1967-1970.",
+    "source_doc": {
+      "name": "Hộ chiếu mang tên Trần Văn Trung của Thượng tướng Hoàng Cầm",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_868",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 868,
+    "category": "figure",
+    "query": "Anh hùng du kích Nguyễn Văn Tư nổi tiếng khắp đồng bằng sông Cửu Long với phương pháp đánh giặc sáng tạo độc đáo bằng gì?",
+    "intent": "description",
+    "entities": [
+      "Nguyễn Văn Tư",
+      "ong vò vẽ",
+      "đồng bằng sông Cửu Long"
+    ],
+    "reference_answer": "Anh hùng du kích Nguyễn Văn Tư đã nảy ra sáng kiến nuôi và huấn luyện ong vò vẽ phối hợp bẫy chông đánh địch đi càn quét.",
+    "source_doc": {
+      "name": "Đánh địch bằng ong",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_119",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 119,
+    "category": "artifact",
+    "query": "Bản thảo viết tay “Sông Mê Công bốn mặt” do ai sáng tác và trao tặng cho Bảo tàng LSQS Việt Nam vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Sông Mê Công bốn mặt",
+      "Anh Ngọc",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Bản thảo viết tay tập 1 của trường ca do Đại tá, nhà thơ Anh Ngọc (Nguyễn Đức Ngọc) sáng tác và trao tặng cho Bảo tàng Lịch sử Quân sự Việt Nam vào năm 2017.",
+    "source_doc": {
+      "name": "Bản thảo “Sông Mê Công bốn mặt”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_728",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 728,
+    "category": "figure",
+    "query": "Ban nhạc Giải phóng Quân vinh dự được thực hiện nhiệm vụ cử Quốc ca tại buổi lễ trọng đại nào của đất nước?",
+    "intent": "factoid",
+    "entities": [
+      "Ban nhạc Giải phóng Quân",
+      "Lễ Tuyên ngôn Độc lập"
+    ],
+    "reference_answer": "Ban nhạc Giải phóng Quân đã sử dụng bộ kèn đồng cử Quốc ca tại Lễ Tuyên ngôn độc lập ngày 2/9/1945 tại Quảng trường Ba Đình.",
+    "source_doc": {
+      "name": "Bộ kèn đồng sử dụng trong buổi Lễ Tuyên ngôn Độc lập",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_774",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 774,
+    "category": "figure",
+    "query": "Vị lãnh đạo chỉ huy Sư trưởng quân giải phóng nào gắn với giai thoại bị địch vây bắt hụt sấm sét ở Nam Bộ?",
+    "intent": "identification",
+    "entities": [
+      "Tám Bôn",
+      "Sư trưởng Sư đoàn 1"
+    ],
+    "reference_answer": "Đó là Sư trưởng Tám Bôn, chỉ huy Sư đoàn 1 chủ lực tại chiến trường miền Nam.",
+    "source_doc": {
+      "name": "Chuyện địch vây bắt Sư trưởng Tám Bôn và chiếc đài của chị Ba Định",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_832",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 832,
+    "category": "figure",
+    "query": "Lực lượng thanh niên du kích cách mạng Đông Triều lập chiến công thành lập Đệ tứ Chiến khu vào ngày tháng năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Chiến khu Đông Triều",
+      "Đệ tứ Chiến khu",
+      "du kích cách mạng Đông Triều"
+    ],
+    "reference_answer": "Sự kiện thành lập Đệ tứ Chiến khu (Chiến khu Trần Hưng Đạo) diễn ra vào ngày 8/6/1945.",
+    "source_doc": {
+      "name": "Nơi thành lập Chiến khu Trần Hưng Đạo",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_841",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 841,
+    "category": "figure",
+    "query": "Anh hùng lực lượng vũ trang nhân dân Bùi Thị Thiêm thực hiện nhiệm vụ phục cứu chữa thương binh tại bệnh viện quân y nào?",
+    "intent": "factoid",
+    "entities": [
+      "Bùi Thị Thiêm",
+      "Bệnh viện Quân y 4",
+      "Quân khu 4"
+    ],
+    "reference_answer": "Đồng chí Bùi Thị Thiêm dũng cảm chăm sóc thương bệnh binh tại Bệnh viện Quân y 4, Cục Hậu cần, Quân khu 4.",
+    "source_doc": {
+      "name": "Kỷ vật của Anh hùng Bùi Thị Thiêm",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_772",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 772,
+    "category": "figure",
+    "query": "Anh hùng lực lượng vũ trang nhân dân Đinh Văn Biểng lập chiến công trong lực lượng binh chủng ngành nghề nào?",
+    "intent": "factoid",
+    "entities": [
+      "Đinh Văn Biểng",
+      "Anh hùng vận tải",
+      "Hoa Lư"
+    ],
+    "reference_answer": "Đồng chí Đinh Văn Biểng là Anh hùng vận tải, hiện sinh sống tại xã Ninh Vân, huyện Hoa Lư, tỉnh Ninh Bình.",
+    "source_doc": {
+      "name": "Hộp thuốc cá nhân của anh hùng vận tải Đinh Văn Biểng",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_70",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 70,
+    "category": "artifact",
+    "query": "Bộ sưu tập kỷ vật của 'Bông hồng thép' Ngô Thị Huệ tại Bảo tàng Công an nhân dân gồm những món đồ nào?",
+    "intent": "listing",
+    "entities": [
+      "Ngô Thị Huệ",
+      "Bảo tàng Công an nhân dân",
+      "hộp đựng phấn"
+    ],
+    "reference_answer": "Bộ sưu tập gồm hộp đựng phấn trang điểm, kính râm, bộ áo dài và túi xách của Anh hùng Lực lượng vũ trang nhân dân Ngô Thị Huệ.",
+    "source_doc": {
+      "name": "Những kỷ vật của “Bông hồng thép” - Ngô Thị Huệ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_262",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 262,
+    "category": "figure",
+    "query": "Hãy nêu những phẩm chất đặc sắc của nữ anh hùng Ngô Thị Huệ được ví như “Bông hồng thép”.",
+    "intent": "description",
+    "entities": [
+      "Ngô Thị Huệ",
+      "Bông hồng thép"
+    ],
+    "reference_answer": "Anh hùng Lực lượng vũ trang nhân dân Ngô Thị Huệ là hình mẫu của bản lĩnh kiên cường, sự mưu trí, dũng cảm nhưng vẫn giữ nét thanh lịch, dịu dàng của người phụ nữ Việt Nam.",
+    "source_doc": {
+      "name": "Những kỷ vật của “Bông hồng thép” - Ngô Thị Huệ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_977",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 977,
+    "category": "artifact",
+    "query": "Trong số các kỷ vật của Anh hùng Ngô Thị Huệ trưng bày tại Bảo tàng Công an nhân dân, có những món đồ vật cá nhân nào nổi bật?",
+    "intent": "listing",
+    "entities": [
+      "Ngô Thị Huệ",
+      "Bảo tàng Công an nhân dân"
+    ],
+    "reference_answer": "Các kỷ vật nổi bật gồm có hộp đựng phấn trang điểm, kính râm, bộ áo dài và túi xách.",
+    "source_doc": {
+      "name": "Những kỷ vật của “Bông hồng thép” - Ngô Thị Huệ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1066",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1066,
+    "category": "artifact",
+    "query": "Hộp phấn trang điểm và chiếc áo dài của Anh hùng Ngô Thị Huệ được trưng bày tại cơ sở bảo tàng nào?",
+    "intent": "location",
+    "entities": [
+      "hộp phấn trang điểm",
+      "áo dài",
+      "Ngô Thị Huệ"
+    ],
+    "reference_answer": "Những kỷ vật này hiện đang được lưu giữ và trưng bày tại Bảo tàng Công an nhân dân.",
+    "source_doc": {
+      "name": "Những kỷ vật của “Bông hồng thép” - Ngô Thị Huệ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_747",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 747,
+    "category": "figure",
+    "query": "Trung tá Hoàng Anh đảm nhiệm vai trò gì trên con tàu hải quân hiện đại mang tên Quang Trung?",
+    "intent": "factoid",
+    "entities": [
+      "Hoàng Anh",
+      "Tàu 016 - Quang Trung",
+      "Lữ đoàn 162"
+    ],
+    "reference_answer": "Trung tá Hoàng Anh là người Thuyền trưởng đầu tiên của Tàu 016 - Quang Trung, thuộc Lữ đoàn 162, Quân chủng Hải quân.",
+    "source_doc": {
+      "name": "Bộ quân phục dã chiến của Thuyền trưởng Tàu Quang Trung",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_862",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 862,
+    "category": "figure",
+    "query": "Thành viên đặc biệt mang quốc tịch Mỹ của biệt đội Con Nai nhảy dù xuống chiến khu Việt Bắc năm 1945 tên là gì?",
+    "intent": "identification",
+    "entities": [
+      "Henry Prunier",
+      "biệt đội Con Nai",
+      "Chiến khu Việt Bắc"
+    ],
+    "reference_answer": "Thành viên trao tặng kỷ vật cho bảo tàng được nhắc đến là ông Henry Prunier.",
+    "source_doc": {
+      "name": "Kỷ vật của biệt đội Con Nai",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_799",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 799,
+    "category": "figure",
+    "query": "Đội biệt động Hội An anh dũng mưu trí chiến đấu vang dội miền Trung gắn với biệt danh lẫy lừng của vị chỉ huy nào?",
+    "intent": "identification",
+    "entities": [
+      "Báo đen",
+      "Đội biệt động Hội An"
+    ],
+    "reference_answer": "Biệt danh lẫy lừng gắn liền với bộ quần áo đen thương hiệu của vị cựu chiến binh biệt động được gọi là “Báo đen”.",
+    "source_doc": {
+      "name": "Chiếc áo “Báo đen”",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_75",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 75,
+    "category": "artifact",
+    "query": "Hiện vật nào minh chứng cho chiến công bắn rơi chiếc máy bay Mỹ thứ 1000 trên bầu trời miền Bắc?",
+    "intent": "factoid",
+    "entities": [
+      "máy bay Mỹ thứ 1000",
+      "Trung đoàn phòng không 210",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Hàng chục hiện vật được lưu giữ tại Bảo tàng Lịch sử Quân sự Việt Nam là minh chứng tiêu biểu cho chiến công bắn rơi máy bay Mỹ thứ 1000 của Trung đoàn phòng không 210 vào ngày 29/4/1966.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_267",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 267,
+    "category": "figure",
+    "query": "Trung đoàn phòng không 210 đã lập chiến công oanh liệt gì vào ngày 29/4/1966 trên bầu trời miền Bắc?",
+    "intent": "factoid",
+    "entities": [
+      "Trung đoàn phòng không 210",
+      "máy bay Mỹ thứ 1000"
+    ],
+    "reference_answer": "Trung đoàn phòng không 210 đã lập chiến công xuất sắc bắn rơi chiếc máy bay Mỹ thứ 1000 trên bầu trời miền Bắc vào ngày 29/4/1966.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_335",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 335,
+    "category": "event",
+    "query": "Trận tập kích bằng không quân oanh liệt bắn hạ chiếc máy bay Mỹ thứ 1000 trên bầu trời miền Bắc được xác lập khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "bắn rơi máy bay Mỹ thứ 1000",
+      "miền Bắc"
+    ],
+    "reference_answer": "Chiến công vang dội bắn hạ chiếc máy bay Mỹ thứ 1000 được thực hiện vào ngày 29 tháng 4 năm 1966.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_398",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 398,
+    "category": "event",
+    "query": "Trận phục kích bắn rơi máy bay Mỹ thứ 1000 khẳng định sức mạnh phòng không miền Bắc nổ ra ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "bắn rơi máy bay Mỹ thứ 1000",
+      "phòng không miền Bắc"
+    ],
+    "reference_answer": "Chiến công lịch sử phối hợp các lực lượng phòng không đạt mốc lớn diễn ra ngày 29 tháng 4 năm 1966.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_435",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 435,
+    "category": "event",
+    "query": "Trận phục kích bắn rơi máy bay Mỹ thứ 1000 khẳng định sức mạnh phòng không nổ ra ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "bắn rơi máy bay Mỹ thứ 1000",
+      "sức mạnh phòng không"
+    ],
+    "reference_answer": "Chiến công lịch sử phối hợp lực lượng phòng không đạt mốc lớn diễn ra ngày 29 tháng 4 năm 1966.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_905",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 905,
+    "category": "artifact",
+    "query": "Những hiện vật minh chứng cho sự kiện bắn rơi máy bay Mỹ thứ 1000 gắn liền với đơn vị phòng không nào?",
+    "intent": "identification",
+    "entities": [
+      "máy bay Mỹ thứ 1000",
+      "Trung đoàn phòng không 210"
+    ],
+    "reference_answer": "Những hiện vật này gắn liền với chiến công của Trung đoàn phòng không 210.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1072",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1072,
+    "category": "artifact",
+    "query": "Hàng chục hiện vật tại Bảo tàng LSQS Việt Nam vinh danh Trung đoàn 210 với chiến công nổ súng đánh rơi máy bay vào thời gian nào?",
+    "intent": "temporal",
+    "entities": [
+      "Trung đoàn 210",
+      "máy bay Mỹ thứ 1000"
+    ],
+    "reference_answer": "Các hiện vật minh chứng cho chiến công đặc biệt xuất sắc của Trung đoàn 210 vào lúc 15 giờ 22 phút, ngày 29 tháng 4 năm 1966.",
+    "source_doc": {
+      "name": "Những hiện vật về sự kiện bắn rơi máy bay Mỹ thứ 1000",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_35",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 35,
+    "category": "artifact",
+    "query": "Lá cờ Tổ quốc mang số đăng ký 12054L-962 gắn liền với nhiệm vụ cứu hộ cứu nạn của tàu nào tại vùng biển nào?",
+    "intent": "factoid",
+    "entities": [
+      "12054L-962",
+      "CSB 9002",
+      "Quần đảo Hoàng Sa"
+    ],
+    "reference_answer": "Lá cờ gắn liền với Tàu CSB 9002, Hải đội 201, Vùng Cảnh sát biển 2, sử dụng khi cứu hộ 11 thuyền viên tàu cá QNg 90046-TS gặp nạn tại vị trí cách Tây Bắc đảo Phú Lâm (thuộc Quần đảo Hoàng Sa) 110 hải lý từ 31/3 đến 5/4/2012.",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_227",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 227,
+    "category": "figure",
+    "query": "Tàu Cảnh sát biển mang số hiệu CSB 9002 thuộc hải đội và vùng nào?",
+    "intent": "factoid",
+    "entities": [
+      "CSB 9002",
+      "Hải đội 201",
+      "Vùng Cảnh sát biển 2"
+    ],
+    "reference_answer": "Tàu CSB 9002 thuộc Hải đội 201, Vùng Cảnh sát biển 2.",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_342",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 342,
+    "category": "event",
+    "query": "Sự kiện cứu nạn khẩn cấp 11 ngư dân tỉnh Quảng Ngãi gặp thảm họa chìm tàu cá giữa trùng khơi Hoàng Sa diễn ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "cứu nạn ngư dân",
+      "Quần đảo Hoàng Sa"
+    ],
+    "reference_answer": "Chiến dịch cứu hộ, cứu nạn trên biển đầy nguy hiểm được thực hiện từ ngày 31 tháng 3 đến ngày 5 tháng 4 năm 2012.",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_397",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 397,
+    "category": "event",
+    "query": "Sự kiện cứu hộ khẩn cấp ngư dân Quảng Ngãi gặp thảm họa sóng gió lớn gần đảo Phú Lâm diễn ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "đảo Phú Lâm",
+      "cứu hộ khẩn cấp ngư dân"
+    ],
+    "reference_answer": "Chiến dịch tuần tra kết hợp cứu nạn cứu hộ ngư dân biển xa diễn ra từ 31/3 đến 5/4/2012.",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_434",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 434,
+    "category": "event",
+    "query": "Sự kiện cứu hộ ngư dân Quảng Ngãi gặp thảm họa sóng gió lớn gần đảo Phú Lâm diễn ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "đảo Phú Lâm",
+      "cứu hộ ngư dân Quảng Ngãi"
+    ],
+    "reference_answer": "Chiến dịch tuần tra kết hợp cứu nạn ngư dân biển xa diễn ra từ 31/3 đến 5/4/2012.",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_817",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 817,
+    "category": "figure",
+    "query": "Hải đội 201 thuộc Vùng Cảnh sát biển 2 điều động tàu tuần tra mang số hiệu bao nhiêu cứu nạn thuyền viên Quảng Ngãi?",
+    "intent": "factoid",
+    "entities": [
+      "Tàu CSB 9002",
+      "Hải đội 201",
+      "Vùng Cảnh sát biển 2"
+    ],
+    "reference_answer": "Đơn vị đã điều động Tàu CSB 9002 thực hiện xuất sắc cứu hộ 11 thuyền viên gặp nạn.",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1029",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1029,
+    "category": "artifact",
+    "query": "Cờ Tổ quốc của Tàu CSB 9002 mang số đăng ký bao nhiêu và liên quan đến đợt cứu hộ tại vùng biển nào?",
+    "intent": "factoid",
+    "entities": [
+      "Cờ Tổ quốc",
+      "Tàu CSB 9002"
+    ],
+    "reference_answer": "Lá cờ mang số đăng ký 12054L-962, liên quan đến nhiệm vụ cứu hộ 11 thuyền viên Quảng Ngãi gặp nạn tại vùng biển Tây Bắc đảo Phú Lâm (Quần đảo Hoàng Sa).",
+    "source_doc": {
+      "name": "Lá cờ Tổ quốc giữa trùng khơi",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_720",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 720,
+    "category": "figure",
+    "query": "Tiểu đoàn 66 thuộc lữ đoàn tăng thiết giáp nào của Quân đoàn 1 đã lập bản thành tích chiến đấu vẻ vang năm 1975?",
+    "intent": "factoid",
+    "entities": [
+      "Tiểu đoàn 66",
+      "Lữ đoàn Tăng thiết giáp 202",
+      "Quân đoàn 1"
+    ],
+    "reference_answer": "Tiểu đoàn 66 thuộc Lữ đoàn Tăng thiết giáp 202 (hoặc Lữ đoàn 202), Quân đoàn 1.",
+    "source_doc": {
+      "name": "Bản thành tích của Tiểu đoàn 66 anh hùng",
+      "category": "Kỷ vật kháng chiến"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_82",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 82,
+    "category": "artifact",
+    "query": "Giấy ủy nhiệm số 87 do Chủ tịch Hồ Chí Minh ký ngày 22/9/1945 mang nội dung giao trọng trách gì cho ai?",
+    "intent": "factoid",
+    "entities": [
+      "Giấy ủy nhiệm số 87",
+      "Nguyễn Ngọc Xuân",
+      "quân giới"
+    ],
+    "reference_answer": "Văn bản này ủy nhiệm ông Bộ trưởng Nguyễn Ngọc Xuân (Nguyễn Văn Xuân) làm Trưởng phòng quân giới phụ trách việc quản lý và chế tạo vũ khí và đạn dược.",
+    "source_doc": {
+      "name": "Giấy ủy nhiệm số 87",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_274",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 274,
+    "category": "figure",
+    "query": "Ông Nguyễn Ngọc Xuân được Chủ tịch Hồ Chí Minh ủy nhiệm giữ chức vụ trưởng phòng nào vào tháng 9/1945?",
+    "intent": "factoid",
+    "entities": [
+      "Nguyễn Ngọc Xuân",
+      "Trưởng phòng quân giới"
+    ],
+    "reference_answer": "Ông Bộ trưởng Nguyễn Ngọc Xuân (Nguyễn Văn Xuân) được ủy nhiệm làm Trưởng phòng quân giới phụ trách quản lý, chế tạo vũ khí.",
+    "source_doc": {
+      "name": "Giấy ủy nhiệm số 87",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_340",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 340,
+    "category": "event",
+    "query": "Sự kiện ký giấy ủy nhiệm thành lập cơ quan quản lý và chế tạo vũ khí quân giới đầu tiên diễn ra vào ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "chế tạo vũ khí quân giới",
+      "Giấy ủy nhiệm số 87"
+    ],
+    "reference_answer": "Sự kiện lịch sử ký văn bản giao trọng trách quân giới diễn ra vào ngày 22 tháng 9 năm 1945.",
+    "source_doc": {
+      "name": "Giấy ủy nhiệm số 87",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_914",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 914,
+    "category": "artifact",
+    "query": "Giấy ủy nhiệm số 87 do Chính phủ lâm thời cấp cho ông Nguyễn Ngọc Xuân có nội dung chính là gì?",
+    "intent": "description",
+    "entities": [
+      "Giấy ủy nhiệm số 87",
+      "Nguyễn Ngọc Xuân"
+    ],
+    "reference_answer": "Văn bản ủy nhiệm ông Nguyễn Ngọc Xuân làm Trưởng phòng quân giới phụ trách việc quản lý và chế tạo vũ khí, đạn dược.",
+    "source_doc": {
+      "name": "Giấy ủy nhiệm số 87",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_984",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 984,
+    "category": "artifact",
+    "query": "Văn bản Giấy ủy nhiệm số 87 do Chính phủ cấp năm 1945 đã giao quyền phụ trách chế tạo vũ khí cho bộ trưởng nào?",
+    "intent": "identification",
+    "entities": [
+      "Giấy ủy nhiệm số 87",
+      "chế tạo vũ khí"
+    ],
+    "reference_answer": "Văn bản ủy nhiệm giao quyền phụ trách cho ông Bộ trưởng Nguyễn Ngọc Xuân (Nguyễn Văn Xuân) giữ chức Trưởng phòng quân giới.",
+    "source_doc": {
+      "name": "Giấy ủy nhiệm số 87",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1081",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1081,
+    "category": "artifact",
+    "query": "Giấy ủy nhiệm số 87 quy định rõ trách nhiệm của Trưởng phòng quân giới về công tác gì cho lực lượng vũ trang?",
+    "intent": "description",
+    "entities": [
+      "Giấy ủy nhiệm số 87",
+      "Trưởng phòng quân giới"
+    ],
+    "reference_answer": "Văn bản này giao trách nhiệm quản lý và chế tạo các loại vũ khí, đạn dược để phục vụ quân đội.",
+    "source_doc": {
+      "name": "Giấy ủy nhiệm số 87",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_865",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 865,
+    "category": "figure",
+    "query": "Vị Đại tá chỉ huy đặc công lẫy lừng của Mặt trận 4 Quảng Đà dành gần 20 năm đi tìm mộ đồng đội tên là gì?",
+    "intent": "identification",
+    "entities": [
+      "Trần Kim Hùng",
+      "Mặt trận 4 Quảng Đà",
+      "Tiểu đoàn 89 đặc công"
+    ],
+    "reference_answer": "Vị chỉ huy nghĩa tình hiến dâng cả đời cho đồng đội là Đại tá, Anh hùng LLVTND Trần Kim Hùng.",
+    "source_doc": {
+      "name": "Sổ ghi chép của người anh hùng",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_6",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 6,
+    "category": "artifact",
+    "query": "Ba món đồ mang số đăng ký 12509X-26/1-3 tại Bảo tàng Lịch sử Quân sự Việt Nam được làm bằng chất liệu gì và có dòng chữ gì?",
+    "intent": "description",
+    "entities": [
+      "Bảo tàng Lịch sử Quân sự Việt Nam",
+      "mai đồi mồi",
+      "Kỷ niệm Côn Đảo"
+    ],
+    "reference_answer": "Ba món đồ gồm một chiếc vòng tay, một chiếc lắc tay và một chiếc kẹp tóc được làm bằng mai đồi mồi, mang dòng chữ 'Kỷ niệm Côn Đảo'.",
+    "source_doc": {
+      "name": "Kỷ niệm tại “địa ngục trần gian”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_7",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 7,
+    "category": "artifact",
+    "query": "Ai là chủ nhân của những kỷ vật làm bằng mai đồi mồi mang dòng chữ 'Kỷ niệm Côn Đảo'?",
+    "intent": "identification",
+    "entities": [
+      "mai đồi mồi",
+      "Kỷ niệm Côn Đảo",
+      "Hoàng Ngọc Vinh"
+    ],
+    "reference_answer": "Những kỷ vật đó là của người chiến sĩ cách mạng Hoàng Ngọc Vinh, minh chứng cho ý chí sắt đá và tình cảm gia đình thiêng liêng của ông.",
+    "source_doc": {
+      "name": "Kỷ niệm tại “địa ngục trần gian”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_204",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 204,
+    "category": "figure",
+    "query": "Hãy cho biết họ tên và phẩm chất tiêu biểu của người chiến sĩ cách mạng gắn liền với những kỷ vật tại địa ngục trần gian Côn Đảo.",
+    "intent": "description",
+    "entities": [
+      "Hoàng Ngọc Vinh",
+      "Côn Đảo"
+    ],
+    "reference_answer": "Người chiến sĩ cách mạng đó là Hoàng Ngọc Vinh. Những kỷ vật của ông là minh chứng cho ý chí sắt đá kiên cường và tình cảm gia đình thiêng liêng vững vàng qua năm tháng tù đày.",
+    "source_doc": {
+      "name": "Kỷ niệm tại “địa ngục trần gian”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1004",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1004,
+    "category": "artifact",
+    "query": "Chiếc kẹp tóc và vòng tay làm từ mai đồi mồi mang dòng chữ gì và tượng trưng cho điều gì?",
+    "intent": "description",
+    "entities": [
+      "mai đồi mồi",
+      "kẹp tóc",
+      "vòng tay"
+    ],
+    "reference_answer": "Những kỷ vật này mang dòng chữ 'Kỷ niệm Côn Đảo', tượng trưng cho ý chí sắt đá và tình cảm gia đình thiêng liêng của người chiến sĩ.",
+    "source_doc": {
+      "name": "Kỷ niệm tại “địa ngục trần gian”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_161",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 161,
+    "category": "artifact",
+    "query": "Đoàn cán bộ Bảo tàng Hậu cần đã đến tiếp nhận sổ nhật ký từ cựu chiến binh nào vào cuối năm 2019?",
+    "intent": "identification",
+    "entities": [
+      "Nguyễn Bảo Toàn",
+      "sổ nhật ký",
+      "Bảo tàng Hậu cần"
+    ],
+    "reference_answer": "Đoàn cán bộ đã tìm đến nhà riêng và tiếp nhận sổ nhật ký từ Đại tá Nguyễn Bảo Toàn, nguyên cán bộ Phòng Chính trị, Cục Hậu cần, Quân khu V.",
+    "source_doc": {
+      "name": "Kỷ vật chiến trường của Đại tá Nguyễn Bảo Toàn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_120",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 120,
+    "category": "artifact",
+    "query": "Món quà độc đáo là bức phù điêu chiến thắng tại Bảo tàng PK-KQ được chế tạo từ chất liệu gì và do ai tặng lực lượng nào?",
+    "intent": "description",
+    "entities": [
+      "phù điêu chiến thắng",
+      "mảnh xác máy bay",
+      "nữ dân quân Hoa Lộc",
+      "Bảo tàng Phòng không- Không quân"
+    ],
+    "reference_answer": "Bức phù điêu làm từ mảnh xác máy bay, do nhân dân địa phương dành tặng cho đơn vị nữ dân quân Hoa Lộc - đơn vị nữ dân quân đầu tiên bắn rơi máy bay Mỹ trên bầu trời miền Bắc.",
+    "source_doc": {
+      "name": "Bức phù điêu chiến thắng",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_199",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 199,
+    "category": "artifact",
+    "query": "Chiếc túi xách của cô giáo, liệt sĩ Bùi Thị Thanh Xuân là minh chứng cho tội ác ném bom nào của Mỹ?",
+    "intent": "description",
+    "entities": [
+      "Bùi Thị Thanh Xuân",
+      "Thụy Dân",
+      "túi xách",
+      "Bảo tàng Quân khu 3"
+    ],
+    "reference_answer": "Chiếc túi xách là kỷ vật của cô giáo Xuân, người đã hy sinh thân mình bảo vệ học sinh trường cấp 2 Thụy Dân (Thái Bình) trong trận ném bom tàn khốc của không quân Mỹ ngày 21/10/1966.",
+    "source_doc": {
+      "name": "Kỷ vật của cô giáo Thanh Xuân – bằng chứng về tội ác của đế quốc Mỹ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_306",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 306,
+    "category": "event",
+    "query": "Trận ném bom tàn khốc của không quân Mỹ xuống trường cấp 2 xã Thụy Dân diễn ra vào ngày tháng năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Thụy Dân",
+      "ném bom của không quân Mỹ"
+    ],
+    "reference_answer": "Trận ném bom tàn khốc của không quân Mỹ xuống trường cấp 2 xã Thụy Dân xảy ra vào ngày 21/10/1966.",
+    "source_doc": {
+      "name": "Kỷ vật của cô giáo Thanh Xuân – bằng chứng về tội ác của đế quốc Mỹ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_373",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 373,
+    "category": "event",
+    "query": "Trận ném bom phá hoại bằng không quân Mỹ phá hủy trường học dã chiến tại Thụy Dân nổ ra năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "ném bom phá hoại",
+      "Thụy Dân"
+    ],
+    "reference_answer": "Vụ ném bom tàn bạo sát hại giáo viên và học sinh thân yêu xảy ra vào năm 1966.",
+    "source_doc": {
+      "name": "Kỷ vật của cô giáo Thanh Xuân – bằng chứng về tội ác của đế quốc Mỹ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_391",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 391,
+    "category": "event",
+    "query": "Trận ném bom phá hoại điên cuồng bằng không quân Mỹ giết hại nhiều học sinh vô tội tại Thụy Dân nổ ra năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "ném bom phá hoại",
+      "Thụy Dân"
+    ],
+    "reference_answer": "Vụ thảm sát tàn bạo bằng bom đạn Mỹ xuống lớp học dã chiến xảy ra vào năm 1966.",
+    "source_doc": {
+      "name": "Kỷ vật của cô giáo Thanh Xuân – bằng chứng về tội ác của đế quốc Mỹ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_428",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 428,
+    "category": "event",
+    "query": "Trận ném bom phá hoại điên cuồng không quân Mỹ giết hại nhiều học sinh vô tội Thụy Dân nổ ra năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "ném bom phá hoại",
+      "Thụy Dân"
+    ],
+    "reference_answer": "Vụ thảm sát tàn bạo dội bom xuống lớp học dã chiến xảy ra vào năm 1966.",
+    "source_doc": {
+      "name": "Kỷ vật của cô giáo Thanh Xuân – bằng chứng về tội ác của đế quốc Mỹ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_38",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 38,
+    "category": "artifact",
+    "query": "Xe đạp thồ của Sư đoàn 5 trưng bày tại Bảo tàng Quân khu 7 từng được sử dụng để chống dịch Covid-19 tại địa bàn nào?",
+    "intent": "location",
+    "entities": [
+      "xe đạp thồ",
+      "Sư đoàn 5",
+      "Bảo tàng Quân khu 7",
+      "Quận 12"
+    ],
+    "reference_answer": "Xe đạp thồ được Sư đoàn 5 đưa vào chở hàng hóa, nhu yếu phẩm cho nhân dân trong công tác chống dịch Covid-19 trên địa bàn Quận 12 (TP.HCM) từ ngày 2/9 đến ngày 17/10/2021.",
+    "source_doc": {
+      "name": "Xe đạp thồ chống “giặc” Covid-19",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_230",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 230,
+    "category": "figure",
+    "query": "Sư đoàn 5 thuộc Quân khu nào đã điều động xe đạp thồ hỗ trợ nhân dân chống dịch Covid-19 năm 2021?",
+    "intent": "factoid",
+    "entities": [
+      "Sư đoàn 5",
+      "Quân khu 7"
+    ],
+    "reference_answer": "Sư đoàn 5 thuộc biên chế của Quân khu 7.",
+    "source_doc": {
+      "name": "Xe đạp thồ chống “giặc” Covid-19",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_330",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 330,
+    "category": "event",
+    "query": "Sự kiện bùng phát mạnh mẽ của làn sóng dịch bệnh Covid-19 lần thứ 4 tại thành phố Hồ Chí Minh bắt đầu vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "dịch bệnh Covid-19",
+      "thành phố Hồ Chí Minh"
+    ],
+    "reference_answer": "Đợt bùng phát dịch bệnh khốc liệt lần thứ 4 tại Thành phố Hồ Chí Minh diễn ra vào năm 2021.",
+    "source_doc": {
+      "name": "Xe đạp thồ chống “giặc” Covid-19",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_812",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 812,
+    "category": "figure",
+    "query": "Lực lượng chiến sĩ thuộc Sư đoàn 5 Quân khu 7 sử dụng xe đạp thồ thực hiện xuất sắc nhiệm vụ chống dịch Covid-19 tại địa bàn quận nào?",
+    "intent": "location",
+    "entities": [
+      "Sư đoàn 5",
+      "xe đạp thồ",
+      "Quận 12"
+    ],
+    "reference_answer": "Sư đoàn 5 đã sử dụng xe đạp thồ chở hàng hóa chi viện cho nhân dân chống dịch trên địa bàn Quận 12.",
+    "source_doc": {
+      "name": "Xe đạp thồ chống “giặc” Covid-19",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1032",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1032,
+    "category": "artifact",
+    "query": "Xe đạp thồ của Sư đoàn 5 đã được đưa vào sử dụng trong đợt dịch Covid-19 lần thứ mấy tại miền Nam?",
+    "intent": "temporal",
+    "entities": [
+      "Xe đạp thồ",
+      "Sư đoàn 5",
+      "Covid-19"
+    ],
+    "reference_answer": "Xe đạp thồ được đưa vào sử dụng trong đợt dịch Covid-19 lần thứ 4 (năm 2021) để chở hàng hóa, nhu yếu phẩm cho nhân dân.",
+    "source_doc": {
+      "name": "Xe đạp thồ chống “giặc” Covid-19",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_190",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 190,
+    "category": "artifact",
+    "query": "Bản thảo của bài tấu “Bài ca ống cóng” đang lưu giữ tại Bảo tàng LSQS Việt Nam do ai sáng tác vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Bài ca ống cóng",
+      "Vũ Minh Thắng",
+      "Mặt trận Tây Nguyên",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Bản thảo do chiến sĩ Vũ Minh Thắng, cán bộ Đoàn Văn công Quân Giải phóng Tây Nguyên sáng tác năm 1966.",
+    "source_doc": {
+      "name": "“Bài ca ống cóng” của người lính Tây Nguyên",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_95",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 95,
+    "category": "artifact",
+    "query": "Khẩu súng tín hiệu trên xe tăng PT-76 số hiệu 565 được dùng làm hiệu lệnh xung phong trong trận đánh nào?",
+    "intent": "factoid",
+    "entities": [
+      "PT-76",
+      "565",
+      "Ngô Xuân Nghiêm",
+      "trận đánh Làng Vây"
+    ],
+    "reference_answer": "Khẩu súng tín hiệu trên xe do đồng chí Ngô Xuân Nghiêm chỉ huy được dùng để bắn phát hiệu lệnh xung phong, hiệp đồng đơn vị trong trận đánh Làng Vây (tháng 2 năm 1968).",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_285",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 285,
+    "category": "figure",
+    "query": "Đồng chí Ngô Xuân Nghiêm chỉ huy xe tăng PT-76 số hiệu 565 lập chiến công trong trận đánh then chốt nào?",
+    "intent": "factoid",
+    "entities": [
+      "Ngô Xuân Nghiêm",
+      "PT-76",
+      "trận đánh Làng Vây"
+    ],
+    "reference_answer": "Đồng chí Ngô Xuân Nghiêm là chỉ huy trưởng xe tăng số hiệu 565 lập chiến công trong trận đánh Làng Vây vào tháng 2 năm 1968.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_320",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 320,
+    "category": "event",
+    "query": "Sự kiện đánh chiếm cứ điểm phòng ngự kiên cố Làng Vây của bộ đội tăng thiết giáp diễn ra vào thời gian nào?",
+    "intent": "temporal",
+    "entities": [
+      "Làng Vây",
+      "Bộ đội tăng thiết giáp"
+    ],
+    "reference_answer": "Trận tấn công hiệp đồng tiêu diệt căn cứ địch tại Làng Vây diễn ra vào tháng 2 năm 1968.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_393",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 393,
+    "category": "event",
+    "query": "Trận chiến đấu bẻ gãy hệ thống cứ điểm thép phòng thủ Làng Vây ghi dấu ấn tăng thiết giáp nổ ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "Làng Vây",
+      "tăng thiết giáp"
+    ],
+    "reference_answer": "Trận tiến công hiệp đồng binh chủng bẻ gãy cứ điểm kiên cố diễn ra vào tháng 2 năm 1968.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_406",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 406,
+    "category": "event",
+    "query": "Trận tiến công bẻ gãy hoàn toàn tuyến phòng ngự kiên cố cứ điểm thép Làng Vây nổ ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "tuyến phòng ngự",
+      "Làng Vây"
+    ],
+    "reference_answer": "Trận đánh hiệp đồng quân binh chủng tiêu diệt căn cứ Làng Vây diễn ra tháng 2 năm 1968.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_430",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 430,
+    "category": "event",
+    "query": "Trận chiến đấu bẻ gãy cứ điểm thép phòng thủ Làng Vây ghi dấu ấn tăng thiết giáp nổ ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "Làng Vây",
+      "tăng thiết giáp"
+    ],
+    "reference_answer": "Trận tiến công hiệp đồng quân binh chủng tiêu diệt cứ điểm diễn ra tháng 2 năm 1968.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_443",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 443,
+    "category": "event",
+    "query": "Trận tiến công bẻ gãy cứ điểm thép Làng Vây ghi dấu ấn tăng thiết giáp nổ ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "Làng Vây",
+      "tăng thiết giáp"
+    ],
+    "reference_answer": "Trận tiến công hiệp đồng binh chủng tiêu diệt căn cứ Làng Vây diễn ra tháng 2 năm 1968.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_928",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 928,
+    "category": "artifact",
+    "query": "Khẩu súng tín hiệu trên xe tăng PT-76 số hiệu 565 được đồng chí Ngô Xuân Nghiêm sử dụng để làm gì?",
+    "intent": "description",
+    "entities": [
+      "súng tín hiệu",
+      "PT-76",
+      "Ngô Xuân Nghiêm"
+    ],
+    "reference_answer": "Khẩu súng được sử dụng bắn phát hiệu lệnh xung phong và làm tín hiệu hiệp đồng cho toàn đơn vị trong trận đánh Làng Vây.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1095",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1095,
+    "category": "artifact",
+    "query": "Hồ sơ lưu tại Bảo tàng Tăng thiết giáp cho biết khẩu súng tín hiệu trên xe tăng PT-76 số 565 đã bắn hiệu lệnh xung phong trong trận tiến công nào?",
+    "intent": "factoid",
+    "entities": [
+      "súng hiệu lệnh",
+      "PT-76 số hiệu 565"
+    ],
+    "reference_answer": "Khẩu súng tín hiệu đó đã bắn phát đạn xung phong và hiệp đồng cho toàn đơn vị trong trận đánh tiêu diệt cứ điểm Làng Vây.",
+    "source_doc": {
+      "name": "Khẩu súng hiệu lệnh trong trận đánh Làng Vây",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_893",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 893,
+    "category": "figure",
+    "query": "Cựu chiến binh Nguyễn Bá Hạnh, người lính Sư đoàn Sao Vàng lưu giữ cuốn nhật ký ghi lại quá trình bao nhiêu năm kháng chiến?",
+    "intent": "factoid",
+    "entities": [
+      "Nguyễn Bá Hạnh",
+      "Sư đoàn Sao Vàng",
+      "nhật ký"
+    ],
+    "reference_answer": "Cuốn nhật ký ghi dấu hành trình suốt 14 năm ròng rã tham gia kháng chiến chống Mỹ cứu nước của ông.",
+    "source_doc": {
+      "name": "Cuốn nhật ký của người lính Sư đoàn Sao Vàng",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_778",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 778,
+    "category": "figure",
+    "query": "Khẩu đội súng máy phòng không 14,5ly thuộc Đại đội 141 Tiểu đoàn 217 đã lập chiến công bắn rơi loại máy bay nào của Mỹ?",
+    "intent": "factoid",
+    "entities": [
+      "Đại đội 141",
+      "Tiểu đoàn 217",
+      "máy bay A4-D"
+    ],
+    "reference_answer": "Đơn vị đã bắn rơi hai chiếc máy bay đầu tiên loại A4-D của Mỹ vào ngày 5/8/1964 tại Hòn Rồng, Bãi Cháy, Quảng Ninh.",
+    "source_doc": {
+      "name": "Chiếc lược làm từ mảnh xác máy bay A4-D và ký ức về chiến thắng trận đầu ngày 5/8/1964",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_824",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 824,
+    "category": "figure",
+    "query": "Lực lượng phi công tiêm kích của Không quân nhân dân Việt Nam mở màn chiến công rực lửa ngày 5/8/1964 thuộc sư đoàn phòng không nào?",
+    "intent": "factoid",
+    "entities": [
+      "Sư đoàn Phòng không 361",
+      "Trung đoàn Pháo phòng không 280",
+      "thước tiêu đồ"
+    ],
+    "reference_answer": "Mạng lưới dẫn đường ghi nhận đóng góp của tiêu đồ viên thuộc Trung đoàn Pháo phòng không 280, Sư đoàn 361.",
+    "source_doc": {
+      "name": "Thước tiêu đồ trong chiến thắng trận đầu",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_969",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 969,
+    "category": "artifact",
+    "query": "Tiểu đội đặc công tham gia trận chiến ngày 25/3/1975 ở vùng ven đô Hương Thủy có tổng cộng bao nhiêu chiến sĩ?",
+    "intent": "factoid",
+    "entities": [
+      "Tiểu đội đặc công",
+      "ven đô Hương Thủy"
+    ],
+    "reference_answer": "Tiểu đội đặc công tham gia trận chiến ngày hôm đó có tổng cộng 9 người, nhưng duy nhất chỉ còn người lính Ngô Văn Hoằng may mắn sống sót.",
+    "source_doc": {
+      "name": "Kỉ vật của đặc công thành phố Huế trong đại thắng mùa Xuân 1975",
+      "category": "Kỷ vật kháng chiến"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_758",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 758,
+    "category": "figure",
+    "query": "Hãy liệt kê đầy đủ bốn thành viên kiên cường thuộc kíp xe tăng 390 anh hùng húc tung cổng Dinh Độc Lập trưa ngày 30/4/1975.",
+    "intent": "listing",
+    "entities": [
+      "xe tăng 390",
+      "Vũ Đăng Toàn",
+      "Ngô Sỹ Nguyên",
+      "Nguyễn Văn Tập",
+      "Nguyễn Văn Phượng"
+    ],
+    "reference_answer": "Các thành viên kíp xe tăng 390 gồm có: Vũ Đăng Toàn, Ngô Sỹ Nguyên, Nguyễn Văn Tập và Nguyễn Văn Phượng.",
+    "source_doc": {
+      "name": "Xe tăng 390 - Bảo vật quốc gia và hành trình lịch sử",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_181",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 181,
+    "category": "artifact",
+    "query": "Chiếc mũ cối có 11 vết đạn trưng bày tại Bảo tàng Quân khu 2 là di vật của liệt sĩ nào, hy sinh ở đâu?",
+    "intent": "factoid",
+    "entities": [
+      "mũ cối",
+      "Bùi Đức Hưng",
+      "Đức Lập",
+      "Bảo tàng Quân khu 2"
+    ],
+    "reference_answer": "Chiếc mũ cối dính 11 vết đạn là di vật của liệt sĩ Bùi Đức Hưng, người đã anh dũng hy sinh trong trận chiến khốc liệt ở Đức Lập, tỉnh Quảng Đức năm 1968.",
+    "source_doc": {
+      "name": "Chiếc mũ cối dính 11 vết đạn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_343",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 343,
+    "category": "event",
+    "query": "Trận nổ súng đánh thắng oanh liệt mở màn giải phóng hoàn toàn cứ điểm Đức Lập của bộ đội ta diễn ra năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "giải phóng cứ điểm Đức Lập",
+      "Đức Lập"
+    ],
+    "reference_answer": "Trận đánh tấn công quy mô lớn bẻ gãy lá chắn phòng thủ Đức Lập nổ ra vào năm 1968.",
+    "source_doc": {
+      "name": "Chiếc mũ cối dính 11 vết đạn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_369",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 369,
+    "category": "event",
+    "query": "Trận nổ súng tiến công giải phóng quận lỵ biên giới Đức Lập mở màn chiến dịch Tây Nguyên nổ ra năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "giải phóng quận lỵ",
+      "Đức Lập"
+    ],
+    "reference_answer": "Trận tiến công tiêu diệt toàn bộ căn cứ phòng ngự then chốt của địch nổ ra vào năm 1968.",
+    "source_doc": {
+      "name": "Chiếc mũ cối dính 11 vết đạn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_163",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 163,
+    "category": "artifact",
+    "query": "Chiếc áo bay kỷ vật trao tặng cho bảo tàng thuộc về phi công anh hùng nào?",
+    "intent": "identification",
+    "entities": [
+      "áo bay",
+      "Lâm Văn Lích",
+      "Trung đoàn Không quân 921"
+    ],
+    "reference_answer": "Chiếc áo bay là kỷ vật do Đại tá, Anh hùng, Phi công Lâm Văn Lích, nguyên Trung đoàn Không quân 921 trao tặng.",
+    "source_doc": {
+      "name": "Áo bay của Anh hùng, Phi công Lâm Văn Lích",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_860",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 860,
+    "category": "figure",
+    "query": "Lực lượng phi công thuộc biên chế Trung đoàn Không quân 921 ghi nhận thành tích bắn rơi máy bay Mỹ xuất sắc của ai?",
+    "intent": "identification",
+    "entities": [
+      "Trung đoàn Không quân 921",
+      "Lâm Văn Lích"
+    ],
+    "reference_answer": "Chiếc áo bay kỷ vật trưng bày gắn liền với tên tuổi của Đại tá, Anh hùng, Phi công Lâm Văn Lích.",
+    "source_doc": {
+      "name": "Áo bay của Anh hùng, Phi công Lâm Văn Lích",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_751",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 751,
+    "category": "figure",
+    "query": "Cựu binh Mỹ Thomas Smith lưu giữ lá cờ búa liềm từ chiến trường tỉnh nào trước khi trao trả lại bảo tàng năm 2001?",
+    "intent": "location",
+    "entities": [
+      "Thomas Smith",
+      "Quảng Ngãi",
+      "lá cờ búa liềm"
+    ],
+    "reference_answer": "Cựu binh Thomas Smith đã lưu giữ lá cờ búa liềm thu được từ chiến trường Quảng Ngãi trong hơn 30 năm.",
+    "source_doc": {
+      "name": "Hành trình trở về của Lá cờ Đảng từ bên kia chiến tuyến",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_858",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 858,
+    "category": "figure",
+    "query": "Thiếu tướng Tô Đa Mạn kinh qua hơn 10 năm gắn bó Trường Sơn từng đảm nhiệm chức vụ trung đoàn trưởng trung đoàn công binh nào?",
+    "intent": "factoid",
+    "entities": [
+      "Tô Đa Mạn",
+      "Trung đoàn 98",
+      "Trường Sơn"
+    ],
+    "reference_answer": "Thiếu tướng Tô Đa Mạn từng giữ cương vị Trung đoàn trưởng Trung đoàn 98 đường Trường Sơn.",
+    "source_doc": {
+      "name": "Phiếu bách hóa Trường Sơn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_80",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 80,
+    "category": "artifact",
+    "query": "Bảo tàng Hậu cần tiếp nhận chiếc kéo và dải băng đỏ do ai trao tặng và hiện vật này từng được Đại tướng Võ Nguyên Giáp sử dụng khi nào?",
+    "intent": "description",
+    "entities": [
+      "Võ Nguyên Giáp",
+      "Cục Vận tải",
+      "Đặng Xuân Điểu"
+    ],
+    "reference_answer": "Hiện vật do Trung tá Đặng Xuân Điểu trao tặng; đây là chiếc kéo và dải băng đỏ mà Đại tướng Võ Nguyên Giáp đã sử dụng trong buổi khánh thành Nhà truyền thống Cục Vận tải vào ngày 18/6/1975.",
+    "source_doc": {
+      "name": "Kỷ vật về lễ khánh thành Nhà truyền  thống Cục Vận tải của Đại tướng Võ Nguyên Giáp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_272",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 272,
+    "category": "figure",
+    "query": "Trung tá Đặng Xuân Điểu trao tặng kỷ vật khánh thành Nhà truyền thống của cục nào thuộc Tổng cục Hậu cần?",
+    "intent": "factoid",
+    "entities": [
+      "Đặng Xuân Điểu",
+      "Cục Vận tải",
+      "Tổng cục Hậu cần"
+    ],
+    "reference_answer": "Hiện vật gắn liền với Cục Vận tải thuộc Tổng cục Hậu cần Quân đội nhân dân Việt Nam.",
+    "source_doc": {
+      "name": "Kỷ vật về lễ khánh thành Nhà truyền  thống Cục Vận tải của Đại tướng Võ Nguyên Giáp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_329",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 329,
+    "category": "event",
+    "query": "Sự kiện khánh thành Nhà truyền thống Cục Vận tải có sự tham dự và cắt băng của Đại tướng chỉ huy diễn ra vào ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "Nhà truyền thống Cục Vận tải",
+      "Cục Vận tải"
+    ],
+    "reference_answer": "Buổi lễ khánh thành trang trọng này được tổ chức vào ngày 18 tháng 6 năm 1975.",
+    "source_doc": {
+      "name": "Kỷ vật về lễ khánh thành Nhà truyền  thống Cục Vận tải của Đại tướng Võ Nguyên Giáp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_371",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 371,
+    "category": "event",
+    "query": "Sự kiện khánh thành công trình mang tính lịch sử Nhà truyền thống Cục Vận tải diễn ra khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "Nhà truyền thống Cục Vận tải",
+      "Cục Vận tải"
+    ],
+    "reference_answer": "Buổi lễ khánh thành ghi dấu chặng đường phát triển hậu cần diễn ra vào ngày 18 tháng 6 năm 1975.",
+    "source_doc": {
+      "name": "Kỷ vật về lễ khánh thành Nhà truyền  thống Cục Vận tải của Đại tướng Võ Nguyên Giáp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_912",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 912,
+    "category": "artifact",
+    "query": "Chiếc kéo và dải băng đỏ Đại tướng Võ Nguyên Giáp sử dụng được lưu giữ tại bảo tàng do ai hiến tặng?",
+    "intent": "identification",
+    "entities": [
+      "Võ Nguyên Giáp",
+      "chiếc kéo và dải băng đỏ",
+      "Đặng Xuân Điểu"
+    ],
+    "reference_answer": "Hiện vật do Trung tá Đặng Xuân Điểu, nguyên Trợ lý Tuyên huấn kiêm Trợ lý Truyền thống Cục Vận tải trao tặng.",
+    "source_doc": {
+      "name": "Kỷ vật về lễ khánh thành Nhà truyền  thống Cục Vận tải của Đại tướng Võ Nguyên Giáp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1079",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1079,
+    "category": "artifact",
+    "query": "Dải băng đỏ và chiếc kéo được trưng bày trong sự kiện khánh thành Nhà truyền thống Cục Vận tải là kỷ vật từng được sử dụng bởi ai?",
+    "intent": "identification",
+    "entities": [
+      "chiếc kéo và dải băng đỏ",
+      "Cục Vận tải"
+    ],
+    "reference_answer": "Đó là kỷ vật mà Đại tướng Võ Nguyên Giáp đã sử dụng trong buổi lễ khánh thành ngày 18/6/1975.",
+    "source_doc": {
+      "name": "Kỷ vật về lễ khánh thành Nhà truyền  thống Cục Vận tải của Đại tướng Võ Nguyên Giáp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_848",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 848,
+    "category": "figure",
+    "query": "Chiến sĩ hàng hải Vũ Đăng Khoa thuộc Đoàn tàu không số nhận cuốn sổ kỷ vật quý giá do tổ chức chính trị nào trao tặng năm 1964?",
+    "intent": "factoid",
+    "entities": [
+      "Vũ Đăng Khoa",
+      "Mặt trận Dân tộc giải phóng miền Nam Việt Nam"
+    ],
+    "reference_answer": "Cuốn sổ do Mặt trận Dân tộc giải phóng miền Nam Việt Nam trao tặng sau chuyến tàu vận chuyển vũ khí vào Bến Tre.",
+    "source_doc": {
+      "name": "Cuốn sổ kỷ vật của người lính tàu “Không số” Vũ Đăng Khoa",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_122",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 122,
+    "category": "artifact",
+    "query": "Kỷ vật cắm cờ lên nóc Dinh Độc Lập ngày 30/4/1975 gắn liền với họ tên và cấp bậc của người chỉ huy nào?",
+    "intent": "identification",
+    "entities": [
+      "Bùi Quang Thận",
+      "Dinh Độc Lập",
+      "lá cờ giải phóng"
+    ],
+    "reference_answer": "Hiện vật gắn liền với Trung úy Bùi Quang Thận, Đại đội trưởng Đại đội tăng 4, Tiểu đoàn 1, Lữ đoàn 203, người đã cắm lá cờ giải phóng lên nóc Dinh Độc Lập trưa ngày 30/4/1975.",
+    "source_doc": {
+      "name": "Kỷ vật của người lính cắm cờ lên nóc Dinh Độc Lập",
+      "category": "Kỷ vật kháng chiến"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_722",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 722,
+    "category": "figure",
+    "query": "Lực lượng y, bác sỹ Quân y trong kháng chiến chống Mỹ đã thể hiện tinh thần sáng tạo như thế nào qua việc chế tạo đồ dùng y cụ?",
+    "intent": "description",
+    "entities": [
+      "y, bác sỹ Quân y",
+      "y cụ tự tạo"
+    ],
+    "reference_answer": "Họ đã dũng cảm, mưu trí và sáng tạo tự tạo ra dao mổ, kẹp, nhíp từ mảnh xác máy bay, xe bọc thép, ống nghe từ ống pháo sáng để phục vụ cứu chữa thương bệnh binh giữa bom đạn.",
+    "source_doc": {
+      "name": "Y cụ làm từ mảnh xác máy bay, xe bọc thép của Mỹ",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_165",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 165,
+    "category": "artifact",
+    "query": "Bức thư vô giá của Tiểu đội trưởng Võ Thị Tần viết gửi mẹ vào ngày tháng năm nào trước khi hy sinh ở Ngã ba Đồng Lộc?",
+    "intent": "temporal",
+    "entities": [
+      "Võ Thị Tần",
+      "Ngã ba Đồng Lộc",
+      "Thanh niên xung phong"
+    ],
+    "reference_answer": "Bức thư được Tiểu đội trưởng Võ Thị Tần viết gửi cho mẹ vào ngày 19/7/1968, đúng 5 ngày trước khi chị cùng đồng đội hy sinh.",
+    "source_doc": {
+      "name": "Thư gửi mẹ của chị Võ Thị Tần",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_26",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 26,
+    "category": "artifact",
+    "query": "Bảo tàng Quân khu 4 sưu tầm kỷ vật của Anh hùng Lực lượng vũ trang nhân dân Trần Văn Lâm tại địa bàn nào?",
+    "intent": "location",
+    "entities": [
+      "Trần Văn Lâm",
+      "Bảo tàng Quân khu 4",
+      "Nga Sơn",
+      "Thanh Hóa"
+    ],
+    "reference_answer": "Đoàn cán bộ sưu tầm tại thị trấn Nga Sơn, huyện Nga Sơn, tỉnh Thanh Hóa (nay là xã Nga Sơn, tỉnh Thanh Hoá).",
+    "source_doc": {
+      "name": "Chuyện về Anh hùng Trần Văn Lâm",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_219",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 219,
+    "category": "figure",
+    "query": "Đoàn cán bộ Bảo tàng Quân khu 4 đã đến thăm Anh hùng Lực lượng vũ trang nhân dân Trần Văn Lâm vào thời gian nào?",
+    "intent": "temporal",
+    "entities": [
+      "Trần Văn Lâm",
+      "Bảo tàng Quân khu 4"
+    ],
+    "reference_answer": "Đoàn cán bộ Bảo tàng Quân khu 4 đã đến thăm Anh hùng Trần Văn Lâm vào đầu năm 2024.",
+    "source_doc": {
+      "name": "Chuyện về Anh hùng Trần Văn Lâm",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1020",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1020,
+    "category": "artifact",
+    "query": "Kỷ vật của Anh hùng Trần Văn Lâm được sưu tầm tại địa bàn huyện nào của tỉnh Thanh Hóa vào đầu năm 2024?",
+    "intent": "location",
+    "entities": [
+      "Trần Văn Lâm",
+      "Thanh Hóa"
+    ],
+    "reference_answer": "Đoàn cán bộ Bảo tàng Quân khu 4 đã đến thăm và sưu tầm kỷ vật của ông tại huyện Nga Sơn, tỉnh Thanh Hóa.",
+    "source_doc": {
+      "name": "Chuyện về Anh hùng Trần Văn Lâm",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_22",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 22,
+    "category": "artifact",
+    "query": "Bộ sưu tập những lá đơn tình nguyện bảo vệ biên giới phía Bắc năm 1979 tại Bảo tàng Quân khu 4 là của thanh niên tỉnh nào?",
+    "intent": "factoid",
+    "entities": [
+      "biên giới phía Bắc",
+      "Bảo tàng Quân khu 4",
+      "Nghệ An"
+    ],
+    "reference_answer": "Bộ sưu tập này tập hợp những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc năm 1979 của lớp lớp thế hệ thanh niên Nghệ An.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_216",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 216,
+    "category": "figure",
+    "query": "Thanh niên tỉnh nào đã viết những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc năm 1979?",
+    "intent": "location",
+    "entities": [
+      "Thanh niên Nghệ An",
+      "biên giới phía Bắc"
+    ],
+    "reference_answer": "Lớp lớp thế hệ thanh niên Nghệ An đã viết đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc năm 1979.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_366",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 366,
+    "category": "event",
+    "query": "Sự kiện phong trào viết đơn bằng máu tình nguyện nhập ngũ bảo vệ biên giới phía Bắc nổ ra năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "viết đơn bằng máu",
+      "biên giới phía Bắc"
+    ],
+    "reference_answer": "Phong trào cách mạng sôi nổi bùng nổ mạnh mẽ trong toàn thể thanh niên vào năm 1979.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_710",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 710,
+    "category": "figure",
+    "query": "Nhân dân và thanh niên tỉnh nào đã thể hiện ý chí bảo vệ độc lập qua bộ sưu tập đơn tình nguyện tại bảo tàng?",
+    "intent": "factoid",
+    "entities": [
+      "Nghệ An",
+      "đơn tình nguyện"
+    ],
+    "reference_answer": "Đó là lớp lớp thế hệ thanh niên Nghệ An với những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc năm 1979.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_810",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 810,
+    "category": "figure",
+    "query": "Lớp lớp thế hệ thanh niên địa phương vùng đất Nghệ An đã ghi dấu ấn tinh thần yêu nước quật cường qua phong trào hành động nào năm 1979?",
+    "intent": "description",
+    "entities": [
+      "thanh niên Nghệ An",
+      "đơn tình nguyện"
+    ],
+    "reference_answer": "Họ đã viết bộ sưu tập những lá đơn tình nguyện sục sôi tham gia chiến đấu bảo vệ biên giới phía Bắc của Tổ quốc.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_954",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 954,
+    "category": "artifact",
+    "query": "Tại sao bộ sưu tập lá đơn tình nguyện của thanh niên Nghệ An năm 1979 lại được coi là nguồn tư liệu sinh động tại Bảo tàng Quân khu 4?",
+    "intent": "causal",
+    "entities": [
+      "đơn tình nguyện",
+      "thanh niên Nghệ An",
+      "năm 1979"
+    ],
+    "reference_answer": "Bởi vì đây là minh chứng sống động cho một thời kỳ đấu tranh anh dũng của quân và dân Việt Nam nói chung, Nghệ An nói riêng trong cuộc chiến bảo vệ độc lập, chủ quyền lãnh thổ của đất nước ở biên giới phía Bắc.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1016",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1016,
+    "category": "artifact",
+    "query": "Những lá đơn tình nguyện viết bằng tâm huyết của thanh niên Nghệ An năm 1979 hướng đến mặt trận nào?",
+    "intent": "location",
+    "entities": [
+      "đơn tình nguyện",
+      "thanh niên Nghệ An"
+    ],
+    "reference_answer": "Những lá đơn này hướng đến việc tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc của Tổ quốc.",
+    "source_doc": {
+      "name": "Những lá đơn tình nguyện tham gia chiến đấu bảo vệ biên giới phía Bắc",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_65",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 65,
+    "category": "artifact",
+    "query": "Bảo tàng Quân khu 2 lưu giữ bài phát biểu của Hồ Chủ tịch tại địa danh nào vào ngày tháng năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Bảo tàng Quân khu 2",
+      "Thuận Châu",
+      "Sơn La"
+    ],
+    "reference_answer": "Bảo tàng Quân khu 2 lưu giữ Bài phát biểu của Chủ tịch Hồ Chí Minh tại Thuận Châu, Sơn La ngày 7/5/1959.",
+    "source_doc": {
+      "name": "Bài phát biểu của Hồ Chủ tịch tại Thuận Châu, Sơn La ngày 7/5/1959",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_258",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 258,
+    "category": "figure",
+    "query": "Bài phát biểu lịch sử ngày 7/5/1959 tại Thuận Châu, Sơn La là của vị lãnh tụ nào?",
+    "intent": "identification",
+    "entities": [
+      "Thuận Châu",
+      "Chủ tịch Hồ Chí Minh",
+      "Sơn La"
+    ],
+    "reference_answer": "Đó là bài phát biểu căn dặn đồng bào, chiến sĩ Tây Bắc của Chủ tịch Hồ Chí Minh.",
+    "source_doc": {
+      "name": "Bài phát biểu của Hồ Chủ tịch tại Thuận Châu, Sơn La ngày 7/5/1959",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_973",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 973,
+    "category": "artifact",
+    "query": "Bài phát biểu của Chủ tịch Hồ Chí Minh tại Sơn La năm 1959 được diễn ra nhân dịp kỷ niệm mấy năm ngày chiến thắng Điện Biên Phủ?",
+    "intent": "temporal",
+    "entities": [
+      "Bài phát biểu",
+      "Chủ tịch Hồ Chí Minh",
+      "Sơn La",
+      "chiến thắng Điện Biên Phủ"
+    ],
+    "reference_answer": "Bài phát biểu được Chủ tịch Hồ Chí Minh đọc nhân dịp kỷ niệm 5 năm ngày chiến thắng lịch sử Điện Biên Phủ.",
+    "source_doc": {
+      "name": "Bài phát biểu của Hồ Chủ tịch tại Thuận Châu, Sơn La ngày 7/5/1959",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1061",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1061,
+    "category": "artifact",
+    "query": "Bài phát biểu lưu giữ tại Bảo tàng Quân khu 2 được Hồ Chủ tịch đọc nhân dịp kỷ niệm ngày thành lập khu vực hành chính nào?",
+    "intent": "factoid",
+    "entities": [
+      "Bài phát biểu",
+      "Hồ Chủ tịch",
+      "Thuận Châu"
+    ],
+    "reference_answer": "Bài phát biểu được đọc nhân dịp lễ kỷ niệm ngày thành lập khu tự trị Thái Mèo và 5 năm chiến thắng Điện Biên Phủ.",
+    "source_doc": {
+      "name": "Bài phát biểu của Hồ Chủ tịch tại Thuận Châu, Sơn La ngày 7/5/1959",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_88",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 88,
+    "category": "artifact",
+    "query": "Tấm sơ đồ mang ký hiệu BTQĐ 3640-Gi-255 tại Bảo tàng Lịch sử Quân sự Việt Nam tái hiện trận đánh nào?",
+    "intent": "factoid",
+    "entities": [
+      "BTQĐ 3640-Gi-255",
+      "Đắk-Pơ",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Tấm sơ đồ tái hiện trận đánh chiến thắng Đắk-Pơ diễn ra vào ngày 24 tháng 6 năm 1954, làm quân Pháp ở Tây Nguyên bị vỡ trận.",
+    "source_doc": {
+      "name": "Sơ đồ trận đánh Đắk-Pơ “Điện Biên Phủ - Tây Nguyên”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_311",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 311,
+    "category": "event",
+    "query": "Chiến thắng lịch sử Đắk-Pơ ở Tây Nguyên diễn ra khi nào và có tác động chiến lược gì đến quân Pháp?",
+    "intent": "causal",
+    "entities": [
+      "Chiến thắng Đắk-Pơ",
+      "Tây Nguyên"
+    ],
+    "reference_answer": "Trận đánh diễn ra vào ngày 24 tháng 6 năm 1954, giáng một đòn quyết định làm hệ thống phòng thủ của quân Pháp ở Tây Nguyên bị tan vỡ.",
+    "source_doc": {
+      "name": "Sơ đồ trận đánh Đắk-Pơ “Điện Biên Phủ - Tây Nguyên”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_377",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 377,
+    "category": "event",
+    "query": "Trận đánh giáng đòn sấm sét tiêu diệt hoàn toàn binh đoàn cơ động Pháp tại Đắk-Pơ nổ ra ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "Đắk-Pơ",
+      "binh đoàn cơ động Pháp"
+    ],
+    "reference_answer": "Trận quyết chiến chiến lược tiêu diệt sinh lực địch tại thung lũng Đắk-Pơ diễn ra ngày 24/6/1954.",
+    "source_doc": {
+      "name": "Sơ đồ trận đánh Đắk-Pơ “Điện Biên Phủ - Tây Nguyên”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_415",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 415,
+    "category": "event",
+    "query": "Trận đánh giáng đòn sấm sét diệt gọn binh đoàn cơ động Pháp tại Đắk-Pơ nổ ra ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "Đắk-Pơ",
+      "binh đoàn cơ động Pháp"
+    ],
+    "reference_answer": "Trận quyết chiến chiến lược bẻ gãy hệ thống phòng thủ địch diễn ra ngày 24/6/1954.",
+    "source_doc": {
+      "name": "Sơ đồ trận đánh Đắk-Pơ “Điện Biên Phủ - Tây Nguyên”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_920",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 920,
+    "category": "artifact",
+    "query": "Tấm sơ đồ mang số đăng ký BTQĐ 3640-Gi-255 tại Bảo tàng LSQS Việt Nam tái hiện trận đánh lịch sử nào?",
+    "intent": "factoid",
+    "entities": [
+      "BTQĐ 3640-Gi-255",
+      "sơ đồ",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Tấm sơ đồ tái hiện trận đánh lịch sử Đắk-Pơ diễn ra ngày 24 tháng 6 năm 1954.",
+    "source_doc": {
+      "name": "Sơ đồ trận đánh Đắk-Pơ “Điện Biên Phủ - Tây Nguyên”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1087",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1087,
+    "category": "artifact",
+    "query": "Tấm sơ đồ trận đánh Đắk-Pơ tại Bảo tàng LSQS Việt Nam tái hiện chiến thắng đột biến quyết định cục diện quân Pháp ở vùng nào?",
+    "intent": "location",
+    "entities": [
+      "sơ đồ trận đánh",
+      "Đắk-Pơ"
+    ],
+    "reference_answer": "Tấm sơ đồ tái hiện chiến thắng bẻ gãy hệ thống phòng thủ của quân Pháp tại chiến trường Tây Nguyên.",
+    "source_doc": {
+      "name": "Sơ đồ trận đánh Đắk-Pơ “Điện Biên Phủ - Tây Nguyên”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_197",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 197,
+    "category": "artifact",
+    "query": "Đoàn công tác của Tổng cục Hậu cần đã đến thăm và làm việc tại địa bàn nào vào tháng 5/2007 liên quan đến đồng chí Hoàng Cầm?",
+    "intent": "location",
+    "entities": [
+      "Hoàng Cầm",
+      "Bếp Hoàng Cầm",
+      "Tam Đảo",
+      "Tổng cục Hậu cần"
+    ],
+    "reference_answer": "Đoàn công tác đã làm việc với Ủy ban nhân dân Thị trấn Tam Đảo, huyện Tam Đảo, tỉnh Vĩnh Phúc về việc xây dựng khu tưởng niệm chiến sĩ nuôi quân Hoàng Cầm.",
+    "source_doc": {
+      "name": "Mô hình Bếp Hoàng Cầm",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_829",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 829,
+    "category": "figure",
+    "query": "Tiểu đoàn tự vệ thuộc Ty Bảo đảm Hàng Hải Hải Phòng đã dũng cảm thực hiện nhiệm vụ bám trụ giữ vững huyết mạch nào?",
+    "intent": "location",
+    "entities": [
+      "Ty Bảo đảm Hàng Hải",
+      "đèn biển Long Châu"
+    ],
+    "reference_answer": "Họ thực hiện nhiệm vụ bám trụ kiên cường giữ vững ánh sáng đèn biển Long Châu đảm bảo tàu bè ra vào cảng an toàn chi viện miền Nam.",
+    "source_doc": {
+      "name": "Đèn biển Long Châu",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_798",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 798,
+    "category": "figure",
+    "query": "Vị chỉ huy trinh sát tài ba lỗi lạc nào của Trung đoàn 204 đã để lại hai cuốn sổ lưu niệm viết dở cho bảo tàng?",
+    "intent": "identification",
+    "entities": [
+      "Trần Danh Hải",
+      "Trung đoàn 204",
+      "Tiểu đội trưởng trinh sát"
+    ],
+    "reference_answer": "Kỷ vật viết dở thuộc về liệt sĩ Trần Danh Hải, Tiểu đội trưởng trinh sát thuộc Đại đội 9, Tiểu đoàn 3, Trung đoàn 204.",
+    "source_doc": {
+      "name": "Cuốn nhật ký viết dở của người lính tài hoa",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_890",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 890,
+    "category": "figure",
+    "query": "Họa sĩ Võ Xưởng phác họa bức chân dung oanh liệt “Chết đứng còn hơn sống quỳ” ngợi ca sự hy sinh của ai?",
+    "intent": "identification",
+    "entities": [
+      "Võ Xưởng",
+      "Trần Quang Đắp",
+      "Chết đứng còn hơn sống quỳ"
+    ],
+    "reference_answer": "Bức họa phác họa sự hy sinh anh dũng kiên trung của anh hùng, liệt sỹ Trần Quang Đắp.",
+    "source_doc": {
+      "name": "Bức họa về người anh hùng “chết đứng còn hơn sống quỳ”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_752",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 752,
+    "category": "figure",
+    "query": "Trung tướng Nguyễn Thế Bôn từng giữ những chức vụ chỉ huy, tham mưu cốt lõi nào trong Quân đội nhân dân Việt Nam?",
+    "intent": "listing",
+    "entities": [
+      "Nguyễn Thế Bôn",
+      "Phó Tổng Tham mưu trưởng",
+      "Quân đoàn 1"
+    ],
+    "reference_answer": "Trung tướng Nguyễn Thế Bôn nguyên là Phó Tổng Tham mưu trưởng Quân đội nhân dân Việt Nam, nguyên Phó Tư lệnh, Tham Mưu trưởng Quân đoàn 1 (Binh đoàn Quyết thắng).",
+    "source_doc": {
+      "name": "Bản đồ đánh dấu bước tiến công của Binh đoàn Quyết thắng trong Chiến dịch Hồ Chí Minh",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_73",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 73,
+    "category": "artifact",
+    "query": "Bản đồ quân sự tỷ lệ 1/25.000 thu được từ quân Pháp sau trận nào được dùng để phục vụ Chiến dịch Điện Biên Phủ?",
+    "intent": "factoid",
+    "entities": [
+      "Bản đồ quân sự",
+      "Mường Ngòi",
+      "Chiến dịch Điện Biên Phủ"
+    ],
+    "reference_answer": "Đó là bản đồ quân sự tỷ lệ 1/25.000 mang số đăng ký 742/Gi-118, bộ đội ta thu được sau trận Mường Ngòi ngày 30/1/1954.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_265",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 265,
+    "category": "figure",
+    "query": "Trận đánh tại đồn Mường Ngòi ngày 30/1/1954 do lực lượng nào thực hiện thu giữ bản đồ quân sự của Pháp?",
+    "intent": "identification",
+    "entities": [
+      "Mường Ngòi",
+      "Quân đội nhân dân Việt Nam"
+    ],
+    "reference_answer": "Trận đánh do bộ đội ta (Quân đội nhân dân Việt Nam) thực hiện tấn công đồn Mường Ngòi và thu được bản đồ quân sự tỷ lệ 1/25.000 của Pháp.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_353",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 353,
+    "category": "event",
+    "query": "Chiến dịch Điện Biên Phủ kết thúc thắng lợi vang dội, đập tan tập đoàn cứ điểm của quân Pháp vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Chiến dịch Điện Biên Phủ",
+      "tập đoàn cứ điểm"
+    ],
+    "reference_answer": "Chiến dịch mang tính quyết định xoay chuyển cục diện chiến tranh Đông Dương kết thúc thắng lợi vào năm 1954.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_402",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 402,
+    "category": "event",
+    "query": "Chiến dịch Điện Biên Phủ toàn thắng đập tan pháo đài bất khả xâm phạm Pháp hoàn thành vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Chiến dịch Điện Biên Phủ",
+      "pháo đài bất khả xâm phạm"
+    ],
+    "reference_answer": "Chiến dịch vĩ đại ghi dấu chấm hết cho ách thống trị thực dân Pháp kết thúc năm 1954.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_439",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 439,
+    "category": "event",
+    "query": "Chiến dịch Điện Biên Phủ toàn thắng đập tan pháo đài thực dân Pháp hoàn thành năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Chiến dịch Điện Biên Phủ",
+      "pháo đài thực dân Pháp"
+    ],
+    "reference_answer": "Chiến dịch vĩ đại ghi dấu chấm hết ách thống trị thực dân kết thúc năm 1954.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_903",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 903,
+    "category": "artifact",
+    "query": "Bản đồ quân sự Điện Biên Phủ tỷ lệ 1/25.000 mang số đăng ký bao nhiêu tại Bảo tàng Quân khu 2?",
+    "intent": "factoid",
+    "entities": [
+      "Bản đồ quân sự",
+      "Điện Biên Phủ",
+      "Bảo tàng Quân khu 2"
+    ],
+    "reference_answer": "Bản đồ quân sự này mang số đăng ký 742/Gi-118.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1070",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1070,
+    "category": "artifact",
+    "query": "Tấm bản đồ quân sự của quân Pháp mang số đăng ký 742/Gi-118 đã được bộ đội ta sử dụng như thế nào trong chiến dịch Điện Biên Phủ?",
+    "intent": "description",
+    "entities": [
+      "Bản đồ quân sự Điện Biên Phủ",
+      "quân Pháp"
+    ],
+    "reference_answer": "Bản đồ được dùng để xác định vị trí bố trí trận địa của địch, từ đó tổ chức các đợt tấn công góp phần làm nên chiến thắng lịch sử.",
+    "source_doc": {
+      "name": "Bản đồ quân sự Điện Biên Phủ của quân Pháp",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_784",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 784,
+    "category": "figure",
+    "query": "Thiếu tướng Phạm Ngọc Lan được lịch sử ghi nhận với chiến công mở màn xuất sắc nào trên bầu trời Hàm Rồng năm 1965?",
+    "intent": "description",
+    "entities": [
+      "Phạm Ngọc Lan",
+      "Hàm Rồng",
+      "Không quân nhân dân Việt Nam"
+    ],
+    "reference_answer": "Ông là phi công Việt Nam đầu tiên bắn rơi máy bay phản lực Mỹ trong cuộc không chiến ngày 3/4/1965 trên bầu trời Hàm Rồng, mở đầu thắng lợi cho Không quân ta.",
+    "source_doc": {
+      "name": "Kỷ vật của người phi công anh hùng “đánh thắng trận đầu”",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_12",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 12,
+    "category": "artifact",
+    "query": "Phiếu Bầu cử Số 37 hé lộ quyết định lịch sử nào của Chủ tịch Hồ Chí Minh và Chính phủ vào năm 1946?",
+    "intent": "factoid",
+    "entities": [
+      "Phiếu Bầu cử Số 37",
+      "Chủ tịch Hồ Chí Minh",
+      "Tổng tuyển cử"
+    ],
+    "reference_answer": "Tấm phiếu hé lộ quyết định lịch sử hoãn ngày bầu cử để đảm bảo tinh thần đại đoàn kết dân tộc trong Cuộc Tổng tuyển cử đầu tiên năm 1946.",
+    "source_doc": {
+      "name": "Phiếu Số 37 bầu Đại biểu Quốc hội khóa I",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_207",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 207,
+    "category": "figure",
+    "query": "Quyết định hoãn ngày bầu cử trong cuộc Tổng tuyển cử đầu tiên năm 1946 do những cơ quan, cá nhân nào đưa ra?",
+    "intent": "identification",
+    "entities": [
+      "Chủ tịch Hồ Chí Minh",
+      "Chính phủ"
+    ],
+    "reference_answer": "Quyết định hoãn ngày bầu cử lịch sử do Chủ tịch Hồ Chí Minh và Chính phủ đưa ra nhằm đảm bảo tinh thần đại đoàn kết dân tộc.",
+    "source_doc": {
+      "name": "Phiếu Số 37 bầu Đại biểu Quốc hội khóa I",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_304",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 304,
+    "category": "event",
+    "query": "Cuộc Tổng tuyển cử đầu tiên bầu Đại biểu Quốc hội khóa I của nước Việt Nam Dân chủ Cộng hòa diễn ra vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Tổng tuyển cử đầu tiên",
+      "Quốc hội khóa I"
+    ],
+    "reference_answer": "Cuộc Tổng tuyển cử đầu tiên của nước Việt Nam mới được tổ chức vào năm 1946.",
+    "source_doc": {
+      "name": "Phiếu Số 37 bầu Đại biểu Quốc hội khóa I",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_381",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 381,
+    "category": "event",
+    "query": "Sự kiện cuộc Tổng tuyển cử đầu tiên bầu ra Quốc hội khóa I nước Việt Nam độc lập tổ chức khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "Tổng tuyển cử đầu tiên",
+      "Quốc hội khóa I"
+    ],
+    "reference_answer": "Sự kiện lịch sử đánh dấu mốc dân chủ pháp quyền đầu tiên được tổ chức thành công vào năm 1946.",
+    "source_doc": {
+      "name": "Phiếu Số 37 bầu Đại biểu Quốc hội khóa I",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_418",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 418,
+    "category": "event",
+    "query": "Sự kiện cuộc Tổng tuyển cử đầu tiên bầu Quốc hội khóa I nước Việt Nam độc lập tổ chức khi nào?",
+    "intent": "temporal",
+    "entities": [
+      "Tổng tuyển cử đầu tiên",
+      "Quốc hội khóa I"
+    ],
+    "reference_answer": "Sự kiện lịch sử dân chủ pháp quyền đầu tiên của nước ta tổ chức thành công vào năm 1946.",
+    "source_doc": {
+      "name": "Phiếu Số 37 bầu Đại biểu Quốc hội khóa I",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1007",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1007,
+    "category": "artifact",
+    "query": "Lá phiếu mang số 37 bầu Đại biểu Quốc hội khóa I là chứng nhân cho sự kiện lịch sử nào của dân tộc?",
+    "intent": "factoid",
+    "entities": [
+      "Phiếu Số 37",
+      "Đại biểu Quốc hội khóa I"
+    ],
+    "reference_answer": "Tấm phiếu là chứng nhân của Cuộc Tổng tuyển cử đầu tiên của nước ta vào năm 1946.",
+    "source_doc": {
+      "name": "Phiếu Số 37 bầu Đại biểu Quốc hội khóa I",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_41",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 41,
+    "category": "artifact",
+    "query": "Bộ 'quần áo bay' trưng bày tại không gian “Quân đội nhân dân Việt Nam từ 1976 đến 2024” từng thuộc về ai?",
+    "intent": "identification",
+    "entities": [
+      "quần áo bay",
+      "Mai Khả Độ",
+      "Trung đoàn Không quân 918"
+    ],
+    "reference_answer": "Bộ quần áo bay đó thuộc về Đại tá Mai Khả Độ, nguyên Trung đoàn trưởng Trung đoàn Không quân 918.",
+    "source_doc": {
+      "name": "Bộ “quần áo bay” của Phi công Mai Khả Độ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_233",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 233,
+    "category": "figure",
+    "query": "Đại tá Mai Khả Độ từng giữ chức vụ chỉ huy cao nhất tại trung đoàn không quân nào?",
+    "intent": "factoid",
+    "entities": [
+      "Mai Khả Độ",
+      "Trung đoàn Không quân 918"
+    ],
+    "reference_answer": "Đại tá Mai Khả Độ từng giữ chức Trung đoàn trưởng Trung đoàn Không quân 918.",
+    "source_doc": {
+      "name": "Bộ “quần áo bay” của Phi công Mai Khả Độ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1035",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1035,
+    "category": "artifact",
+    "query": "Bộ quần áo bay của Đại tá Mai Khả Độ đang được trưng bày trang trọng tại không gian chủ đề nào của Bảo tàng?",
+    "intent": "location",
+    "entities": [
+      "quần áo bay",
+      "Mai Khả Độ"
+    ],
+    "reference_answer": "Bộ quần áo được trưng bày tại không gian “Quân đội nhân dân Việt Nam từ 1976 đến 2024”.",
+    "source_doc": {
+      "name": "Bộ “quần áo bay” của Phi công Mai Khả Độ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_719",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 719,
+    "category": "figure",
+    "query": "Lực lượng nào do Tổng thống Faustin - Archange Touadera cầm quyền đang đối phó với các phe phái vũ trang tại Cộng hòa Trung Phi?",
+    "intent": "factoid",
+    "entities": [
+      "Faustin - Archange Touadera",
+      "lực lượng của chính phủ"
+    ],
+    "reference_answer": "Đó là lực lượng của chính phủ Cộng hòa Trung Phi do Tổng thống Faustin - Archange Touadera cầm quyền.",
+    "source_doc": {
+      "name": "Những kỷ vật của người lính mang sứ mệnh hòa bình",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_51",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 51,
+    "category": "artifact",
+    "query": "Chiếc túi quân y của Trung uý Đồng Thị Thuận gắn với câu chuyện xúc động nào trong giai đoạn chống dịch Covid-19?",
+    "intent": "description",
+    "entities": [
+      "Đồng Thị Thuận",
+      "túi quân y",
+      "chống dịch Covid-19"
+    ],
+    "reference_answer": "Chiếc túi quân y gắn liền với câu chuyện nữ y sĩ Đồng Thị Thuận đã 3 lần xung phong lên tuyến đầu chống dịch Covid-19 bất chấp hoàn cảnh gia đình khó khăn.",
+    "source_doc": {
+      "name": "Túi dụng cụ của nữ quân y 3 lần xung phong lên tuyến đầu chống dịch Covid-19",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_244",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 244,
+    "category": "figure",
+    "query": "Trung uý QNCN Đồng Thị Thuận đảm nhiệm công tác y tế tại ban bệnh xá nào?",
+    "intent": "factoid",
+    "entities": [
+      "Đồng Thị Thuận",
+      "Ban Khám bệnh",
+      "Bệnh xá cơ quan Quân đoàn"
+    ],
+    "reference_answer": "Đồng chí Đồng Thị Thuận là y sĩ thuộc Ban Khám bệnh, Bệnh xá cơ quan Quân đoàn, Cục Hậu cần, Quân đoàn 2.",
+    "source_doc": {
+      "name": "Túi dụng cụ của nữ quân y 3 lần xung phong lên tuyến đầu chống dịch Covid-19",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_814",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 814,
+    "category": "figure",
+    "query": "Lực lượng y sĩ y tá thuộc Ban Khám bệnh Bệnh xá cơ quan Quân đoàn 2 ghi nhận tấm gương 3 lần xung phong ra tuyến đầu chống dịch của ai?",
+    "intent": "identification",
+    "entities": [
+      "Đồng Thị Thuận",
+      "Ban Khám bệnh",
+      "Quân đoàn 2"
+    ],
+    "reference_answer": "Tấm gương kiên cường đó là đồng chí Trung uý QNCN Đồng Thị Thuận, y sĩ Ban Khám bệnh.",
+    "source_doc": {
+      "name": "Túi dụng cụ của nữ quân y 3 lần xung phong lên tuyến đầu chống dịch Covid-19",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_965",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 965,
+    "category": "artifact",
+    "query": "Kỷ vật túi quân y của nữ y sĩ Đồng Thị Thuận cho thấy phẩm chất gì của Bộ đội Cụ Hồ thời kỳ mới trong đại dịch Covid-19?",
+    "intent": "description",
+    "entities": [
+      "túi quân y",
+      "Đồng Thị Thuận",
+      "đại dịch Covid-19"
+    ],
+    "reference_answer": "Kỷ vật thể hiện ý chí, tinh thần vượt khó và phẩm chất cao đẹp của Bộ đội Cụ Hồ thời kỳ mới khi nữ y sĩ đã gác lại khó khăn gia đình, 3 lần dũng cảm xung phong lên tuyến đầu chống dịch.",
+    "source_doc": {
+      "name": "Túi dụng cụ của nữ quân y 3 lần xung phong lên tuyến đầu chống dịch Covid-19",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1046",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1046,
+    "category": "artifact",
+    "query": "Chiếc túi y tế của y sĩ Đồng Thị Thuận là minh chứng cho tinh thần gì của Bộ đội Cụ Hồ trong giai đoạn dịch bệnh?",
+    "intent": "description",
+    "entities": [
+      "Đồng Thị Thuận",
+      "túi y tế"
+    ],
+    "reference_answer": "Kỷ vật thể hiện ý chí, tinh thần và phẩm chất của Bộ đội Cụ Hồ thời kỳ mới, với câu chuyện 3 lần xung phong tuyến đầu chống dịch bất chấp khó khăn gia đình.",
+    "source_doc": {
+      "name": "Túi dụng cụ của nữ quân y 3 lần xung phong lên tuyến đầu chống dịch Covid-19",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_96",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 96,
+    "category": "artifact",
+    "query": "Hai lá thư di vật của liệt sĩ Tạ Kim Xuyên được cán bộ Bảo tàng Quân khu 2 tiếp nhận tại đâu?",
+    "intent": "location",
+    "entities": [
+      "Tạ Kim Xuyên",
+      "Bảo tàng Quân khu 2",
+      "Lâm Thao",
+      "Phú Thọ"
+    ],
+    "reference_answer": "Di vật được tiếp nhận tại Khu 2, xã Sơn Vi, huyện Lâm Thao, tỉnh Phú Thọ vào đầu thu năm 2022.",
+    "source_doc": {
+      "name": "Bức Thư từ chiến trường miền Đông Nam Bộ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_286",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 286,
+    "category": "figure",
+    "query": "Liệt sĩ Tạ Kim Xuyên tham gia chiến đấu và gửi thư tay về từ vùng chiến trường nào?",
+    "intent": "location",
+    "entities": [
+      "Tạ Kim Xuyên",
+      "miền Đông Nam Bộ"
+    ],
+    "reference_answer": "Liệt sĩ Tạ Kim Xuyên tham gia chiến đấu và gửi những lá thư đầy xúc động từ mặt trận chiến trường miền Đông Nam Bộ.",
+    "source_doc": {
+      "name": "Bức Thư từ chiến trường miền Đông Nam Bộ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_929",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 929,
+    "category": "artifact",
+    "query": "Bức thư di vật của liệt sĩ Tạ Kim Xuyên được Bảo tàng Quân khu 2 tiếp nhận tại tỉnh nào vào mùa Thu năm 2022?",
+    "intent": "location",
+    "entities": [
+      "Tạ Kim Xuyên",
+      "Bảo tàng Quân khu 2"
+    ],
+    "reference_answer": "Hai lá thư di vật được đoàn cán bộ tiếp nhận tại huyện Lâm Thao, tỉnh Phú Thọ.",
+    "source_doc": {
+      "name": "Bức Thư từ chiến trường miền Đông Nam Bộ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_993",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 993,
+    "category": "artifact",
+    "query": "Hai lá thư di vật của liệt sĩ Tạ Kim Xuyên được Đoàn cán bộ Bảo tàng Quân khu 2 tiếp nhận tại tỉnh Phú Thọ gắn liền với chiến trường ác liệt nào?",
+    "intent": "location",
+    "entities": [
+      "Tạ Kim Xuyên",
+      "hai lá thư"
+    ],
+    "reference_answer": "Kỷ vật gắn liền với nơi ông hy sinh là chiến trường ác liệt đánh chốt đầu cầu thuộc tỉnh Kiến Phong, Kiến Tường (nay là tỉnh Đồng Tháp).",
+    "source_doc": {
+      "name": "Bức Thư từ chiến trường miền Đông Nam Bộ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1096",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1096,
+    "category": "artifact",
+    "query": "Hai lá thư di vật từ chiến trường Đồng Tháp của liệt sĩ Tạ Kim Xuyên được đoàn cán bộ Bảo tàng Quân khu 2 tiếp nhận vào khoảng thời gian nào?",
+    "intent": "temporal",
+    "entities": [
+      "Tạ Kim Xuyên",
+      "thư",
+      "Bảo tàng Quân khu 2"
+    ],
+    "reference_answer": "Di vật được tiếp nhận trong chuyến công tác về xã Sơn Vi, huyện Lâm Thao vào những ngày đầu Thu năm 2022.",
+    "source_doc": {
+      "name": "Bức Thư từ chiến trường miền Đông Nam Bộ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_98",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 98,
+    "category": "artifact",
+    "query": "Chiếc đài Sony mang số đăng ký 10738-K1-1612 do Chủ tịch nước Trần Đức Lương trao tặng cho ai vì thành tích gì?",
+    "intent": "description",
+    "entities": [
+      "Trần Đức Lương",
+      "Đoàn Văn Líu",
+      "thư biếu"
+    ],
+    "reference_answer": "Chiếc đài được tặng cho ông Đoàn Văn Líu ngày 12/7/2003 vì đã có thành tích xuất sắc trong việc viết “thư biếu” thông tin mộ liệt sĩ gửi tới các gia đình thân nhân trên khắp cả nước.",
+    "source_doc": {
+      "name": "Chiếc đài của người viết “thư biếu”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_288",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 288,
+    "category": "figure",
+    "query": "Hãy nêu nghĩa cử cao đẹp giúp đỡ thân nhân liệt sĩ của ông Đoàn Văn Líu được Nhà nước khen ngợi.",
+    "intent": "description",
+    "entities": [
+      "Đoàn Văn Líu",
+      "thư biếu"
+    ],
+    "reference_answer": "Ông Đoàn Văn Líu đã dành nhiều năm viết hàng ngàn bức “thư biếu” không thu phí để thông tin chính xác về phần mộ liệt sĩ tới các gia đình thân nhân trên khắp cả nước.",
+    "source_doc": {
+      "name": "Chiếc đài của người viết “thư biếu”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_931",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 931,
+    "category": "artifact",
+    "query": "Chiếc đài Sony mang số đăng ký 10738-K1-1612 là phần thưởng dành cho thành tích đặc biệt nào của ông Đoàn Văn Líu?",
+    "intent": "description",
+    "entities": [
+      "đài Sony",
+      "Đoàn Văn Líu"
+    ],
+    "reference_answer": "Đây là phần thưởng vì ông đã có thành tích xuất sắc trong công việc viết “thư biếu” cung cấp thông tin mộ liệt sĩ gửi tới thân nhân trên khắp mọi miền tổ quốc.",
+    "source_doc": {
+      "name": "Chiếc đài của người viết “thư biếu”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_1098",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 1098,
+    "category": "artifact",
+    "query": "Chiếc đài Sony mang số đăng ký 10738-K1-1612 là món quà Chủ tịch nước Trần Đức Lương trao tặng để tuyên dương ông Đoàn Văn Líu vì hoạt động nhân đạo nào?",
+    "intent": "description",
+    "entities": [
+      "đài Sony",
+      "Đoàn Văn Líu"
+    ],
+    "reference_answer": "Ông được tặng đài vì thành tích kiên trì viết những lá 'thư biếu' thông tin mộ liệt sĩ gửi miễn phí tới các gia đình thân nhân.",
+    "source_doc": {
+      "name": "Chiếc đài của người viết “thư biếu”",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_108",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 108,
+    "category": "artifact",
+    "query": "Cán bộ bảo tàng nào lần đầu tiên tham gia một cuộc thi trưng bày quốc tế và đã đạt giải Nhì với nội dung “Hoạt động triển lãm” tại Army Games 2021?",
+    "intent": "factoid",
+    "entities": [
+      "Army Games 2021",
+      "Đội quân văn hóa",
+      "Bảo tàng Lịch sử Quân sự Việt Nam"
+    ],
+    "reference_answer": "Đó là cán bộ thuộc Bảo tàng Lịch sử Quân sự Việt Nam, tham gia nội dung môn thi “Đội quân văn hóa” và đạt giải Nhì chung cuộc tại Liên bang Nga.",
+    "source_doc": {
+      "name": "Cúp Giải Nhì trong Cuộc thi Triển lãm tại Army Games 2021 (phần 1)",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_298",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 298,
+    "category": "figure",
+    "query": "Đoàn cán bộ Bảo tàng LSQS Việt Nam tham gia hội thao Army Games 2021 tại quốc gia nào và giành được giải thưởng gì?",
+    "intent": "location",
+    "entities": [
+      "Army Games 2021",
+      "Liên bang Nga",
+      "Đội quân văn hóa"
+    ],
+    "reference_answer": "Đoàn tham gia môn thi “Đội quân văn hóa” tại Liên bang Nga và vinh dự đạt giải Nhì chung cuộc về nội dung triển lãm.",
+    "source_doc": {
+      "name": "Cúp Giải Nhì trong Cuộc thi Triển lãm tại Army Games 2021 (phần 1)",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_348",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 348,
+    "category": "event",
+    "query": "Sự kiện quốc tế phái đoàn Bộ Quốc phòng tham gia môn thi Đội quân văn hóa tại Army Games nổ ra vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "Army Games",
+      "Đội quân văn hóa"
+    ],
+    "reference_answer": "Sự kiện tranh tài văn hóa, triển lãm quân sự quốc tế diễn ra vào năm 2021.",
+    "source_doc": {
+      "name": "Cúp Giải Nhì trong Cuộc thi Triển lãm tại Army Games 2021 (phần 1)",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_941",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 941,
+    "category": "artifact",
+    "query": "Môn thi “Đội quân Văn hóa” mà Bảo tàng LSQS Việt Nam tham gia và giành cúp Giải Nhì diễn ra trong khuôn khổ sự kiện quốc tế nào?",
+    "intent": "factoid",
+    "entities": [
+      "Đội quân Văn hóa",
+      "Cúp Giải Nhì"
+    ],
+    "reference_answer": "Sự kiện diễn ra trong khuôn khổ Hội thao quân sự quốc tế (Army Games) năm 2021 tại Liên bang Nga.",
+    "source_doc": {
+      "name": "Cúp Giải Nhì trong Cuộc thi Triển lãm tại Army Games 2021 (phần 1)",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_741",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 741,
+    "category": "figure",
+    "query": "Lực lượng vũ trang vùng hậu phương nào chịu trách nhiệm sản xuất và phát hành “Đồng bạc Cụ Hồ” giai đoạn 1946 – 1952?",
+    "intent": "location",
+    "entities": [
+      "Thanh - Nghệ - Tĩnh",
+      "Đồng bạc Cụ Hồ",
+      "lực lượng vũ trang"
+    ],
+    "reference_answer": "Đồng tiền được sản xuất tại An toàn khu vùng hậu phương Thanh - Nghệ - Tĩnh trong cuộc kháng chiến chống thực dân Pháp.",
+    "source_doc": {
+      "name": "Đồng bạc Cụ Hồ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_895",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 895,
+    "category": "figure",
+    "query": "Lực lượng tìm kiếm quy tập hài cốt liệt sĩ thuộc Đội 589 Bộ CHQS tỉnh Quảng Bình tìm thấy di vật của bao nhiêu thanh niên xung phong hy sinh tại Hang Tám Cô?",
+    "intent": "factoid",
+    "entities": [
+      "Đội quy tập 589",
+      "Hang Tám Cô",
+      "Thanh niên xung phong"
+    ],
+    "reference_answer": "Đội đã tiến hành quy tập hài cốt và tìm thấy di vật của tám Thanh niên xung phong anh dũng hy sinh.",
+    "source_doc": {
+      "name": "Hang Tám Cô và những di vật để lại của tám Thanh niên xung phong hy sinh",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_745",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 745,
+    "category": "figure",
+    "query": "Bác Hồ đã gửi bức thư phê bình nghiêm túc và sâu sắc cho đồng chí cán bộ nào vào năm 1950?",
+    "intent": "identification",
+    "entities": [
+      "Trần Đăng Ninh",
+      "Bác Hồ",
+      "phê bình"
+    ],
+    "reference_answer": "Bác Hồ đã gửi bức thư phê bình cho đồng chí Trần Đăng Ninh vào năm 1950.",
+    "source_doc": {
+      "name": "Bài học từ “con ngựa què” của Bác Hồ",
+      "category": "Hiện vật tiêu biểu"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_146",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 146,
+    "category": "artifact",
+    "query": "Hiện vật Cặp lý lịch đạn tên lửa gồm 94 trang tại Bảo tàng PK-KQ ghi lại chiến công lịch sử nào của Bộ đội Tên lửa?",
+    "intent": "factoid",
+    "entities": [
+      "Cặp lý lịch đạn tên lửa",
+      "Tiểu đoàn 84",
+      "B-52",
+      "Vĩnh Linh"
+    ],
+    "reference_answer": "Tài liệu ghi lại chiến công xuất sắc bắn rơi máy bay B-52 đầu tiên của Bộ đội Tên lửa Việt Nam vào ngày 17/9/1967 tại Vĩnh Linh (Quảng Trị) của Tiểu đoàn 84, Trung đoàn Tên lửa 238.",
+    "source_doc": {
+      "name": "Cặp lý lịch đạn tên lửa – Nhật ký bắn rơi máy bay B-52 đầu tiên của Bộ đội Tên lửa Việt Nam",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_317",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 317,
+    "category": "event",
+    "query": "Chiến công đầu tiên bắn hạ máy bay chiến lược B-52 của quân đội Mỹ tại Vĩnh Linh được xác lập vào ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "bắn hạ máy bay B-52",
+      "Vĩnh Linh"
+    ],
+    "reference_answer": "Chiến công bắn rơi máy bay ném bom chiến lược B-52 đầu tiên của Mỹ tại khu vực Vĩnh Linh diễn ra vào ngày 17 tháng 9 năm 1967.",
+    "source_doc": {
+      "name": "Cặp lý lịch đạn tên lửa – Nhật ký bắn rơi máy bay B-52 đầu tiên của Bộ đội Tên lửa Việt Nam",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_384",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 384,
+    "category": "event",
+    "query": "Trận không chiến bắn hạ máy bay bom chiến lược B-52 đầu tiên của Mỹ tại Vĩnh Linh được ghi nhận ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "bắn hạ máy bay bom chiến lược B-52",
+      "Vĩnh Linh"
+    ],
+    "reference_answer": "Chiến công lịch sử mở màn kỷ lục diệt pháo đài bay B-52 được thiết lập ngày 17 tháng 9 năm 1967.",
+    "source_doc": {
+      "name": "Cặp lý lịch đạn tên lửa – Nhật ký bắn rơi máy bay B-52 đầu tiên của Bộ đội Tên lửa Việt Nam",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_421",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 421,
+    "category": "event",
+    "query": "Trận không chiến bắn hạ máy bay bom chiến lược B-52 đầu tiên Mỹ tại Vĩnh Linh ghi nhận ngày nào?",
+    "intent": "temporal",
+    "entities": [
+      "bắn hạ máy bay bom chiến lược",
+      "Vĩnh Linh"
+    ],
+    "reference_answer": "Chiến công lịch sử mở màn kỷ lục diệt pháo đài bay thiết lập ngày 17 tháng 9 năm 1967.",
+    "source_doc": {
+      "name": "Cặp lý lịch đạn tên lửa – Nhật ký bắn rơi máy bay B-52 đầu tiên của Bộ đội Tên lửa Việt Nam",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  },
+  {
+    "uid": "Vimuseum_QA_107",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 107,
+    "category": "artifact",
+    "query": "Tấm Huân chương Quân công hạng Nhì trưng bày tại Bảo tàng LSQS Việt Nam gắn với hành động anh hùng nào của liệt sĩ Bế Văn Đàn?",
+    "intent": "description",
+    "entities": [
+      "Huân chương Quân công",
+      "Bế Văn Đàn",
+      "Mường Pồn",
+      "thân mình làm giá súng"
+    ],
+    "reference_answer": "Tấm huân chương gắn với thành tích lấy thân mình làm giá súng, góp phần đánh tan 4 đợt phản kích và tiêu diệt 3 đại đội địch của Anh hùng Bế Văn Đàn tại trận Mường Pồn năm 1953.",
+    "source_doc": {
+      "name": "Tấm Huân chương Quân công hạng Nhì của anh hùng liệt sỹ Bế Văn Đàn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "medium"
+  },
+  {
+    "uid": "Vimuseum_QA_297",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 297,
+    "category": "figure",
+    "query": "Liệt sĩ Bế Văn Đàn nổi tiếng toàn quốc với hành động anh hùng bất tử nào tại trận Mường Pồn năm 1953?",
+    "intent": "description",
+    "entities": [
+      "Bế Văn Đàn",
+      "Mường Pồn",
+      "thân mình làm giá súng"
+    ],
+    "reference_answer": "Anh hùng Bế Văn Đàn đã dũng cảm lấy thân mình làm giá súng để đồng đội tiếp tục nổ súng đánh tan các đợt phản kích của quân Pháp tại trận Mường Pồn.",
+    "source_doc": {
+      "name": "Tấm Huân chương Quân công hạng Nhì của anh hùng liệt sỹ Bế Văn Đàn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_324",
+    "source_file": "Vimuseum_QA.json",
+    "original_id": 324,
+    "category": "event",
+    "query": "Sự kiện trận đánh đồn Mường Pồn vang dội lấy thân mình làm giá súng diễn ra vào năm nào?",
+    "intent": "temporal",
+    "entities": [
+      "đồn Mường Pồn",
+      "thân mình làm giá súng"
+    ],
+    "reference_answer": "Trận đánh ác liệt tại đồn Mường Pồn diễn ra vào năm 1953.",
+    "source_doc": {
+      "name": "Tấm Huân chương Quân công hạng Nhì của anh hùng liệt sỹ Bế Văn Đàn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "easy"
+  },
+  {
+    "uid": "Vimuseum_QA_v2_940",
+    "source_file": "Vimuseum_QA_v2.json",
+    "original_id": 940,
+    "category": "artifact",
+    "query": "Tấm Huân chương Quân công hạng Nhì trưng bày tại Bảo tàng LSQS Việt Nam là phần thưởng cho Anh hùng Bế Văn Đàn vì hành động gì?",
+    "intent": "description",
+    "entities": [
+      "Huân chương Quân công hạng Nhì",
+      "Bế Văn Đàn"
+    ],
+    "reference_answer": "Huân chương được trao tặng vì ông đã lấy thân mình làm giá súng, giúp đồng đội đánh tan 4 đợt phản kích và tiêu diệt 3 đại đội địch tại Mường Pồn năm 1953.",
+    "source_doc": {
+      "name": "Tấm Huân chương Quân công hạng Nhì của anh hùng liệt sỹ Bế Văn Đàn",
+      "category": "Kỷ vật người lính"
+    },
+    "difficulty": "hard"
+  }
+]
