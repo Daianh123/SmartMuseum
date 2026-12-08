@@ -231,8 +231,10 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
       return new Date(iso).toLocaleString('vi-VN', {
         hour: '2-digit',
         minute: '2-digit',
+        second: '2-digit',
         day: '2-digit',
         month: '2-digit',
+        year: 'numeric',
       });
     } catch {
       return '';
@@ -540,7 +542,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                               )}
                               {item.createdAt && (
                                 <span className="font-mono text-[10px] text-[#94A3B8]">
-                                  {formatBookingTimestamp(item.createdAt)}
+                                  Đặt lúc: {formatBookingTimestamp(item.createdAt)}
                                 </span>
                               )}
                             </div>
@@ -600,7 +602,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                     {unreadBookings[0].createdAt && (
                       <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#94A3B8]">
                         <Clock className="w-3 h-3" aria-hidden="true" />
-                        {formatBookingTimestamp(unreadBookings[0].createdAt)}
+                        Đặt lúc: {formatBookingTimestamp(unreadBookings[0].createdAt)}
                       </span>
                     )}
                   </div>
@@ -1149,6 +1151,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         <th className="py-3 pr-4">Khách / Đoàn</th>
                         <th className="py-3 pr-4">Hạng vé</th>
                         <th className="py-3 pr-4">Khung giờ</th>
+                        <th className="py-3 pr-4">Thời gian đặt</th>
                         <th className="py-3 pr-4">SL</th>
                         <th className="py-3 pr-4">Thành tiền</th>
                         <th className="py-3 pr-4">Trạng thái</th>
@@ -1183,6 +1186,9 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                           </td>
                           <td className="py-3 pr-4 font-mono text-[#CBD5E1] whitespace-nowrap">
                             {row.timeSlot}
+                          </td>
+                          <td className="py-3 pr-4 font-mono text-[#CBD5E1] whitespace-nowrap">
+                            {row.createdAt ? formatBookingTimestamp(row.createdAt) : '—'}
                           </td>
                           <td className="py-3 pr-4 font-mono text-[#F8FAFC]">{row.quantity}</td>
                           <td className="py-3 pr-4 font-mono text-[#F8FAFC] whitespace-nowrap">

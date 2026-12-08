@@ -286,6 +286,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 120000,
     hasGuide: false,
     status: 'Đã vào cổng',
+    createdAt: '2026-12-09T08:12:15+07:00',
   },
   {
     code: 'VME-2026-1085',
@@ -296,6 +297,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 480000,
     hasGuide: true,
     status: 'Đã vào cổng',
+    createdAt: '2026-12-09T08:24:40+07:00',
   },
   {
     code: 'VME-2026-1086',
@@ -306,6 +308,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 460000,
     hasGuide: true,
     status: 'Chờ check-in',
+    createdAt: '2026-12-09T09:05:18+07:00',
   },
   {
     code: 'VME-2026-1087',
@@ -316,6 +319,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 100000,
     hasGuide: false,
     status: 'Chờ check-in',
+    createdAt: '2026-12-09T09:38:02+07:00',
   },
   {
     code: 'VME-2026-1088',
@@ -326,6 +330,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 120000,
     hasGuide: false,
     status: 'Chờ check-in',
+    createdAt: '2026-12-09T10:14:27+07:00',
   },
   {
     code: 'VME-2026-1089',
@@ -336,6 +341,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 720000,
     hasGuide: true,
     status: 'Đã vào cổng',
+    createdAt: '2026-12-09T11:02:51+07:00',
   },
   {
     code: 'VME-2026-1090',
@@ -346,6 +352,7 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     totalAmountVnd: 80000,
     hasGuide: false,
     status: 'Đã hủy',
+    createdAt: '2026-12-09T11:30:09+07:00',
   },
 ];
 
