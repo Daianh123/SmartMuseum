@@ -524,7 +524,11 @@ function scoreArtifacts(query: string, attachedId?: string | null): ArtifactEntr
 
 function scoreFaqs(query: string): FaqEntry[] {
   const normQ = normalizeVi(query);
-  const tokens = new Set((normQ.match(/[a-z0-9]+/g) ?? []).filter((t) => t.length >= 2));
+  const tokens = new Set(
+    (normQ.match(/[a-z0-9]+/g) ?? []).filter(
+      (t) => t.length >= 3 && !VIMUSEUM_STOPWORDS.has(t)
+    )
+  );
   const scored: Array<{ score: number; faq: FaqEntry }> = [];
 
   for (const fq of KB.faqs) {
@@ -535,9 +539,9 @@ function scoreFaqs(query: string): FaqEntry[] {
     }
     const qText = normalizeVi(`${fq.question_vi} ${fq.question_en ?? ''} ${fq.question_fr ?? ''}`);
     for (const tok of tokens) {
-      if (tok.length >= 3 && hasWholePhrase(qText, tok)) score += 2;
+      if (hasWholePhrase(qText, tok)) score += 2;
     }
-    if (score >= 4) scored.push({ score, faq: fq });
+    if (score >= 6) scored.push({ score, faq: fq });
   }
 
   return scored
@@ -923,6 +927,7 @@ function buildGroundedContext(
   // General exhibition spaces, website guide & museum profile context when query touches broad museum themes
   if (
     contextParts.length === 0 &&
+    !normQ.includes('ngoc lu') &&
     (isWebsiteGuideQuery ||
       ['bao tang', 'trung bay', 'ngu he', 'kien truc', 'roi nuoc', 'trong dong', 'canh dieu', 'tham quan', 'gio', 've', 'museum', 'musee', 'visit', 'ticket', 'hours', 'open', 'exhib'].some(
         (k) => normQ.includes(k)
