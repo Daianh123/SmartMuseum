@@ -1,4 +1,5 @@
 import rawKnowledge from './vmeKnowledge.json';
+import rawVimuseumQa from './vimuseumQa.json';
 
 interface AiBinding {
   run(
@@ -152,6 +153,260 @@ const ARTIFACTS_BY_ID = new Map<string, ArtifactEntry>(KB.artifacts.map((a) => [
 const SUPERCLASSES_BY_ID = new Map<string, SuperclassEntry>(
   KB.ceramic_metal_superclasses.map((s) => [s.id, s])
 );
+
+interface VimuseumQaEntry {
+  id: string;
+  c: string;
+  i: string;
+  q: string;
+  a: string;
+  e: string[];
+  s: string;
+}
+
+interface CoreKgNode {
+  id: string;
+  label: string;
+  summary: string;
+}
+
+interface CoreKgEdge {
+  s: string;
+  t: string;
+  f: string;
+}
+
+interface VimuseumIndexedDoc {
+  entry: VimuseumQaEntry;
+  vec: Record<string, number>;
+  normEntities: string[];
+  normSource: string;
+}
+
+const VIMUSEUM_STOPWORDS = new Set([
+  'la', 'cua', 'va', 'o', 'tai', 'nao', 'gi', 'the', 'nhu', 'co', 'khong',
+  'trong', 've', 'cho', 'tu', 'den', 'duoc', 'bi', 'khi', 'da', 'se', 'nay',
+  'do', 'voi', 'nhung', 'cac', 'mot', 'hai', 'ba', 'nguoi', 'hien', 'vat',
+  'bao', 'tang', 'lam', 'sao', 'hay', 'vi', 'boi', 'de', 'ma', 'ai', 'dau',
+]);
+
+let cachedVimuseumIndex: {
+  idf: Record<string, number>;
+  docs: VimuseumIndexedDoc[];
+  coreNodes: Array<CoreKgNode & { normLabel: string }>;
+  coreEdges: CoreKgEdge[];
+} | null = null;
+
+function tokenizeForSearch(text: string): string[] {
+  const raw = normalizeVi(text).match(/[a-z0-9]+/g) ?? [];
+  return raw.filter((tok) => tok.length >= 2 && !VIMUSEUM_STOPWORDS.has(tok));
+}
+
+function getVimuseumIndex() {
+  if (cachedVimuseumIndex) return cachedVimuseumIndex;
+
+  const bundle = rawVimuseumQa as unknown as {
+    qa: VimuseumQaEntry[];
+    core_nodes: CoreKgNode[];
+    core_edges: CoreKgEdge[];
+  };
+  const qaList = bundle.qa ?? [];
+  const nDocs = qaList.length || 1;
+  const df: Record<string, number> = {};
+  const docTfs: Array<Record<string, number>> = [];
+
+  for (const item of qaList) {
+    const tokens = tokenizeForSearch(`${item.q} ${(item.e ?? []).join(' ')} ${item.s ?? ''}`);
+    const tf: Record<string, number> = {};
+    for (const tok of tokens) {
+      tf[tok] = (tf[tok] ?? 0) + 1;
+    }
+    docTfs.push(tf);
+    for (const tok of Object.keys(tf)) {
+      df[tok] = (df[tok] ?? 0) + 1;
+    }
+  }
+
+  const idf: Record<string, number> = {};
+  for (const [tok, freq] of Object.entries(df)) {
+    idf[tok] = Math.log((nDocs + 1) / (freq + 1)) + 1.0;
+  }
+
+  const docs: VimuseumIndexedDoc[] = qaList.map((entry, idx) => {
+    const tf = docTfs[idx];
+    const weighted: Record<string, number> = {};
+    let normSq = 0;
+    for (const [tok, count] of Object.entries(tf)) {
+      const w = count * (idf[tok] ?? 1);
+      weighted[tok] = w;
+      normSq += w * w;
+    }
+    const norm = Math.sqrt(normSq) || 1;
+    for (const tok of Object.keys(weighted)) {
+      weighted[tok] /= norm;
+    }
+    return {
+      entry,
+      vec: weighted,
+      normEntities: (entry.e ?? []).map((ent) => normalizeVi(ent)).filter((x) => x.length >= 4),
+      normSource: normalizeVi(entry.s ?? ''),
+    };
+  });
+
+  const coreNodes = (bundle.core_nodes ?? []).map((n) => ({
+    ...n,
+    normLabel: normalizeVi(n.label),
+  }));
+
+  cachedVimuseumIndex = {
+    idf,
+    docs,
+    coreNodes,
+    coreEdges: bundle.core_edges ?? [],
+  };
+  return cachedVimuseumIndex;
+}
+
+function searchVimuseumFallback(
+  query: string,
+  lang: 'VI' | 'EN' | 'FR'
+): {
+  matched: boolean;
+  isOos: boolean;
+  intent: string;
+  contextText: string;
+  fallbackReply: string;
+  followUps: string[];
+} {
+  const index = getVimuseumIndex();
+  const normQ = normalizeVi(query);
+
+  // 1. Check Core National Treasures KG nodes
+  const matchedCoreNodes = index.coreNodes.filter(
+    (n) => n.normLabel.length >= 4 && hasWholePhrase(normQ, n.normLabel)
+  );
+  const coreFacts: string[] = [];
+  for (const node of matchedCoreNodes.slice(0, 2)) {
+    if (node.summary) coreFacts.push(`• **${node.label}**: ${node.summary}`);
+    for (const edge of index.coreEdges) {
+      if (coreFacts.length >= 6) break;
+      if ((edge.s === node.id || edge.t === node.id) && edge.f) {
+        coreFacts.push(`• ${edge.f}`);
+      }
+    }
+  }
+
+  // 2. Cosine TF-IDF + Entity + Source scoring across 1,099 Vimuseum_QA entries
+  const qTokens = tokenizeForSearch(query);
+  const qTf: Record<string, number> = {};
+  for (const tok of qTokens) {
+    if (index.idf[tok]) qTf[tok] = (qTf[tok] ?? 0) + 1;
+  }
+  const qVec: Record<string, number> = {};
+  let qNormSq = 0;
+  for (const [tok, count] of Object.entries(qTf)) {
+    const w = count * index.idf[tok];
+    qVec[tok] = w;
+    qNormSq += w * w;
+  }
+  const qNorm = Math.sqrt(qNormSq) || 1;
+  for (const tok of Object.keys(qVec)) {
+    qVec[tok] /= qNorm;
+  }
+
+  const scored: Array<{ score: number; entry: VimuseumQaEntry }> = [];
+  const qKeys = Object.keys(qVec);
+  for (const doc of index.docs) {
+    let dot = 0;
+    for (const tok of qKeys) {
+      const dv = doc.vec[tok];
+      if (dv) dot += qVec[tok] * dv;
+    }
+    let bonus = 0;
+    let entHits = 0;
+    for (const ent of doc.normEntities) {
+      if (hasWholePhrase(normQ, ent)) {
+        bonus += 0.25;
+        entHits += 1;
+        if (entHits >= 2) break;
+      }
+    }
+    if (doc.normSource.length >= 6 && hasWholePhrase(normQ, doc.normSource)) {
+      bonus += 0.2;
+    }
+    const total = dot + bonus;
+    if (total >= 0.22) {
+      scored.push({ score: total, entry: doc.entry });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score);
+
+  const topCandidate = scored[0];
+  const inDomainHits = scored.filter((s) => s.entry.c !== 'oos').slice(0, 3);
+  const bestInDomain = inDomainHits[0];
+
+  // 3. OOS Guard (when no Core KG node matched and top hit is OOS)
+  if (
+    matchedCoreNodes.length === 0 &&
+    topCandidate?.entry.c === 'oos' &&
+    (topCandidate.score >= 0.28 || !bestInDomain || topCandidate.score >= bestInDomain.score)
+  ) {
+    return {
+      matched: true,
+      isOos: true,
+      intent: 'out_of_scope',
+      contextText: '',
+      fallbackReply: KB.fallback_policy.out_of_scope_reply[lang],
+      followUps:
+        lang === 'EN'
+          ? ['What are the opening hours and ticket prices?', 'How do I book a QR ticket online?']
+          : lang === 'FR'
+          ? ['Quels sont les horaires et tarifs ?', 'Comment réserver un billet en ligne ?']
+          : ['Chủ nhật bảo tàng có mở cửa không?', 'Hướng dẫn cách đặt vé online?', 'Dân tộc Cơ-tu có hiện vật gì?'],
+    };
+  }
+
+  if (matchedCoreNodes.length === 0 && inDomainHits.length === 0) {
+    return {
+      matched: false,
+      isOos: false,
+      intent: 'general',
+      contextText: '',
+      fallbackReply: '',
+      followUps: [],
+    };
+  }
+
+  const contextSections: string[] = [];
+  if (coreFacts.length > 0) {
+    contextSections.push(`Tri thức Di sản & Bảo vật Quốc gia:\n${coreFacts.join('\n')}`);
+  }
+  for (const hit of inDomainHits) {
+    const srcLine = hit.entry.s ? `\nNguồn: ${hit.entry.s}` : '';
+    contextSections.push(`Hỏi: ${hit.entry.q}${srcLine}\nĐáp: ${hit.entry.a}`);
+  }
+
+  const fallbackReply = bestInDomain
+    ? bestInDomain.entry.a
+    : coreFacts.join('\n');
+
+  const intent = bestInDomain ? `vimuseum_qa_${bestInDomain.entry.i}` : 'core_kg';
+  const followUps =
+    lang === 'EN'
+      ? ['What are the opening hours and ticket prices?', 'How do I book tickets online?']
+      : lang === 'FR'
+      ? ['Quels sont les horaires et tarifs ?', 'Comment réserver un billet en ligne ?']
+      : ['Chủ nhật bảo tàng có mở cửa không?', 'Trang web có những chức năng gì?', 'Hướng dẫn đặt vé online?'];
+
+  return {
+    matched: true,
+    isOos: false,
+    intent,
+    contextText: contextSections.join('\n\n'),
+    fallbackReply,
+    followUps,
+  };
+}
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -831,17 +1086,52 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     ? [ARTIFACTS_BY_ID.get(effectiveAttachedId)!]
     : [];
   const matchedFaqs = scoreFaqs(message);
-  const grounded = buildGroundedContext(message, language, matchedArtifacts, matchedFaqs);
+  let grounded = buildGroundedContext(message, language, matchedArtifacts, matchedFaqs);
+
+  // Fallback to Module 4 Vimuseum_QA + Core KG + OOS Guard when primary VME / Website Guide KB has no match
+  if (!grounded.contextText) {
+    const normMsg = normalizeVi(message);
+    const isGreeting = /^(xin chao|chao ban|chao|hello|hi|cam on|ban la ai)\b/.test(normMsg);
+    if (!isGreeting && message.trim()) {
+      const fb = searchVimuseumFallback(message, language);
+      if (fb.matched && fb.isOos) {
+        return jsonResponse({
+          reply: fb.fallbackReply,
+          language,
+          detected_intent: 'out_of_scope',
+          active_artifact_id: null,
+          vision_result: null,
+          similar_suggestions: [],
+          related_artifacts: [],
+          follow_up_prompts: fb.followUps,
+        });
+      }
+      if (fb.matched && fb.contextText) {
+        grounded = {
+          ...grounded,
+          contextText: fb.contextText,
+          intent: fb.intent,
+          fallbackReply: fb.fallbackReply,
+          followUps: fb.followUps,
+        };
+      }
+    }
+  }
 
   let finalReply = grounded.fallbackReply;
   if (grounded.contextText) {
     try {
       const langName = language === 'EN' ? 'English' : language === 'FR' ? 'French' : 'Vietnamese';
-      const systemPrompt = `You are a friendly, helpful museum visitor guide at the Vietnam Museum of Ethnology.
+      const isHistoryFallback =
+        grounded.intent.startsWith('vimuseum_qa_') || grounded.intent === 'core_kg';
+      const roleLine = isHistoryFallback
+        ? 'You are a friendly, helpful Vietnamese museum and cultural heritage assistant.'
+        : 'You are a friendly, helpful museum visitor guide at the Vietnam Museum of Ethnology.';
+      const systemPrompt = `${roleLine}
 Reply naturally in ${langName} based ONLY on the official museum facts provided below.
 Rules:
 - Keep answers concise, warm, and well-structured.
-- NEVER invent ticket prices, dates, or gallery locations.
+- NEVER invent ticket prices, dates, museum names, or gallery locations not explicitly stated in the facts.
 - NEVER mention technical/AI terms (no RAG, LLM, ONNX, model, vector, knowledge graph).`;
 
       const aiResp = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
