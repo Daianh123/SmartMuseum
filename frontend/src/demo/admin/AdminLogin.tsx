@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   Eye,
   EyeOff,
-  KeyRound,
   Landmark,
   Lock,
   ShieldCheck,
@@ -28,7 +27,7 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
     const cleanPassword = password.trim();
 
     if (!cleanEmail || !cleanPassword) {
-      setErrorMessage('Vui lòng nhập đầy đủ Email quản trị và Mật khẩu.');
+      setErrorMessage('Vui lòng nhập đầy đủ Tài khoản quản trị và Mật khẩu.');
       return;
     }
 
@@ -40,15 +39,9 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
       onLoginSuccess();
     } else {
       setErrorMessage(
-        'Thông tin đăng nhập không chính xác. Vui lòng kiểm tra lại hoặc dùng tài khoản Demo bên dưới.'
+        'Thông tin đăng nhập không chính xác. Vui lòng kiểm tra lại.'
       );
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail(ADMIN_DEMO_CREDENTIALS.email);
-    setPassword(ADMIN_DEMO_CREDENTIALS.password);
-    setErrorMessage(null);
   };
 
   return (
@@ -96,15 +89,15 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="admin-email" className="block text-xs font-medium text-[#CBD5E1]">
-                Email / Tài khoản quản trị
+                Tài khoản quản trị
               </label>
               <input
                 id="admin-email"
-                type="email"
+                type="text"
                 autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@vme.org.vn"
+                placeholder="Nhập tài khoản quản trị"
                 className="w-full h-11 rounded-xl border border-[#475569] bg-[#0F172A] px-3.5 text-sm text-[#F8FAFC] placeholder:text-[#64748B] focus:border-[#22C55E] focus:outline-none focus:ring-2 focus:ring-[#22C55E]/25"
               />
             </div>
@@ -145,28 +138,6 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
               Đăng nhập Hệ thống Quản trị
             </button>
           </form>
-
-          {/* Thesis Demo Helper Box */}
-          <div className="rounded-xl border border-[#334155] bg-[#0F172A]/80 p-4 space-y-2.5 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#F8FAFC]">
-                <KeyRound className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
-                Tài khoản Demo Khóa luận
-              </span>
-              <span className="font-mono text-[10px] text-[#94A3B8]">UI Demo Auth</span>
-            </div>
-            <div className="font-mono text-[11px] text-[#CBD5E1] space-y-0.5">
-              <div>Email: {ADMIN_DEMO_CREDENTIALS.email}</div>
-              <div>Mật khẩu: {ADMIN_DEMO_CREDENTIALS.password}</div>
-            </div>
-            <button
-              type="button"
-              onClick={handleFillDemo}
-              className="w-full rounded-lg border border-[#475569] bg-[#1E293B] py-2 text-xs font-medium text-[#F8FAFC] hover:bg-[#334155] transition-colors cursor-pointer"
-            >
-              Điền nhanh tài khoản Demo
-            </button>
-          </div>
         </div>
       </main>
 
@@ -175,7 +146,7 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
           <Landmark className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
           <span>VME-SmartAI • Cổng Điều hành Nội bộ</span>
         </div>
-        <span>Dữ liệu giao diện Demo • Chưa nối API xác thực thực tế</span>
+        <span>Hệ thống Quản trị Nội bộ VME</span>
       </footer>
     </div>
   );

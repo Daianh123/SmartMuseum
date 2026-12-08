@@ -90,10 +90,10 @@ export interface ConservationAlertLog {
 }
 
 export const ADMIN_DEMO_CREDENTIALS: AdminCredentialConfig = {
-  email: 'admin@vme.org.vn',
-  password: 'vme2026',
+  email: 'admin',
+  password: '123',
   operatorName: 'Nguyễn Minh Quân',
-  roleTitle: 'Điều phối vận hành & Kiểm soát vé (Demo)',
+  roleTitle: 'Điều phối vận hành & Kiểm soát vé',
 };
 
 export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
