@@ -27,6 +27,7 @@ VME_KB_PATH = ROOT_DIR / "backend" / "vme_knowledge.json"
 ML_META_PATH = ROOT_DIR / "ml" / "vme_artifacts_metadata.json"
 CLASS_MAP_246_PATH = ROOT_DIR / "ml" / "outputs_246" / "class_mapping_246.json"
 CUSTOM_FAQS_PATH = KB_DIR / "custom_faqs.json"
+WEBSITE_GUIDE_PATH = KB_DIR / "website_guide_knowledge.json"
 
 OUT_KB_PATH = KB_DIR / "knowledge_base.json"
 OUT_KG_PATH = KB_DIR / "knowledge_graph.json"
@@ -750,8 +751,16 @@ def build_all() -> None:
     if CUSTOM_FAQS_PATH.exists():
         custom_faqs = clean_recursive(json.loads(CUSTOM_FAQS_PATH.read_text(encoding="utf-8")))
 
+    website_guide_data: Dict[str, Any] = {"metadata": {}, "features": [], "faqs": []}
+    if WEBSITE_GUIDE_PATH.exists():
+        website_guide_data = clean_recursive(
+            json.loads(WEBSITE_GUIDE_PATH.read_text(encoding="utf-8"))
+        )
+    website_features: List[Dict[str, Any]] = website_guide_data.get("features", [])
+    website_guide_faqs: List[Dict[str, Any]] = website_guide_data.get("faqs", [])
+
     faq_by_id: Dict[str, Dict[str, Any]] = {}
-    for fq in core_faqs + custom_faqs:
+    for fq in core_faqs + custom_faqs + website_guide_faqs:
         faq_by_id[fq["id"]] = fq
     faqs = list(faq_by_id.values())
     itineraries = build_itineraries()
@@ -1170,11 +1179,25 @@ def build_all() -> None:
             language="VI",
         )
 
+    for wf in website_features:
+        steps_txt = " ".join(f"Bước {idx + 1}: {st}" for idx, st in enumerate(wf.get("steps", [])))
+        add_split_chunks(
+            f"chunk-web-{wf['id']}",
+            f"[Hướng dẫn Website — {wf['name']} ({wf.get('route', '')})]",
+            f"Mục đích: {wf.get('purpose', '')} Cách dùng: {steps_txt} Mẹo: {wf.get('tips', '')}",
+            doc_type="website_feature",
+            entity_id=wf["id"],
+            title=wf["name"],
+            category="Hướng dẫn sử dụng Website",
+            detail_route=wf.get("route", "#/"),
+            language="VI",
+        )
+
     kb_master = {
         "metadata": {
-            "version": "2.1.0",
+            "version": "2.2.0",
             "title": "SmartMuseum Knowledge Base — Bảo tàng Dân tộc học Việt Nam",
-            "source": "vme.org.vn + custom_faqs.json + SmartMuseum 246-class Vision Mapping",
+            "source": "vme.org.vn + custom_faqs.json + website_guide_knowledge.json + SmartMuseum 246-class Vision Mapping",
             "generated_at_utc": datetime.now(timezone.utc).isoformat(),
             "counts": {
                 "vme_artifacts": len(enriched_artifacts),
@@ -1186,6 +1209,8 @@ def build_all() -> None:
                 "language_families": len(enriched_families),
                 "core_faqs": len(core_faqs),
                 "custom_faqs": len(custom_faqs),
+                "website_guide_faqs": len(website_guide_faqs),
+                "website_features": len(website_features),
                 "total_faqs": len(faqs),
                 "itineraries": len(itineraries),
                 "stt_aliases": len(stt_alias_index),
@@ -1223,6 +1248,10 @@ def build_all() -> None:
         "artifacts": enriched_artifacts,
         "ceramic_metal_superclasses": superclasses,
         "faqs": faqs,
+        "website_guide": {
+            "metadata": website_guide_data.get("metadata", {}),
+            "features": website_features,
+        },
         "itineraries": itineraries,
     }
 

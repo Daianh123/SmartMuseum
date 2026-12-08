@@ -1,9 +1,9 @@
 {
   "metadata": {
-    "version": "2.1.0",
+    "version": "2.2.0",
     "title": "SmartMuseum Knowledge Base — Bảo tàng Dân tộc học Việt Nam",
-    "source": "vme.org.vn + custom_faqs.json + SmartMuseum 246-class Vision Mapping",
-    "generated_at_utc": "2026-12-06T08:31:42.722181+00:00",
+    "source": "vme.org.vn + custom_faqs.json + website_guide_knowledge.json + SmartMuseum 246-class Vision Mapping",
+    "generated_at_utc": "2026-12-08T20:35:48.307582+00:00",
     "counts": {
       "vme_artifacts": 17,
       "vme_artifacts_with_vision_class": 16,
@@ -14,16 +14,18 @@
       "language_families": 5,
       "core_faqs": 21,
       "custom_faqs": 8,
-      "total_faqs": 29,
+      "website_guide_faqs": 10,
+      "website_features": 8,
+      "total_faqs": 39,
       "itineraries": 4,
       "stt_aliases": 68,
       "graph_nodes": 50,
       "graph_edges": 89,
-      "rag_chunks": 241,
+      "rag_chunks": 286,
       "rag_chunks_by_language": {
-        "VI": 150,
-        "EN": 56,
-        "FR": 35
+        "VI": 175,
+        "EN": 66,
+        "FR": 45
       }
     }
   },
@@ -2214,8 +2216,337 @@
         "xe đẩy",
         "giảm giá"
       ]
+    },
+    {
+      "id": "faq-web-overview",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Trang web của Bảo tàng có những chức năng gì cho khách tham quan?",
+      "question_en": "What features does the Museum website offer for visitors?",
+      "question_fr": "Quelles fonctionnalités le site web du Musée propose-t-il aux visiteurs ?",
+      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)**: khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ; (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu theo tên, dân tộc, mã số hoặc chuyên đề; (3) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (4) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (5) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (6) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
+      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) for the 3 museum zones and 5 language families; (2) Collection (`#/suu-tap`) to search and filter 17 featured artifacts; (3) Artifact Lookup (`#/tra-cuu-co-vat`) to identify items from a photo; (4) Booking (`#/dat-ve`) to reserve tickets online with optional guides and get an entry QR code; (5) Visit Info (`#/tham-quan`) for opening hours, prices, address, and rules; and (6) the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI / EN / FR languages.",
+      "answer_fr": "Le site web du Musée propose aux visiteurs : (1) Expositions (`#/trung-bay`) pour découvrir les 3 espaces et les 5 familles linguistiques ; (2) Collections (`#/suu-tap`) pour rechercher 17 objets phares ; (3) Identification par photo (`#/tra-cuu-co-vat`) ; (4) Billetterie (`#/dat-ve`) pour réserver en ligne et obtenir un QR code d'entrée ; (5) Informations pratiques (`#/tham-quan`) ; et (6) l'Assistant du Musée (en bas à droite) par texte, voix et photo en VI / EN / FR.",
+      "related_entity_ids": [],
+      "tags": [
+        "trang web",
+        "website",
+        "chức năng",
+        "tính năng",
+        "hướng dẫn sử dụng",
+        "cách dùng",
+        "cách sử dụng",
+        "menu",
+        "website features",
+        "how to use"
+      ]
+    },
+    {
+      "id": "faq-web-booking-steps",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Hướng dẫn cách đặt vé online và nhận mã QR trên website?",
+      "question_en": "How do I book tickets online and get an entry QR code on the website?",
+      "question_fr": "Comment réserver des billets en ligne et obtenir un QR code sur le site ?",
+      "answer_vi": "Để đặt vé trực tuyến trên website, bạn làm theo 5 bước sau: 1. Chọn mục **Đặt vé** trên thanh menu phía trên (hoặc nhấn **Đặt vé Tham quan ngay** ở trang Tham quan). 2. Điền **Họ tên / Tên đoàn khách**, chọn **Ngày tham quan** (trừ Thứ Hai) và nhập **Số điện thoại liên hệ**, **Email nhận vé**. 3. Chọn **Loại vé áp dụng** (Người lớn 40.000 ₫, Sinh viên 20.000 ₫, Học sinh 10.000 ₫, Giảm 50% hoặc Miễn vé), chọn **Khung giờ** (`08:30 – 11:00`, `11:00 – 14:00` hoặc `14:00 – 17:30`) và **Số lượng khách** (tối đa 30 khách/đoàn). 4. Nếu đi theo đoàn cần hướng dẫn viên, chọn mục **Thuê thuyết minh viên** (Tiếng Việt +200.000 ₫ hoặc Ngoại ngữ +300.000 ₫). 5. Kiểm tra tổng tạm tính rồi nhấn **Tạo Vé QR** — hệ thống sẽ xác nhận đơn và hiển thị ngay thẻ **QR (mã `VME-...`)** ở cột bên phải để bạn xuất trình tại cổng soát vé.",
+      "answer_en": "To book tickets online: (1) Open **Booking (`#/dat-ve`)** from the top navigation bar; (2) Enter your name or group name, visit date (closed Mondays), contact phone, and email; (3) Select ticket tier, preferred time slot (`08:30–11:00`, `11:00–14:00`, or `14:00–17:30`), and visitor count (up to 30 per group); (4) Optionally add a tour guide (Vietnamese +200,000 VND or Foreign language +300,000 VND); (5) Click **Create QR Ticket** to confirm your booking and receive your `VME-...` QR pass to present at the entrance.",
+      "answer_fr": "Pour réserver en ligne : (1) Ouvrez **Billetterie (`#/dat-ve`)** dans le menu ; (2) Saisissez votre nom, la date de visite (fermé le lundi), téléphone et e-mail ; (3) Choisissez le tarif, le créneau horaire (`08:30–11:00`, `11:00–14:00` ou `14:00–17:30`) et le nombre de visiteurs (max. 30 par groupe) ; (4) Ajoutez éventuellement un guide ; (5) Cliquez sur **Créer un billet QR** pour recevoir votre passe `VME-...` à présenter à l'entrée.",
+      "related_entity_ids": [],
+      "tags": [
+        "đặt vé",
+        "đặt vé online",
+        "cách đặt vé",
+        "mua vé",
+        "tạo vé qr",
+        "mã qr",
+        "vé điện tử",
+        "book ticket",
+        "qr ticket"
+      ]
+    },
+    {
+      "id": "faq-web-qr-ticket-usage",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Sau khi đặt vé thành công trên web thì dùng mã QR như thế nào khi đến Bảo tàng?",
+      "question_en": "How do I use the QR code after booking online when arriving at the museum?",
+      "question_fr": "Comment utiliser le QR code après réservation en arrivant au musée ?",
+      "answer_vi": "Sau khi nhấn **Tạo Vé QR**, bạn giữ lại ảnh chụp màn hình hoặc mở trực tiếp thẻ **Vé Tham quan Điện tử** (mã `VME-...`) trên điện thoại. Khi đến cổng Bảo tàng đúng ngày và khung giờ đã đăng ký, bạn chỉ cần đưa mã QR này cho nhân viên soát vé kiểm tra và đối chiếu thẻ sinh viên/giấy tờ ưu đãi (nếu chọn vé giảm/miễn phí).",
+      "answer_en": "After clicking **Create QR Ticket**, save a screenshot or keep the `VME-...` QR pass open on your phone. Present the QR code to entrance staff on your booked date and time slot, along with a student or discount ID if applicable.",
+      "answer_fr": "Une fois le QR code généré, faites une capture d'écran ou gardez votre passe `VME-...` ouvert sur votre téléphone et présentez-le au contrôle à l'entrée avec votre justificatif de tarif réduit si nécessaire.",
+      "related_entity_ids": [],
+      "tags": [
+        "dùng mã qr",
+        "xuất trình qr",
+        "soát vé",
+        "vào cổng",
+        "thẻ qr",
+        "sau khi đặt vé"
+      ]
+    },
+    {
+      "id": "faq-web-artifact-lookup",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Làm sao để dùng tính năng Tra cứu Cổ vật qua ảnh trên trang web?",
+      "question_en": "How do I use the Photo Artifact Lookup feature on the website?",
+      "question_fr": "Comment utiliser la recherche d'objet par photo sur le site ?",
+      "answer_vi": "Để nhận diện hiện vật bằng hình ảnh: 1. Chọn mục **Tra cứu Cổ vật** trên thanh menu (`#/tra-cuu-co-vat`). 2. Tải lên bức ảnh bạn chụp từ điện thoại/máy tính, hoặc nhấn chọn một **ảnh mẫu** có sẵn trên trang để trải nghiệm ngay. 3. Hệ thống sẽ phân tích hình ảnh và hiển thị tên hiện vật trùng khớp hoặc danh sách **top 5 gợi ý hiện vật tương đồng** kèm mức độ phù hợp. 4. Nhấn nút **Xem hiện vật** để mở trang hồ sơ đầy đủ (chất liệu, dân tộc, vị trí tủ trưng bày). *Mẹo nhỏ:* Bạn nên chụp thẳng góc, đủ sáng và tránh lóa kính tủ trưng bày để nhận diện chính xác hơn.",
+      "answer_en": "To identify an artifact by photo: (1) Open **Artifact Lookup (`#/tra-cuu-co-vat`)** from the top menu; (2) Upload a photo from your device or click one of the built-in sample photos; (3) Wait for the match result or top-5 similar artifact suggestions; (4) Click **View artifact** to read full cultural details and gallery location. Tip: shoot straight-on in good lighting and avoid glass reflections.",
+      "answer_fr": "Pour identifier un objet par photo : (1) Ouvrez **Recherche par photo (`#/tra-cuu-co-vat`)** ; (2) Importez une image ou testez un exemple ; (3) Consultez le résultat ou les 5 suggestions proches ; (4) Cliquez sur **Voir l'objet** pour accéder à sa fiche complète.",
+      "related_entity_ids": [],
+      "tags": [
+        "tra cứu cổ vật",
+        "nhận diện ảnh",
+        "tìm bằng ảnh",
+        "chụp ảnh hiện vật",
+        "quét ảnh",
+        "tải ảnh lên",
+        "artifact lookup",
+        "photo search"
+      ]
+    },
+    {
+      "id": "faq-web-chatbot-guide",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Sử dụng Trợ lý Bảo tàng (Chatbot) ở góc màn hình như thế nào?",
+      "question_en": "How do I use the Museum Assistant chatbot widget?",
+      "question_fr": "Comment utiliser l'assistant virtuel du musée ?",
+      "answer_vi": "Nút **Hỏi Trợ lý Bảo tàng** luôn nằm ở góc dưới bên phải trên mọi trang của website: • **Mở trò chuyện:** Nhấn vào nút ở góc dưới bên phải để mở khung chat. • **Hỏi bằng chữ:** Nhập câu hỏi về hiện vật, dân tộc, giờ mở cửa, giá vé hoặc cách dùng website rồi nhấn **Enter** hoặc nút **Gửi**. • **Gửi ảnh trong chat:** Nhấn biểu tượng ảnh để đính kèm ảnh hiện vật và hỏi *\"Đây là hiện vật gì?\"* — trợ lý sẽ nhận diện và gửi kèm thẻ link tới trang chi tiết. • **Hỏi khi đang xem hiện vật:** Trên trang chi tiết mỗi hiện vật còn có nút hỏi trực tiếp trợ lý về đúng hiện vật bạn đang xem.",
+      "answer_en": "Click **Ask Museum Assistant** at the bottom-right corner on any page. You can type questions about artifacts, ethnic groups, opening hours, tickets, or website usage, attach an artifact photo directly inside the chat to identify it, or click the assistant button on any artifact detail page to ask about that item in context.",
+      "answer_fr": "Cliquez sur le bouton **Assistant du Musée** en bas à droite de n'importe quelle page pour poser des questions par texte ou joindre une photo d'objet et obtenir sa fiche détaillée.",
+      "related_entity_ids": [],
+      "tags": [
+        "chatbot",
+        "trợ lý bảo tàng",
+        "hỏi đáp",
+        "gửi ảnh trong chat",
+        "khung chat",
+        "hỏi trợ lý"
+      ]
+    },
+    {
+      "id": "faq-web-voice-audio",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Làm sao để hỏi bằng giọng nói và nghe đọc câu trả lời trên website?",
+      "question_en": "How can I ask questions by voice and listen to spoken replies?",
+      "question_fr": "Comment poser une question à la voix et écouter les réponses ?",
+      "answer_vi": "Trong khung **Trợ lý Bảo tàng**: • **Hỏi bằng giọng nói (Micro):** Nhấn biểu tượng **Micro** trên thanh nhập liệu (hoặc biểu tượng Micro ở nút nổi góc phải) và cho phép trình duyệt truy cập micro khi được hỏi, sau đó đọc câu hỏi của bạn (hỗ trợ tiếng Việt, tiếng Anh và tiếng Pháp). Hệ thống sẽ chuyển giọng nói thành văn bản để bạn gửi đi ngay. • **Nghe đọc câu trả lời (Loa):** Sau khi trợ lý phản hồi, nhấn biểu tượng **Loa** bên cạnh tin nhắn để nghe hệ thống đọc to nội dung câu trả lời.",
+      "answer_en": "In the **Museum Assistant** widget, click the **Microphone** icon and allow mic access to ask your question by voice (supports VI, EN, FR). To hear answers read aloud, click the **Speaker** icon next to any assistant reply.",
+      "answer_fr": "Dans l'Assistant du Musée, cliquez sur l'icône **Microphone** pour dicter votre question, et cliquez sur l'icône **Haut-parleur** à côté d'une réponse pour l'écouter à voix haute.",
+      "related_entity_ids": [],
+      "tags": [
+        "giọng nói",
+        "micro",
+        "thu âm",
+        "nói chuyện",
+        "nghe đọc",
+        "âm thanh",
+        "loa",
+        "voice",
+        "speech"
+      ]
+    },
+    {
+      "id": "faq-web-collection-search",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Cách tìm kiếm và lọc hiện vật trong trang Sưu tập như thế nào?",
+      "question_en": "How do I search and filter artifacts in the Collection page?",
+      "question_fr": "Comment rechercher et filtrer les objets dans la page Collections ?",
+      "answer_vi": "Bạn vào mục **Sưu tập (`#/suu-tap`)** trên thanh menu. Tại đây bạn có thể: 1. Gõ tên hiện vật, tên dân tộc (như *Cơ-tu, Khơ-me, Ê-đê, Dao Đỏ, Mường...*), ngữ hệ hoặc mã hiện vật (ví dụ *VME-ARM-01*) vào ô tìm kiếm. 2. Chọn các nút lọc chủ đề: **Tất cả**, **Di sản & Tri thức**, **Nhạc cụ & Tín ngưỡng**, **Trang phục & Đan lát**, **Nghệ thuật dân gian**. 3. Nhấn vào từng thẻ hiện vật để xem ảnh, chất liệu, vị trí trưng bày thực tế và các hiện vật liên quan.",
+      "answer_en": "Go to **Collection (`#/suu-tap`)**, type an artifact name, ethnic group, language family, or catalog code into the search bar, or filter by category chips. Click any card to open its full detail page.",
+      "answer_fr": "Accédez à **Collections (`#/suu-tap`)**, utilisez la barre de recherche (nom, ethnie ou code) ou les filtres thématiques, puis cliquez sur une fiche pour voir tous les détails.",
+      "related_entity_ids": [],
+      "tags": [
+        "sưu tập",
+        "tìm kiếm hiện vật",
+        "lọc hiện vật",
+        "chủ đề hiện vật",
+        "mã hiện vật",
+        "chi tiết hiện vật"
+      ]
+    },
+    {
+      "id": "faq-web-exhibition-guide",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Xem thông tin 3 khu trưng bày và 5 ngữ hệ trên web ở mục nào?",
+      "question_en": "Where on the website can I view the 3 exhibition zones and 5 language families?",
+      "question_fr": "Où consulter les 3 espaces d'exposition et les 5 familles linguistiques sur le site ?",
+      "answer_vi": "Bạn chọn mục **Trưng bày (`#/trung-bay`)** trên thanh menu. Ở đầu trang có các tab để chuyển đổi giữa **Tòa Trống Đồng**, **Tòa Cánh Diều** và **Vườn Kiến trúc Dân gian** (kèm danh sách 12 không gian và 10 ngôi nhà dân gian ngoài trời). Kéo xuống phía dưới là bảng tra cứu **5 ngữ hệ** (Nam Á, Thái – Kađai, Hmông – Dao, Hán – Tạng, Nam Đảo) cùng các dân tộc tiêu biểu.",
+      "answer_en": "Open **Exhibitions (`#/trung-bay`)** from the main navigation bar to switch tabs between the Bronze Drum Building, Kite Building, and Architecture Garden, and scroll down to explore the 5 language families.",
+      "answer_fr": "Ouvrez **Expositions (`#/trung-bay`)** dans le menu pour parcourir les onglets des 3 espaces et la section dédiée aux 5 familles linguistiques.",
+      "related_entity_ids": [],
+      "tags": [
+        "trang trưng bày",
+        "xem trưng bày",
+        "xem 3 khu",
+        "xem ngữ hệ",
+        "bản đồ khu"
+      ]
+    },
+    {
+      "id": "faq-web-visit-info",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Xem giờ mở cửa, bảng giá vé và nội quy bảo tàng ở đâu trên website?",
+      "question_en": "Where can I check opening hours, ticket prices, and museum rules on the website?",
+      "question_fr": "Où trouver les horaires, tarifs et règlements de visite sur le site ?",
+      "answer_vi": "Bạn nhấn vào mục **Tham quan (`#/tham-quan`)** trên thanh menu. Trang này hiển thị đầy đủ bảng giá vé niêm yết cho từng đối tượng, giờ mở cửa (`08:30 – 17:30` hằng ngày, đóng cửa Thứ Hai và Tết Nguyên đán), địa chỉ (đường Nguyễn Văn Huyên, Nghĩa Đô, Hà Nội), số điện thoại liên hệ (`+84-24-3756-2193`) và nội quy bảo tồn khi chụp ảnh, tham quan.",
+      "answer_en": "Click **Visit Info (`#/tham-quan`)** in the top menu to see the full ticket pricing table, opening hours (`08:30–17:30`, closed Mondays & Lunar New Year), address, phone number, and conservation guidelines.",
+      "answer_fr": "Cliquez sur **Visiter (`#/tham-quan`)** dans le menu pour consulter les tarifs officiels, horaires (`08h30–17h30`, fermé le lundi), adresse, téléphone et règles de visite.",
+      "related_entity_ids": [],
+      "tags": [
+        "trang tham quan",
+        "xem giá vé",
+        "xem giờ mở cửa",
+        "xem nội quy",
+        "liên hệ bảo tàng"
+      ]
+    },
+    {
+      "id": "faq-web-language-switch",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Trang web và Trợ lý Bảo tàng có hỗ trợ đổi sang tiếng Anh hoặc tiếng Pháp không?",
+      "question_en": "Can I switch the website and chatbot language to English or French?",
+      "question_fr": "Puis-je passer le site et l'assistant en anglais ou en français ?",
+      "answer_vi": "Có. Trên góc phải thanh menu phía trên luôn có bộ chuyển ngôn ngữ **`VI | EN | FR`**. Khi bạn chọn **EN** (tiếng Anh) hoặc **FR** (tiếng Pháp), Trợ lý Bảo tàng và các nội dung hỗ trợ đa ngữ sẽ tự động chuyển sang trả lời và đọc giọng nói theo ngôn ngữ bạn đã chọn.",
+      "answer_en": "Yes. Use the **`VI | EN | FR`** language switcher in the top-right header bar. Selecting **EN** or **FR** switches the Museum Assistant replies and voice output to English or French.",
+      "answer_fr": "Oui. Utilisez le sélecteur **`VI | EN | FR`** en haut à droite du menu pour basculer les réponses et la lecture vocale de l'Assistant du Musée en français, anglais ou vietnamien.",
+      "related_entity_ids": [],
+      "tags": [
+        "ngôn ngữ",
+        "đổi ngôn ngữ",
+        "tiếng anh",
+        "tiếng pháp",
+        "đa ngôn ngữ",
+        "english",
+        "french",
+        "language"
+      ]
     }
   ],
+  "website_guide": {
+    "metadata": {
+      "title": "Hướng dẫn Chức năng & Sử dụng Website dành cho Khách tham quan — Bảo tàng Dân tộc học Việt Nam",
+      "version": "1.0.0",
+      "audience": "Khách tham quan",
+      "site_url": "https://smartmuseum.pages.dev",
+      "supported_languages": [
+        "VI",
+        "EN",
+        "FR"
+      ]
+    },
+    "features": [
+      {
+        "id": "trang-chu",
+        "name": "Trang chủ",
+        "route": "#/",
+        "menu_label": "Trang chủ",
+        "purpose": "Cung cấp cái nhìn tổng quan về Bảo tàng Dân tộc học Việt Nam và lối đi nhanh tới các chuyên mục chính cho du khách.",
+        "steps": [
+          "Truy cập địa chỉ trang chủ để xem phần giới thiệu tổng quan 54 dân tộc Việt Nam, 5 ngữ hệ và các phân khu chính.",
+          "Nhấn trực tiếp các nút chức năng nổi bật trên trang chủ hoặc dùng thanh menu phía trên để chuyển tới Trưng bày, Sưu tập, Tra cứu Cổ vật, Đặt vé hoặc Tham quan."
+        ],
+        "tips": "Thanh điều hướng phía trên luôn cố định giúp bạn chuyển trang hoặc đổi ngôn ngữ VI / EN / FR bất kỳ lúc nào."
+      },
+      {
+        "id": "trung-bay",
+        "name": "Không gian Trưng bày",
+        "route": "#/trung-bay",
+        "menu_label": "Trưng bày",
+        "purpose": "Giúp du khách tìm hiểu cấu trúc 3 phân khu trưng bày thường xuyên và 5 ngữ hệ của Việt Nam trước hoặc trong khi tham quan.",
+        "steps": [
+          "Nhấn mục 'Trưng bày' trên thanh menu để mở trang Không gian Trưng bày.",
+          "Chuyển qua lại giữa 3 tab phân khu: Tòa Trống Đồng (Khu A · 2 tầng · 12 không gian 54 dân tộc), Tòa Cánh Diều (Khu B · Đông Nam Á & Thế giới) và Vườn Kiến trúc Dân gian (Khu C · 10 công trình ngoài trời).",
+          "Cuộn xuống dưới để xem thông tin chi tiết 5 ngữ hệ (Nam Á, Thái – Kađai, Hmông – Dao, Hán – Tạng, Nam Đảo) và danh sách các khu vực bên trong từng tòa nhà."
+        ],
+        "tips": "Nếu đi vào ngày mưa, bạn có thể ưu tiên tham quan Tòa Trống Đồng và Tòa Cánh Diều vì cả hai đều nằm hoàn toàn trong nhà."
+      },
+      {
+        "id": "suu-tap",
+        "name": "Bộ Sưu tập Hiện vật",
+        "route": "#/suu-tap",
+        "menu_label": "Sưu tập",
+        "purpose": "Tra cứu 17 hiện vật tiêu biểu bằng từ khóa hoặc lọc theo nhóm chủ đề văn hóa.",
+        "steps": [
+          "Chọn mục 'Sưu tập' trên thanh menu.",
+          "Nhập tên hiện vật, tên dân tộc, ngữ hệ hoặc mã hồ sơ (ví dụ: VME-ARM-01) vào ô 'Tìm hiện vật, dân tộc, mã...'.",
+          "Hoặc chọn nhanh một trong các nhóm chuyên đề: Tất cả, Di sản & Tri thức, Nhạc cụ & Tín ngưỡng, Trang phục & Đan lát, Nghệ thuật dân gian.",
+          "Nhấn vào thẻ hiện vật bất kỳ để mở trang hồ sơ chi tiết."
+        ],
+        "tips": "Bạn có thể kết hợp lọc chuyên đề và gõ từ khóa ngắn (như tên dân tộc 'Khơ-me', 'Ê-đê', 'Cơ-tu', 'Dao Đỏ') để tìm nhanh hơn."
+      },
+      {
+        "id": "hien-vat",
+        "name": "Trang Chi tiết Hiện vật",
+        "route": "#/hien-vat/<id>",
+        "menu_label": "Chi tiết Hiện vật (mở từ Sưu tập hoặc kết quả tra cứu)",
+        "purpose": "Xem đầy đủ hình ảnh, xuất xứ dân tộc, chất liệu, vị trí trưng bày, ý nghĩa văn hóa và danh sách hiện vật liên quan.",
+        "steps": [
+          "Nhấn vào một hiện vật từ trang Sưu tập, thẻ gợi ý trong Chatbot hoặc kết quả Tra cứu Cổ vật.",
+          "Xem bộ ảnh hiện vật (chọn các ảnh thu nhỏ bên dưới nếu hiện vật có nhiều góc chụp).",
+          "Đọc thông tin chi tiết gồm: mã hiện vật, dân tộc, ngữ hệ, chất liệu, vị trí trưng bày thực tế tại bảo tàng và câu chuyện văn hóa.",
+          "Nhấn nút hỏi trực tiếp Trợ lý Bảo tàng trên trang hiện vật để hỏi sâu thêm về chính hiện vật đang xem, hoặc chọn các hiện vật liên quan ở cuối trang."
+        ],
+        "tips": "Khi mở Trợ lý từ trang chi tiết hiện vật, trợ lý sẽ tự hiểu ngữ cảnh bạn đang xem hiện vật đó để trả lời đúng trọng tâm."
+      },
+      {
+        "id": "tra-cuu-co-vat",
+        "name": "Tra cứu Cổ vật qua Ảnh",
+        "route": "#/tra-cuu-co-vat",
+        "menu_label": "Tra cứu Cổ vật",
+        "purpose": "Cho phép du khách tải ảnh chụp hoặc chọn ảnh có sẵn để nhận diện nhanh hiện vật và xem gợi ý hiện vật tương đồng.",
+        "steps": [
+          "Nhấn mục 'Tra cứu Cổ vật' trên thanh menu.",
+          "Chọn tải ảnh từ điện thoại/máy tính lên khung nhận diện, hoặc nhấn vào các ảnh mẫu có sẵn trên trang để thử tra cứu ngay.",
+          "Chờ giây lát để hệ thống phân tích và hiển thị kết quả: nếu trùng khớp rõ sẽ hiện thông tin hiện vật chính; nếu ở mức tương đồng sẽ hiện top 5 gợi ý gần giống nhất.",
+          "Nhấn nút 'Xem hiện vật' trên kết quả để mở trang thông tin chi tiết và vị trí trưng bày."
+        ],
+        "tips": "Nên chụp chính diện hiện vật, đủ sáng, căn giữa khung hình và tránh ánh đèn phản chiếu từ mặt tủ kính để đạt độ chính xác cao nhất."
+      },
+      {
+        "id": "dat-ve",
+        "name": "Đặt vé Tham quan & Thẻ QR Vào cổng",
+        "route": "#/dat-ve",
+        "menu_label": "Đặt vé",
+        "purpose": "Đăng ký vé tham quan trực tuyến theo biểu giá niêm yết cho cá nhân hoặc theo đoàn (tối đa 30 khách/thuyết minh viên) và nhận ngay thẻ QR điện tử.",
+        "steps": [
+          "Nhấn nút 'Đặt vé' trên thanh menu (hoặc từ trang Thông tin Tham quan).",
+          "Nhập 'Họ tên / Tên đoàn khách' và chọn 'Ngày tham quan' (lưu ý Bảo tàng đóng cửa Thứ Hai).",
+          "Nhập 'Số điện thoại liên hệ' và 'Email nhận vé' để bộ phận đón tiếp nắm thông tin hỗ trợ.",
+          "Chọn 'Loại vé áp dụng' (Người lớn 40.000 ₫, Sinh viên 20.000 ₫, Học sinh 10.000 ₫, Đối tượng giảm 50% 20.000 ₫, hoặc Miễn vé 0 ₫).",
+          "Chọn một trong 3 khung giờ (08:30 – 11:00, 11:00 – 14:00, 14:00 – 17:30), điều chỉnh số lượng khách (1–30 khách) và chọn dịch vụ thuê thuyết minh viên nếu đi theo đoàn (Tiếng Việt +200.000 ₫, Ngoại ngữ +300.000 ₫).",
+          "Kiểm tra tổng tạm tính ở góc dưới rồi nhấn nút 'Tạo Vé QR' để nhận mã vé điện tử (dạng VME-...) và xuất trình mã QR này tại cổng soát vé khi đến tham quan."
+        ],
+        "tips": "Sinh viên hoặc khách thuộc diện ưu đãi giảm/miễn vé nhớ mang theo thẻ sinh viên hoặc giấy tờ hợp lệ khi quét QR tại cổng."
+      },
+      {
+        "id": "tham-quan",
+        "name": "Thông tin Tham quan & Nội quy",
+        "route": "#/tham-quan",
+        "menu_label": "Tham quan",
+        "purpose": "Tra cứu giờ mở cửa, bảng giá vé niêm yết, địa chỉ đường đi, số điện thoại liên hệ và nội quy bảo tồn.",
+        "steps": [
+          "Nhấn mục 'Tham quan' trên thanh menu.",
+          "Xem bảng giá vé niêm yết chi tiết theo từng đối tượng ưu đãi.",
+          "Xem khung giờ mở cửa (08:30 – 17:30 hằng ngày, đóng cửa Thứ Hai và Tết Nguyên đán), địa chỉ (đường Nguyễn Văn Huyên, Nghĩa Đô, Hà Nội), hotline (+84-24-3756-2193) và các quy định bảo tồn hiện vật."
+        ],
+        "tips": "Tại trang này cũng có nút 'Đặt vé Tham quan ngay' để bạn chuyển thẳng sang biểu mẫu nhận mã QR."
+      },
+      {
+        "id": "tro-ly-va-ngon-ngu",
+        "name": "Trợ lý Bảo tàng Đa phương thức & Chuyển đổi Ngôn ngữ",
+        "route": "Nút 'Hỏi Trợ lý Bảo tàng' (góc dưới bên phải ở mọi trang) & Bộ chọn VI | EN | FR",
+        "menu_label": "Hỏi Trợ lý Bảo tàng / VI · EN · FR",
+        "purpose": "Hỗ trợ hỏi đáp trực tiếp bằng văn bản, giọng nói hoặc gửi ảnh hiện vật ở mọi trang, đồng thời hỗ trợ 3 ngôn ngữ Việt – Anh – Pháp.",
+        "steps": [
+          "Nhấn nút tròn/viên nang 'Hỏi Trợ lý Bảo tàng' ở góc dưới bên phải màn hình để mở khung trò chuyện.",
+          "Hỏi bằng chữ: gõ câu hỏi vào ô nhập liệu (ví dụ: giờ mở cửa, giá vé, hiện vật, cách đặt vé) rồi nhấn Enter hoặc nút Gửi.",
+          "Hỏi bằng giọng nói: nhấn biểu tượng Micro trên nút hoặc trong khung chat để nói câu hỏi và tự động chuyển thành chữ.",
+          "Hỏi bằng hình ảnh: nhấn nút đính kèm ảnh trong khung chat, chọn ảnh hiện vật rồi gửi để nhận mô tả kèm thẻ hiện vật liên quan; nhấn vào thẻ để mở trang chi tiết.",
+          "Nghe đọc câu trả lời: nhấn nút Loa bên cạnh phản hồi của trợ lý để nghe thuyết minh bằng giọng đọc.",
+          "Đổi ngôn ngữ: chọn VI, EN hoặc FR trên thanh menu phía trên để chuyển ngôn ngữ giao diện và câu trả lời của Trợ lý."
+        ],
+        "tips": "Khi muốn hỏi về cách sử dụng bất kỳ mục nào trên web (như đặt vé, quét ảnh hay xem lịch rối nước), bạn cứ hỏi trực tiếp trong khung chat để được dẫn từng bước."
+      }
+    ]
+  },
   "itineraries": [
     {
       "id": "quick-60m",

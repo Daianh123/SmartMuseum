@@ -133,6 +133,18 @@ interface KnowledgeData {
     target: string;
     fact: string;
   }>;
+  website_guide?: {
+    metadata?: Record<string, unknown>;
+    features?: Array<{
+      id: string;
+      name: string;
+      route: string;
+      menu_label: string;
+      purpose: string;
+      steps: string[];
+      tips: string;
+    }>;
+  };
 }
 
 const KB = rawKnowledge as unknown as KnowledgeData;
@@ -539,7 +551,29 @@ function buildGroundedContext(
       normQ.includes(k)
     );
 
-  if (askingEthnicList) {
+  const websiteGuidePhrases = [
+    'trang web',
+    'website',
+    'chuc nang',
+    'tinh nang',
+    'cach dung',
+    'cach su dung',
+    'huong dan su dung',
+    'dat ve',
+    'tao ve qr',
+    'tra cuu co vat',
+    'chatbot',
+    'tro ly',
+    'giong noi',
+    'micro',
+    'nghe doc',
+    'doi ngon ngu',
+  ];
+  const isWebsiteGuideQuery =
+    matchedFaqs[0]?.category === 'Hướng dẫn sử dụng Website' ||
+    websiteGuidePhrases.some((p) => normQ.includes(p));
+
+  if (askingEthnicList && !isWebsiteGuideQuery) {
     intent = 'ethnic_query';
     activeArtifactId = matchedEthnicArts[0].id;
     matchedEthnicArts.slice(0, 4).forEach((a) => relatedCards.push(formatArtifactCard(a)));
@@ -548,7 +582,11 @@ function buildGroundedContext(
       .join('\n');
     fallbackReply = `Trong bộ sưu tập hiện tại có ${matchedEthnicArts.length} hiện vật của dân tộc **${matchedEthnicArts[0].ethnic_group}**:\n\n${lines}`;
     contextParts.push(fallbackReply);
-  } else if (matchedArtifacts.length > 0 && (matchedFaqs.length === 0 || matchedArtifacts[0].id)) {
+  } else if (
+    matchedArtifacts.length > 0 &&
+    !(isWebsiteGuideQuery && matchedFaqs.length > 0) &&
+    (matchedFaqs.length === 0 || matchedArtifacts[0].id)
+  ) {
     const art = matchedArtifacts[0];
     intent = 'artifact_detail';
     activeArtifactId = art.id;
@@ -601,33 +639,67 @@ function buildGroundedContext(
           relatedCards.push(formatArtifactCard(a));
         }
       }
+      if (topFaq.category === 'Hướng dẫn sử dụng Website') {
+        followUps =
+          lang === 'EN'
+            ? [
+                'How do I book tickets online and get a QR code?',
+                'How do I use Photo Artifact Lookup?',
+                'How can I ask questions by voice?',
+              ]
+            : lang === 'FR'
+            ? [
+                'Comment réserver des billets en ligne ?',
+                'Comment utiliser la recherche par photo ?',
+                'Comment poser une question à la voix ?',
+              ]
+            : [
+                'Hướng dẫn cách đặt vé online và nhận mã QR?',
+                'Làm sao để dùng tính năng Tra cứu Cổ vật qua ảnh?',
+                'Tôi muốn hỏi bằng giọng nói và nghe đọc thì làm thế nào?',
+              ];
+      }
     }
     for (const fq of matchedFaqs.slice(0, 3)) {
       contextParts.push(`Hỏi đáp liên quan:\nQ: ${fq.question_vi}\nA: ${fq.answer_vi}`);
     }
   }
 
-  // General exhibition spaces & museum profile context when query touches broad museum themes
+  // General exhibition spaces, website guide & museum profile context when query touches broad museum themes
   if (
     contextParts.length === 0 &&
-    ['bao tang', 'trung bay', 'ngu he', 'kien truc', 'roi nuoc', 'trong dong', 'canh dieu', 'tham quan', 'gio', 've', 'museum', 'musee', 'visit', 'ticket', 'hours', 'open', 'exhib'].some(
-      (k) => normQ.includes(k)
-    )
+    (isWebsiteGuideQuery ||
+      ['bao tang', 'trung bay', 'ngu he', 'kien truc', 'roi nuoc', 'trong dong', 'canh dieu', 'tham quan', 'gio', 've', 'museum', 'musee', 'visit', 'ticket', 'hours', 'open', 'exhib'].some(
+        (k) => normQ.includes(k)
+      ))
   ) {
-    intent = 'museum_info';
+    intent = isWebsiteGuideQuery ? 'website_guide' : 'museum_info';
     const mp = KB.museum_profile;
     const spacesTxt = KB.exhibition_spaces.map((s) => `${s.name} (${s.subtitle}): ${s.summary}`).join('\n');
     const famTxt = KB.language_families.map((f) => `${f.name}: ${f.representative_peoples}`).join('\n');
+    const webTxt = (KB.website_guide?.features ?? [])
+      .map((wf) => `• ${wf.name} (${wf.route}): ${wf.purpose} Cách dùng: ${(wf.steps || []).join(' ')}`)
+      .join('\n');
     contextParts.push(
-      `${mp.brand} (${mp.address}, giờ mở cửa ${mp.hours}, ${mp.closedNote}, SĐT ${mp.phone}).\nPhân khu:\n${spacesTxt}\n5 ngữ hệ:\n${famTxt}`
+      isWebsiteGuideQuery && webTxt
+        ? `Hướng dẫn các chức năng Website dành cho khách tham quan:\n${webTxt}`
+        : `${mp.brand} (${mp.address}, giờ mở cửa ${mp.hours}, ${mp.closedNote}, SĐT ${mp.phone}).\nPhân khu:\n${spacesTxt}\n5 ngữ hệ:\n${famTxt}${webTxt ? `\nChức năng Website:\n${webTxt}` : ''}`
     );
     fallbackReply =
-      lang === 'EN'
+      isWebsiteGuideQuery && webTxt
+        ? lang === 'EN'
+          ? 'The Museum website offers Exhibitions (#/trung-bay), Collection (#/suu-tap), Photo Artifact Lookup (#/tra-cuu-co-vat), Online Ticket Booking with QR (#/dat-ve), Visit Info (#/tham-quan), and the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI/EN/FR.'
+          : lang === 'FR'
+          ? "Le site web propose Expositions (#/trung-bay), Collections (#/suu-tap), Recherche par photo (#/tra-cuu-co-vat), Billetterie QR (#/dat-ve), Visiter (#/tham-quan) et l'Assistant du Musée (texte, voix, photo, VI/EN/FR)."
+          : `Website Bảo tàng hỗ trợ du khách các chức năng chính: **Trưng bày** (\`#/trung-bay\`), **Sưu tập** (\`#/suu-tap\`), **Tra cứu Cổ vật qua ảnh** (\`#/tra-cuu-co-vat\`), **Đặt vé & nhận mã QR** (\`#/dat-ve\`), **Thông tin Tham quan** (\`#/tham-quan\`) và **Trợ lý Bảo tàng** ở góc dưới bên phải (hỗ trợ chữ, giọng nói, gửi ảnh và đổi ngôn ngữ VI/EN/FR).`
+        : lang === 'EN'
         ? `${mp.brand} is open ${mp.hours} (${mp.closedNote}) at ${mp.address}, featuring Bronze Drum Building (54 ethnic groups), Kite Building (Southeast Asia), and the Outdoor Architecture Garden (10 folk houses).`
         : lang === 'FR'
         ? `Le Musée d'Ethnographie du Vietnam est ouvert de 08h30 à 17h30 (fermé le lundi et le Têt), avec trois espaces principaux : Tambour de Bronze, Cerf-Volant et Jardin architectural.`
         : `**${mp.brand}** mở cửa **${mp.hours}** (${mp.closedNote}) tại ${mp.address}. Bảo tàng gồm 3 khu vực chính: Tòa Trống Đồng (54 dân tộc Việt Nam theo 5 ngữ hệ), Tòa Cánh Diều (Đông Nam Á & Thế giới) và Vườn Kiến trúc Ngoài trời (10 ngôi nhà dân gian).`;
-    KB.artifacts.slice(0, 2).forEach((a) => relatedCards.push(formatArtifactCard(a)));
+    if (!isWebsiteGuideQuery) {
+      KB.artifacts.slice(0, 2).forEach((a) => relatedCards.push(formatArtifactCard(a)));
+    }
   }
 
   return {
