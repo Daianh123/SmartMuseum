@@ -1,17 +1,22 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
   ArrowUpRight,
   BarChart3,
+  Bell,
   Camera,
+  CheckCheck,
   CheckCircle2,
+  Clock,
   ExternalLink,
   Flame,
   Landmark,
   Layers,
   LogOut,
+  Mail,
   Menu,
+  Phone,
   QrCode,
   Search,
   ShieldAlert,
@@ -44,6 +49,12 @@ import {
   type TicketOrderRecord,
   type ZoneCrowdItem,
 } from './adminMockData';
+import {
+  fetchLiveTicketBookings,
+  LIVE_TICKETS_STORAGE_KEY,
+  markTicketBookingsRead,
+  updateTicketBookingStatus,
+} from '../ticketApi';
 
 type AdminTab = 'traffic' | 'ticketing' | 'security';
 
@@ -83,13 +94,55 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const [showHeatmapLayer, setShowHeatmapLayer] = useState(true);
   const [showHotspotLabels, setShowHotspotLabels] = useState(true);
 
-  // Ticketing control table state
-  const [ticketRecords, setTicketRecords] = useState<TicketOrderRecord[]>(INITIAL_TICKET_RECORDS);
+  // Ticketing control & live notification state
+  const [liveTickets, setLiveTickets] = useState<TicketOrderRecord[]>([]);
+  const [baseTicketRecords, setBaseTicketRecords] =
+    useState<TicketOrderRecord[]>(INITIAL_TICKET_RECORDS);
   const [ticketSearch, setTicketSearch] = useState('');
   const [ticketStatusFilter, setTicketStatusFilter] = useState<'Tất cả' | TicketCheckinStatus>('Tất cả');
+  const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
 
   // Security alert acknowledgement state
   const [alerts, setAlerts] = useState<ConservationAlertLog[]>(INITIAL_CONSERVATION_ALERTS);
+
+  const syncLiveBookings = useCallback(async () => {
+    const { tickets } = await fetchLiveTicketBookings();
+    setLiveTickets(tickets);
+  }, []);
+
+  useEffect(() => {
+    void syncLiveBookings();
+    const intervalId = window.setInterval(() => {
+      void syncLiveBookings();
+    }, 5000);
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === LIVE_TICKETS_STORAGE_KEY) {
+        void syncLiveBookings();
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('storage', handleStorage);
+    };
+  }, [syncLiveBookings]);
+
+  const ticketRecords = useMemo(() => {
+    const seen = new Set<string>();
+    const merged: TicketOrderRecord[] = [];
+    for (const row of [...liveTickets, ...baseTicketRecords]) {
+      if (!seen.has(row.code)) {
+        seen.add(row.code);
+        merged.push(row);
+      }
+    }
+    return merged;
+  }, [liveTickets, baseTicketRecords]);
+
+  const unreadBookings = useMemo(
+    () => liveTickets.filter((t) => !t.isRead),
+    [liveTickets]
+  );
 
   const totalCurrentVisitors = useMemo(
     () => ZONE_CROWD_DATA.reduce((sum, z) => sum + z.currentVisitors, 0),
@@ -102,13 +155,22 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const avgOccupancyPct = Math.round((totalCurrentVisitors / totalCapacity) * 100);
   const overloadedZones = ZONE_CROWD_DATA.filter((z) => z.occupancyPct >= 80);
 
+  const liveQuantitySum = useMemo(
+    () => liveTickets.reduce((sum, t) => sum + (t.quantity || 0), 0),
+    [liveTickets]
+  );
+  const liveRevenueSum = useMemo(
+    () => liveTickets.reduce((sum, t) => sum + (t.totalAmountVnd || 0), 0),
+    [liveTickets]
+  );
+
   const totalSoldToday = useMemo(
-    () => TICKET_TIER_BREAKDOWN.reduce((sum, t) => sum + t.ticketsSold, 0),
-    []
+    () => TICKET_TIER_BREAKDOWN.reduce((sum, t) => sum + t.ticketsSold, 0) + liveQuantitySum,
+    [liveQuantitySum]
   );
   const totalRevenueToday = useMemo(
-    () => TICKET_TIER_BREAKDOWN.reduce((sum, t) => sum + t.revenueVnd, 0),
-    []
+    () => TICKET_TIER_BREAKDOWN.reduce((sum, t) => sum + t.revenueVnd, 0) + liveRevenueSum,
+    [liveRevenueSum]
   );
   const checkedInCount = useMemo(
     () => ticketRecords.filter((r) => r.status === 'Đã vào cổng').length,
@@ -124,15 +186,57 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
       return (
         row.code.toLowerCase().includes(q) ||
         row.visitorName.toLowerCase().includes(q) ||
+        (row.phone ?? '').toLowerCase().includes(q) ||
+        (row.email ?? '').toLowerCase().includes(q) ||
         row.tierLabel.toLowerCase().includes(q)
       );
     });
   }, [ticketRecords, ticketSearch, ticketStatusFilter]);
 
-  const handleCheckInTicket = (code: string) => {
-    setTicketRecords((prev) =>
-      prev.map((row) => (row.code === code ? { ...row, status: 'Đã vào cổng' } : row))
-    );
+  const handleCheckInTicket = async (code: string) => {
+    const isLiveRow = liveTickets.some((r) => r.code === code);
+    if (isLiveRow) {
+      setLiveTickets((prev) =>
+        prev.map((row) => (row.code === code ? { ...row, status: 'Đã vào cổng', isRead: true } : row))
+      );
+      await updateTicketBookingStatus(code, 'Đã vào cổng');
+    } else {
+      setBaseTicketRecords((prev) =>
+        prev.map((row) => (row.code === code ? { ...row, status: 'Đã vào cổng' } : row))
+      );
+    }
+  };
+
+  const handleMarkSingleRead = async (code: string) => {
+    setLiveTickets((prev) => prev.map((row) => (row.code === code ? { ...row, isRead: true } : row)));
+    await markTicketBookingsRead(code);
+  };
+
+  const handleMarkAllRead = async () => {
+    setLiveTickets((prev) => prev.map((row) => ({ ...row, isRead: true })));
+    await markTicketBookingsRead();
+  };
+
+  const handleOpenBookingNotification = async (item: TicketOrderRecord) => {
+    await handleMarkSingleRead(item.code);
+    setActiveTab('ticketing');
+    setTicketStatusFilter('Tất cả');
+    setTicketSearch(item.code);
+    setNotificationMenuOpen(false);
+  };
+
+  const formatBookingTimestamp = (iso?: string) => {
+    if (!iso) return '';
+    try {
+      return new Date(iso).toLocaleString('vi-VN', {
+        hour: '2-digit',
+        minute: '2-digit',
+        day: '2-digit',
+        month: '2-digit',
+      });
+    } catch {
+      return '';
+    }
   };
 
   const handleAcknowledgeAlert = (id: string) => {
@@ -282,8 +386,15 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 }`}
               >
                 <span className={active ? 'text-[#22C55E]' : 'text-[#94A3B8]'}>{item.icon}</span>
-                <span className="min-w-0">
-                  <span className="block text-xs font-semibold truncate">{item.label}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center justify-between gap-2 text-xs font-semibold">
+                    <span className="truncate">{item.label}</span>
+                    {item.id === 'ticketing' && unreadBookings.length > 0 && (
+                      <span className="inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-[#22C55E] px-1.5 font-mono text-[10px] font-bold text-[#0F172A]">
+                        {unreadBookings.length}
+                      </span>
+                    )}
+                  </span>
                   <span className="block text-[11px] text-[#94A3B8] truncate">{item.subtitle}</span>
                 </span>
               </button>
@@ -362,15 +473,189 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setNotificationMenuOpen((v) => !v)}
+                aria-label={`Thông báo đặt vé (${unreadBookings.length} chưa đọc)`}
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#334155] bg-[#1B2336] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer"
+              >
+                <Bell className="w-4 h-4" aria-hidden="true" />
+                {unreadBookings.length > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-[#EF4444] px-1 font-mono text-[10px] font-bold text-white shadow">
+                    {unreadBookings.length}
+                  </span>
+                )}
+              </button>
+
+              {notificationMenuOpen && (
+                <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl border border-[#334155] bg-[#11192C] shadow-2xl z-50 overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#334155] px-4 py-3">
+                    <div>
+                      <div className="text-xs font-semibold text-[#F8FAFC]">
+                        Thông báo Đặt vé Mới
+                      </div>
+                      <div className="text-[11px] text-[#94A3B8]">
+                        {unreadBookings.length > 0
+                          ? `${unreadBookings.length} đơn chưa đọc`
+                          : 'Đã xem tất cả thông báo'}
+                      </div>
+                    </div>
+                    {unreadBookings.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => void handleMarkAllRead()}
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2.5 py-1 text-[11px] font-medium text-[#22C55E] hover:bg-[#334155] cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                        Đánh dấu tất cả đã đọc
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-96 overflow-y-auto divide-y divide-[#334155]/70">
+                    {liveTickets.length === 0 ? (
+                      <div className="p-5 text-center text-xs text-[#94A3B8]">
+                        Chưa có đơn đặt vé trực tuyến mới nào.
+                      </div>
+                    ) : (
+                      liveTickets.slice(0, 12).map((item) => (
+                        <button
+                          key={item.code}
+                          type="button"
+                          onClick={() => void handleOpenBookingNotification(item)}
+                          className={`w-full text-left p-3.5 transition-colors cursor-pointer hover:bg-[#1E293B]/80 ${
+                            !item.isRead ? 'bg-[#22C55E]/10' : ''
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-semibold text-[#F8FAFC] truncate">
+                              {item.visitorName}
+                            </span>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              {!item.isRead && (
+                                <span className="rounded-full bg-[#22C55E] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0F172A]">
+                                  Mới
+                                </span>
+                              )}
+                              {item.createdAt && (
+                                <span className="font-mono text-[10px] text-[#94A3B8]">
+                                  {formatBookingTimestamp(item.createdAt)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+
+                          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#CBD5E1]">
+                            <span className="font-mono text-[#22C55E]">{item.code}</span>
+                            <span>{item.quantity} khách</span>
+                            <span className="font-mono">
+                              {item.totalAmountVnd.toLocaleString('vi-VN')} ₫
+                            </span>
+                          </div>
+
+                          <div className="mt-1 text-[11px] text-[#94A3B8]">
+                            {item.tierLabel} · {item.visitDate ? `${item.visitDate} · ` : ''}
+                            {item.timeSlot}
+                          </div>
+
+                          {(item.phone || item.email) && (
+                            <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-[11px] text-[#94A3B8]">
+                              {item.phone && <span>SĐT: {item.phone}</span>}
+                              {item.email && <span className="truncate">Email: {item.email}</span>}
+                            </div>
+                          )}
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 sm:px-3 py-1 font-mono text-[11px] text-[#22C55E]">
               <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" aria-hidden="true" />
-              <span className="sm:hidden">Demo</span>
-              <span className="hidden sm:inline">UI Demo · Dữ liệu mô phỏng</span>
+              <span className="sm:hidden">Live</span>
+              <span className="hidden sm:inline">Đồng bộ Vé Trực tuyến</span>
             </span>
           </div>
         </header>
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 space-y-6 max-w-7xl w-full mx-auto">
+          {unreadBookings.length > 0 && (
+            <section
+              aria-label="Thông báo đặt vé mới"
+              className="rounded-2xl border border-[#22C55E]/50 bg-[#22C55E]/10 p-4 sm:p-5 space-y-3"
+            >
+              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#22C55E] px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]">
+                      <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                      Thông báo đặt vé mới ({unreadBookings.length})
+                    </span>
+                    <span className="font-mono text-xs text-[#22C55E] font-semibold">
+                      {unreadBookings[0].code}
+                    </span>
+                    {unreadBookings[0].createdAt && (
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#94A3B8]">
+                        <Clock className="w-3 h-3" aria-hidden="true" />
+                        {formatBookingTimestamp(unreadBookings[0].createdAt)}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="text-sm font-semibold text-[#F8FAFC]">
+                    Khách đặt: {unreadBookings[0].visitorName} · {unreadBookings[0].quantity} khách ·{' '}
+                    <span className="font-mono text-[#22C55E]">
+                      {unreadBookings[0].totalAmountVnd.toLocaleString('vi-VN')} ₫
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#CBD5E1]">
+                    <span>Hạng vé: {unreadBookings[0].tierLabel}</span>
+                    <span>
+                      Thời gian:{' '}
+                      <strong className="font-mono text-[#F8FAFC]">
+                        {unreadBookings[0].visitDate ? `${unreadBookings[0].visitDate} · ` : ''}
+                        {unreadBookings[0].timeSlot}
+                      </strong>
+                    </span>
+                    {unreadBookings[0].hasGuide && <span>Có thuyết minh viên</span>}
+                    {unreadBookings[0].phone && (
+                      <span className="inline-flex items-center gap-1">
+                        <Phone className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                        {unreadBookings[0].phone}
+                      </span>
+                    )}
+                    {unreadBookings[0].email && (
+                      <span className="inline-flex items-center gap-1">
+                        <Mail className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                        {unreadBookings[0].email}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => void handleOpenBookingNotification(unreadBookings[0])}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#22C55E] px-3.5 py-2 text-xs font-semibold text-[#0F172A] hover:bg-[#16A34A] transition-colors cursor-pointer"
+                  >
+                    Xem &amp; Soát vé
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void handleMarkAllRead()}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#475569] bg-[#1E293B] px-3.5 py-2 text-xs font-medium text-[#F8FAFC] hover:bg-[#334155] transition-colors cursor-pointer"
+                  >
+                    Đánh dấu đã đọc
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
           {/* TAB 1: VISITOR TRAFFIC & CROWD HEATMAP */}
           {activeTab === 'traffic' && (
             <>
@@ -874,10 +1159,24 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                       {filteredTickets.map((row) => (
                         <tr key={row.code} className="hover:bg-[#1E293B]/60">
                           <td className="py-3 pr-4 font-mono text-[#F8FAFC] whitespace-nowrap">
-                            {row.code}
+                            <div className="flex items-center gap-1.5">
+                              <span>{row.code}</span>
+                              {row.isLive && !row.isRead && (
+                                <span className="rounded-full bg-[#22C55E] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#0F172A]">
+                                  Mới
+                                </span>
+                              )}
+                            </div>
                           </td>
-                          <td className="py-3 pr-4 text-[#F8FAFC] font-medium">
-                            {row.visitorName}
+                          <td className="py-3 pr-4 text-[#F8FAFC]">
+                            <div className="font-medium">{row.visitorName}</div>
+                            {(row.phone || row.email || row.visitDate) && (
+                              <div className="mt-0.5 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-[#94A3B8]">
+                                {row.phone && <span>SĐT: {row.phone}</span>}
+                                {row.email && <span>Email: {row.email}</span>}
+                                {row.visitDate && <span>Ngày: {row.visitDate}</span>}
+                              </div>
+                            )}
                           </td>
                           <td className="py-3 pr-4 text-[#CBD5E1] whitespace-nowrap">
                             {row.tierLabel}
@@ -906,7 +1205,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                             {row.status === 'Chờ check-in' ? (
                               <button
                                 type="button"
-                                onClick={() => handleCheckInTicket(row.code)}
+                                onClick={() => void handleCheckInTicket(row.code)}
                                 className="rounded-lg bg-[#22C55E] px-3 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:bg-[#16A34A] transition-colors cursor-pointer"
                               >
                                 Soát vé vào cổng

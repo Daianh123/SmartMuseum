@@ -5,5 +5,12 @@
   "pages_build_output_dir": "./dist",
   "ai": {
     "binding": "AI"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "smartmuseum-db",
+      "database_id": "f6447b57-70b7-4031-af6b-9ea680010b63"
+    }
+  ]
 }

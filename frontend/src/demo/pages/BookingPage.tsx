@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { CheckCircle2, QrCode, Ticket, Users } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Mail, Phone, QrCode, Ticket, Users } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
+import { createTicketBooking } from '../ticketApi';
 import { OFFICIAL_BOOKING_TIERS, OFFICIAL_TICKET_TIERS } from '../vmeData';
 import type { VisitorPageId } from './visitorTypes';
 
@@ -10,22 +11,57 @@ interface BookingPageProps {
 
 export function BookingPage({ onNavigate }: BookingPageProps) {
   const [selectedTierId, setSelectedTierId] = useState<string>(OFFICIAL_BOOKING_TIERS[0].id);
-  const [visitDate, setVisitDate] = useState('2026-12-06');
+  const [visitDate, setVisitDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [timeSlot, setTimeSlot] = useState('08:30 – 11:00');
   const [ticketQty, setTicketQty] = useState(2);
   const [visitorName, setVisitorName] = useState('Nguyễn Minh Anh');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [guideLang, setGuideLang] = useState<'none' | 'vi' | 'foreign'>('none');
   const [qrIssuedCode, setQrIssuedCode] = useState<string>('VME-GUEST-0830-02');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
 
   const selectedTier =
     OFFICIAL_BOOKING_TIERS.find((t) => t.id === selectedTierId) ?? OFFICIAL_BOOKING_TIERS[0];
   const guideFee = guideLang === 'vi' ? 200000 : guideLang === 'foreign' ? 300000 : 0;
   const totalBookingVnd = selectedTier.unitPrice * ticketQty + guideFee;
 
-  const handleIssueDemoTicket = (e: React.FormEvent) => {
+  const handleBookTicket = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanSlot = timeSlot.slice(0, 5).replace(':', '');
-    setQrIssuedCode(`VME-${visitDate.replaceAll('-', '')}-${cleanSlot}-${ticketQty}K`);
+    const cleanName = visitorName.trim();
+    if (!cleanName) {
+      setBookingError('Vui lòng nhập họ tên hoặc tên đoàn khách trước khi đặt vé.');
+      return;
+    }
+
+    setBookingError(null);
+    setIsSubmitting(true);
+
+    const cleanSlot = timeSlot.slice(0, 5).replace(':', '') || '0830';
+    const rand4 = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const generatedCode = `VME-${visitDate.replaceAll('-', '')}-${cleanSlot}-${rand4}`;
+
+    try {
+      const created = await createTicketBooking({
+        code: generatedCode,
+        visitorName: cleanName,
+        phone: phone.trim(),
+        email: email.trim(),
+        visitDate,
+        timeSlot,
+        tierLabel: selectedTier.label,
+        quantity: ticketQty,
+        totalAmountVnd: totalBookingVnd,
+        guideLang,
+        hasGuide: guideLang !== 'none',
+      });
+      setQrIssuedCode(created.code);
+      setConfirmedCode(created.code);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -68,7 +104,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
         {/* Booking Form + Live QR Preview */}
         <div className="grid lg:grid-cols-12 gap-6 items-start">
           <form
-            onSubmit={handleIssueDemoTicket}
+            onSubmit={handleBookTicket}
             className="lg:col-span-7 rounded-2xl border border-[#E4E4E7] bg-white p-6 sm:p-8 space-y-5 shadow-xs"
           >
             <div className="border-b border-[#E4E4E7] pb-4">
@@ -79,6 +115,37 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
                 Thông tin Đăng ký Vé
               </h2>
             </div>
+
+            {bookingError && (
+              <div
+                role="alert"
+                className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"
+              >
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                <span>{bookingError}</span>
+              </div>
+            )}
+
+            {confirmedCode && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs text-emerald-900"
+              >
+                <CheckCircle2
+                  className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div className="space-y-0.5">
+                  <div className="font-semibold">
+                    Đặt vé thành công! Mã vé:{' '}
+                    <span className="font-mono text-emerald-700">{confirmedCode}</span>
+                  </div>
+                  <div className="text-emerald-800">
+                    Đặt vé thành công! Thông tin đặt vé đã được gửi về Cổng Quản trị Bảo tàng.
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
@@ -103,6 +170,35 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
                   value={visitDate}
                   onChange={(e) => setVisitDate(e.target.value)}
                   className="w-full h-11 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 text-sm text-[#09090B] focus:border-[#18181B] focus:bg-white focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label htmlFor="booking-phone" className="block text-xs font-semibold text-[#09090B]">
+                  Số điện thoại liên hệ
+                </label>
+                <input
+                  id="booking-phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="09xx xxx xxx"
+                  className="w-full h-11 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 text-sm text-[#09090B] placeholder:text-[#94A3B8] focus:border-[#18181B] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="booking-email" className="block text-xs font-semibold text-[#09090B]">
+                  Email nhận vé
+                </label>
+                <input
+                  id="booking-email"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="tenban@email.com"
+                  className="w-full h-11 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 text-sm text-[#09090B] placeholder:text-[#94A3B8] focus:border-[#18181B] focus:bg-white focus:outline-none"
                 />
               </div>
             </div>
@@ -212,10 +308,11 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
               </div>
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-5 py-3 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-5 py-3 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <QrCode className="w-4 h-4 text-amber-300" aria-hidden="true" />
-                Tạo Vé QR
+                {isSubmitting ? 'Đang xác nhận đặt vé...' : 'Tạo Vé QR'}
               </button>
             </div>
           </form>
@@ -244,17 +341,37 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
             </div>
 
             <div className="space-y-2 text-xs text-zinc-300">
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span>Ngày &amp; khung giờ:</span>
                 <strong className="text-white font-mono">
                   {visitDate} · {timeSlot}
                 </strong>
               </div>
-              <div className="flex justify-between">
+              <div className="flex justify-between gap-2">
                 <span>Hạng vé:</span>
-                <strong className="text-white">{selectedTier.label}</strong>
+                <strong className="text-white text-right">{selectedTier.label}</strong>
               </div>
-              <div className="flex justify-between">
+              {phone.trim() && (
+                <div className="flex justify-between gap-2 items-center">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                    Số điện thoại:
+                  </span>
+                  <strong className="text-white font-mono">{phone.trim()}</strong>
+                </div>
+              )}
+              {email.trim() && (
+                <div className="flex justify-between gap-2 items-center">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                    Email nhận vé:
+                  </span>
+                  <strong className="text-white font-mono truncate max-w-[190px]">
+                    {email.trim()}
+                  </strong>
+                </div>
+              )}
+              <div className="flex justify-between gap-2 pt-1 border-t border-white/10">
                 <span>Tổng thanh toán dự kiến:</span>
                 <strong className="text-amber-300 font-mono">
                   {totalBookingVnd.toLocaleString('vi-VN')} ₫

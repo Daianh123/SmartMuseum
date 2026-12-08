@@ -61,12 +61,19 @@ export type TicketCheckinStatus = 'Đã vào cổng' | 'Chờ check-in' | 'Đã 
 export interface TicketOrderRecord {
   code: string;
   visitorName: string;
+  phone?: string;
+  email?: string;
+  visitDate?: string;
   tierLabel: string;
   quantity: number;
   timeSlot: string;
   totalAmountVnd: number;
+  guideLang?: 'none' | 'vi' | 'foreign';
   hasGuide: boolean;
   status: TicketCheckinStatus;
+  isRead?: boolean;
+  createdAt?: string;
+  isLive?: boolean;
 }
 
 export interface SecurityCameraZone {

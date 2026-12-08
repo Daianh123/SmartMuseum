@@ -12,9 +12,21 @@ interface AssetsBinding {
   fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response>;
 }
 
+interface D1PreparedStatementLike {
+  bind(...values: unknown[]): D1PreparedStatementLike;
+  all<T = Record<string, unknown>>(): Promise<{ results?: T[] }>;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  run(): Promise<{ success?: boolean; meta?: Record<string, unknown> }>;
+}
+
+interface D1DatabaseLike {
+  prepare(query: string): D1PreparedStatementLike;
+}
+
 export interface WorkerEnv {
   AI: AiBinding;
-  ASSETS: AssetsBinding;
+  ASSETS?: AssetsBinding;
+  DB?: D1DatabaseLike;
 }
 
 interface ArtifactEntry {
@@ -131,7 +143,7 @@ const SUPERCLASSES_BY_ID = new Map<string, SuperclassEntry>(
 
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
@@ -855,6 +867,248 @@ async function handleChatTts(env: WorkerEnv, request: Request): Promise<Response
   }
 }
 
+interface TicketDbRow {
+  code: string;
+  visitor_name: string;
+  phone: string | null;
+  email: string | null;
+  visit_date: string;
+  time_slot: string;
+  tier_label: string;
+  quantity: number;
+  total_amount_vnd: number;
+  guide_lang: string | null;
+  has_guide: number;
+  status: string;
+  is_read: number;
+  created_at: string;
+}
+
+async function ensureTicketsTable(db: D1DatabaseLike): Promise<void> {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS ticket_bookings (
+        code TEXT PRIMARY KEY,
+        visitor_name TEXT NOT NULL,
+        phone TEXT DEFAULT '',
+        email TEXT DEFAULT '',
+        visit_date TEXT NOT NULL,
+        time_slot TEXT NOT NULL,
+        tier_label TEXT NOT NULL,
+        quantity INTEGER NOT NULL,
+        total_amount_vnd INTEGER NOT NULL,
+        guide_lang TEXT NOT NULL DEFAULT 'none',
+        has_guide INTEGER NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'Chờ check-in',
+        is_read INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL
+      )`
+    )
+    .run();
+}
+
+function mapTicketRow(row: TicketDbRow) {
+  return {
+    code: row.code,
+    visitorName: row.visitor_name,
+    phone: row.phone ?? '',
+    email: row.email ?? '',
+    visitDate: row.visit_date,
+    timeSlot: row.time_slot,
+    tierLabel: row.tier_label,
+    quantity: Number(row.quantity) || 1,
+    totalAmountVnd: Number(row.total_amount_vnd) || 0,
+    guideLang: (row.guide_lang === 'vi' || row.guide_lang === 'foreign' ? row.guide_lang : 'none') as
+      | 'none'
+      | 'vi'
+      | 'foreign',
+    hasGuide: Boolean(row.has_guide),
+    status:
+      row.status === 'Đã vào cổng' || row.status === 'Đã hủy' ? row.status : 'Chờ check-in',
+    isRead: Boolean(row.is_read),
+    createdAt: row.created_at,
+    isLive: true,
+  };
+}
+
+async function handleListTickets(env: WorkerEnv): Promise<Response> {
+  if (!env.DB) {
+    return jsonResponse({ tickets: [], unread_count: 0 });
+  }
+  await ensureTicketsTable(env.DB);
+  const queryRes = await env.DB.prepare(
+    'SELECT code, visitor_name, phone, email, visit_date, time_slot, tier_label, quantity, total_amount_vnd, guide_lang, has_guide, status, is_read, created_at FROM ticket_bookings ORDER BY created_at DESC LIMIT 100'
+  ).all<TicketDbRow>();
+  const tickets = (queryRes.results ?? []).map(mapTicketRow);
+  const unread_count = tickets.filter((t) => !t.isRead).length;
+  return jsonResponse({ tickets, unread_count });
+}
+
+async function handleCreateTicket(env: WorkerEnv, request: Request): Promise<Response> {
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+
+  const visitorName = String(body.visitorName ?? '').trim();
+  const phone = String(body.phone ?? '').trim();
+  const email = String(body.email ?? '').trim();
+  const visitDate = String(body.visitDate ?? '').trim();
+  const timeSlot = String(body.timeSlot ?? '').trim();
+  const tierLabel = String(body.tierLabel ?? '').trim();
+  const quantity = Math.max(1, Math.min(30, Math.round(Number(body.quantity) || 1)));
+  const totalAmountVnd = Math.max(0, Math.round(Number(body.totalAmountVnd) || 0));
+  const guideLangRaw = String(body.guideLang ?? 'none').trim();
+  const guideLang: 'none' | 'vi' | 'foreign' =
+    guideLangRaw === 'vi' || guideLangRaw === 'foreign' ? guideLangRaw : 'none';
+  const hasGuide = body.hasGuide !== undefined ? Boolean(body.hasGuide) : guideLang !== 'none';
+
+  if (!visitorName || !visitDate || !timeSlot || !tierLabel) {
+    return jsonResponse(
+      { detail: 'Missing required booking fields (visitorName, visitDate, timeSlot, tierLabel).' },
+      400
+    );
+  }
+
+  const rand4 = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const datePart = visitDate.replaceAll('-', '');
+  const slotPart = timeSlot.slice(0, 5).replace(':', '') || '0830';
+  let code = String(body.code ?? '').trim() || `VME-${datePart}-${slotPart}-${rand4}`;
+  const createdAt = new Date().toISOString();
+
+  if (env.DB) {
+    await ensureTicketsTable(env.DB);
+    const existing = await env.DB.prepare('SELECT code FROM ticket_bookings WHERE code = ?')
+      .bind(code)
+      .first();
+    if (existing) {
+      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
+      code = `VME-${datePart}-${slotPart}-${suffix}`;
+    }
+
+    await env.DB.prepare(
+      `INSERT INTO ticket_bookings
+        (code, visitor_name, phone, email, visit_date, time_slot, tier_label, quantity, total_amount_vnd, guide_lang, has_guide, status, is_read, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Chờ check-in', 0, ?)`
+    )
+      .bind(
+        code,
+        visitorName,
+        phone,
+        email,
+        visitDate,
+        timeSlot,
+        tierLabel,
+        quantity,
+        totalAmountVnd,
+        guideLang,
+        hasGuide ? 1 : 0,
+        createdAt
+      )
+      .run();
+  }
+
+  return jsonResponse(
+    {
+      ticket: {
+        code,
+        visitorName,
+        phone,
+        email,
+        visitDate,
+        timeSlot,
+        tierLabel,
+        quantity,
+        totalAmountVnd,
+        guideLang,
+        hasGuide,
+        status: 'Chờ check-in',
+        isRead: false,
+        createdAt,
+        isLive: true,
+      },
+    },
+    201
+  );
+}
+
+async function handleMarkTicketsRead(env: WorkerEnv, request: Request): Promise<Response> {
+  let code: string | undefined;
+  try {
+    const body = (await request.json()) as { code?: string };
+    if (body?.code) code = String(body.code).trim();
+  } catch {
+    // Allow empty body to mark all unread notifications as read
+  }
+
+  if (env.DB) {
+    await ensureTicketsTable(env.DB);
+    if (code) {
+      await env.DB.prepare('UPDATE ticket_bookings SET is_read = 1 WHERE code = ?')
+        .bind(code)
+        .run();
+    } else {
+      await env.DB.prepare('UPDATE ticket_bookings SET is_read = 1 WHERE is_read = 0').run();
+    }
+  }
+
+  return jsonResponse({ ok: true });
+}
+
+async function handlePatchTicket(
+  env: WorkerEnv,
+  request: Request,
+  rawCode: string
+): Promise<Response> {
+  const code = decodeURIComponent(rawCode).trim();
+  if (!code) {
+    return jsonResponse({ detail: 'Missing ticket code.' }, 400);
+  }
+
+  let body: { status?: string; isRead?: boolean };
+  try {
+    body = (await request.json()) as { status?: string; isRead?: boolean };
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+
+  const nextStatus =
+    body.status === 'Đã vào cổng' || body.status === 'Đã hủy' || body.status === 'Chờ check-in'
+      ? body.status
+      : undefined;
+  const nextIsRead = typeof body.isRead === 'boolean' ? body.isRead : undefined;
+
+  if (!nextStatus && nextIsRead === undefined) {
+    return jsonResponse({ detail: 'Nothing to update.' }, 400);
+  }
+
+  if (env.DB) {
+    await ensureTicketsTable(env.DB);
+    if (nextStatus && nextIsRead !== undefined) {
+      await env.DB.prepare('UPDATE ticket_bookings SET status = ?, is_read = ? WHERE code = ?')
+        .bind(nextStatus, nextIsRead ? 1 : 0, code)
+        .run();
+    } else if (nextStatus) {
+      await env.DB.prepare('UPDATE ticket_bookings SET status = ? WHERE code = ?')
+        .bind(nextStatus, code)
+        .run();
+    } else if (nextIsRead !== undefined) {
+      await env.DB.prepare('UPDATE ticket_bookings SET is_read = ? WHERE code = ?')
+        .bind(nextIsRead ? 1 : 0, code)
+        .run();
+    }
+  }
+
+  return jsonResponse({
+    ok: true,
+    code,
+    ...(nextStatus ? { status: nextStatus } : {}),
+    ...(nextIsRead !== undefined ? { isRead: nextIsRead } : {}),
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -873,6 +1127,23 @@ export default {
         runtime: 'cloudflare-workers-ai',
         num_classes: 246,
       });
+    }
+
+    if (url.pathname === '/api/tickets' && request.method === 'GET') {
+      return handleListTickets(env);
+    }
+
+    if (url.pathname === '/api/tickets' && request.method === 'POST') {
+      return handleCreateTicket(env, request);
+    }
+
+    if (url.pathname === '/api/tickets/mark-read' && request.method === 'POST') {
+      return handleMarkTicketsRead(env, request);
+    }
+
+    if (url.pathname.startsWith('/api/tickets/') && request.method === 'PATCH') {
+      const ticketCode = url.pathname.slice('/api/tickets/'.length);
+      return handlePatchTicket(env, request, ticketCode);
     }
 
     if (url.pathname === '/api/vision/classify' && request.method === 'POST') {
@@ -917,6 +1188,6 @@ export default {
       return handleChatTts(env, request);
     }
 
-    return env.ASSETS.fetch(request);
+    return env.ASSETS ? env.ASSETS.fetch(request) : new Response('Not Found', { status: 404 });
   },
 };
