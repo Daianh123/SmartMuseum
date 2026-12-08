@@ -11,6 +11,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
+import { API_BASE_URL } from './apiConfig';
 import {
   ARTIFACTS_COLLECTION,
   CHATBOT_INITIAL_MESSAGES,
@@ -70,9 +71,6 @@ interface SpeechRecognitionLike {
 }
 
 type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
-
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:8000';
 
 const SPEECH_LOCALE: Record<'VI' | 'EN' | 'FR', string> = {
   VI: 'vi-VN',
@@ -223,6 +221,20 @@ export function GlobalChatbotWidget({
     [onClose, onNavigate, onSelectArtifact]
   );
 
+  const speakWithBrowserFallback = useCallback(
+    (msgId: string, text: string, lang: 'VI' | 'EN' | 'FR') => {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''));
+        utterance.lang = SPEECH_LOCALE[lang];
+        utterance.onend = () => setSpeakingMsgId(null);
+        utterance.onerror = () => setSpeakingMsgId(null);
+        setSpeakingMsgId(msgId);
+        window.speechSynthesis.speak(utterance);
+      }
+    },
+    []
+  );
+
   const playSpeechForMessage = useCallback(
     async (msgId: string, text: string, lang: 'VI' | 'EN' | 'FR') => {
       if (speakingMsgId === msgId) {
@@ -237,6 +249,11 @@ export function GlobalChatbotWidget({
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text, language: lang }),
         });
+        if (resp.status === 204) {
+          setTtsLoadingId(null);
+          speakWithBrowserFallback(msgId, text, lang);
+          return;
+        }
         if (!resp.ok) {
           throw new Error(`HTTP ${resp.status}`);
         }
@@ -256,17 +273,10 @@ export function GlobalChatbotWidget({
         await audio.play();
       } catch {
         setTtsLoadingId(null);
-        if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-          const utterance = new SpeechSynthesisUtterance(text.replace(/\*\*/g, ''));
-          utterance.lang = SPEECH_LOCALE[lang];
-          utterance.onend = () => setSpeakingMsgId(null);
-          utterance.onerror = () => setSpeakingMsgId(null);
-          setSpeakingMsgId(msgId);
-          window.speechSynthesis.speak(utterance);
-        }
+        speakWithBrowserFallback(msgId, text, lang);
       }
     },
-    [speakingMsgId, stopAudioPlayback]
+    [speakWithBrowserFallback, speakingMsgId, stopAudioPlayback]
   );
 
   const handleToggleRecording = async () => {

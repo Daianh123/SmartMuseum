@@ -12,6 +12,7 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
+import { API_BASE_URL } from '../apiConfig';
 import {
   ARTIFACTS_COLLECTION,
   SAMPLE_VISION_SCANS,
@@ -79,9 +80,6 @@ export interface OnnxClassifyResponse {
   similar_suggestions: SimilarSuggestionItem[];
   top_predictions: OnnxPredictionItem[];
 }
-
-const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? 'http://localhost:8000';
 
 export function ArtifactLookupPage({
   onNavigate,
