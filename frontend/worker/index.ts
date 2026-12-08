@@ -332,6 +332,26 @@ function buildPredictionMeta(classOrArtId: string, confidence: number, rank: num
   };
 }
 
+function detectImageMime(bytes: Uint8Array): string {
+  if (bytes.length >= 4 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return 'image/png';
+  }
+  if (
+    bytes.length >= 12 &&
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x45 &&
+    bytes[10] === 0x42 &&
+    bytes[11] === 0x50
+  ) {
+    return 'image/webp';
+  }
+  return 'image/jpeg';
+}
+
 async function classifyImageWithWorkersAi(env: WorkerEnv, rawBytes: Uint8Array, topK = 5) {
   const t0 = Date.now();
   const catalogList = KB.artifacts
@@ -343,25 +363,35 @@ async function classifyImageWithWorkersAi(env: WorkerEnv, rawBytes: Uint8Array, 
     )
     .join('\n');
 
-  const prompt = `You are a museum artifact visual classifier for the Vietnam Museum of Ethnology.
-Inspect the image and rank the top ${Math.min(5, Math.max(3, topK))} most likely matching IDs ONLY from the allowed catalog list below.
+  const prompt = `You are an expert Vietnamese ethnology & museum artifact visual classifier.
+Carefully inspect the uploaded photo and rank the top ${Math.min(5, Math.max(3, topK))} most likely matching IDs ONLY from the allowed catalog list below.
 Allowed IDs:
 ${catalogList}
 
-Respond ONLY with strict valid JSON in this exact format, no markdown or extra prose:
+Respond ONLY with strict valid JSON in this exact format (no markdown fences, no commentary):
 {"candidates":[{"id":"<allowed_id>","confidence":0.85},{"id":"<allowed_id_2>","confidence":0.10},{"id":"<allowed_id_3>","confidence":0.05}]}
-Rules:
-- Confidence values are floats between 0.0 and 1.0 whose sum is <= 1.0.
-- Use >= 0.95 ONLY when visually unmistakable and clear; use 0.55..0.92 when plausible or partially occluded/similar; use <= 0.48 when blurry or unrelated to any museum artifact.`;
+Scoring rules:
+- Confidence floats between 0.0 and 1.0 whose sum <= 1.0.
+- Give >= 0.95 ONLY when the object clearly matches a specific catalog item without ambiguity.
+- Give 0.55 to 0.92 when it resembles a catalog item or woven/textile/instrument craft but could also resemble sibling items.
+- Give <= 0.48 when the photo is very blurry, cropped too tightly, or unrelated to any item in the catalog.`;
 
   let rawCandidates: Array<{ id: string; confidence: number }> = [];
+  const mime = detectImageMime(rawBytes);
+  const dataUri = `data:${mime};base64,${uint8ToBase64(rawBytes)}`;
+
   try {
-    const aiResp = await env.AI.run('@cf/meta/llama-3.2-11b-vision-instruct', {
+    const aiResp = await env.AI.run('@cf/meta/llama-4-scout-17b-16e-instruct', {
       messages: [
         { role: 'system', content: 'Return strictly valid JSON only.' },
-        { role: 'user', content: prompt },
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: prompt },
+            { type: 'image_url', image_url: { url: dataUri } },
+          ],
+        },
       ],
-      image: Array.from(rawBytes),
       max_tokens: 320,
       temperature: 0.1,
     });
