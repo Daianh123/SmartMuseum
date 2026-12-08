@@ -273,6 +273,7 @@ function searchVimuseumFallback(
 ): {
   matched: boolean;
   isOos: boolean;
+  topScore: number;
   intent: string;
   contextText: string;
   fallbackReply: string;
@@ -354,6 +355,7 @@ function searchVimuseumFallback(
     return {
       matched: true,
       isOos: true,
+      topScore: topCandidate.score,
       intent: 'out_of_scope',
       contextText: '',
       fallbackReply: KB.fallback_policy.out_of_scope_reply[lang],
@@ -370,6 +372,7 @@ function searchVimuseumFallback(
     return {
       matched: false,
       isOos: false,
+      topScore: topCandidate?.score ?? 0,
       intent: 'general',
       contextText: '',
       fallbackReply: '',
@@ -401,6 +404,7 @@ function searchVimuseumFallback(
   return {
     matched: true,
     isOos: false,
+    topScore: bestInDomain?.score ?? 0.5,
     intent,
     contextText: contextSections.join('\n\n'),
     fallbackReply,
@@ -1093,10 +1097,34 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
   const matchedFaqs = scoreFaqs(message);
   let grounded = buildGroundedContext(message, language, matchedArtifacts, matchedFaqs);
 
+  // Check OOS Guard when query has no explicit museum/website terms and only tripped a generic tag (e.g. "hà nội")
+  const normMsgLower = normalizeVi(message);
+  const hasExplicitMuseumOrWebTerm = [
+    'bao tang', 'vme', 'tham quan', 'trung bay', 'dia chi', 'duong di', 'gia ve',
+    'mo cua', 'dong cua', 'dat ve', 'ma qr', 'tra cuu', 'chatbot', 'tro ly',
+    'website', 'trang web', 'suu tap', 'roi nuoc', 'dan toc', 'hien vat',
+    'co vat', 'nghe doc', 'giong noi', 'micro', 'ngon ngu', 'museum', 'ticket', 'musee',
+  ].some((k) => normMsgLower.includes(k));
+
+  if (grounded.contextText && matchedArtifacts.length === 0 && !hasExplicitMuseumOrWebTerm) {
+    const oosCheck = searchVimuseumFallback(message, language);
+    if (oosCheck.matched && oosCheck.isOos && oosCheck.topScore >= 0.35) {
+      return jsonResponse({
+        reply: oosCheck.fallbackReply,
+        language,
+        detected_intent: 'out_of_scope',
+        active_artifact_id: null,
+        vision_result: null,
+        similar_suggestions: [],
+        related_artifacts: [],
+        follow_up_prompts: oosCheck.followUps,
+      });
+    }
+  }
+
   // Fallback to Module 4 Vimuseum_QA + Core KG + OOS Guard when primary VME / Website Guide KB has no match
   if (!grounded.contextText) {
-    const normMsg = normalizeVi(message);
-    const isGreeting = /^(xin chao|chao ban|chao|hello|hi|cam on|ban la ai)\b/.test(normMsg);
+    const isGreeting = /^(xin chao|chao ban|chao|hello|hi|cam on|ban la ai)\b/.test(normMsgLower);
     if (!isGreeting && message.trim()) {
       const fb = searchVimuseumFallback(message, language);
       if (fb.matched && fb.isOos) {
