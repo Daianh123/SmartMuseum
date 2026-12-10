@@ -47,6 +47,19 @@
       "tips": "Bạn có thể kết hợp lọc chuyên đề và gõ từ khóa ngắn (như tên dân tộc 'Khơ-me', 'Ê-đê', 'Cơ-tu', 'Dao Đỏ') để tìm nhanh hơn."
     },
     {
+      "id": "co-vat",
+      "name": "Chuyên trang Cổ vật & Bảo vật",
+      "route": "#/co-vat",
+      "menu_label": "Cổ vật",
+      "purpose": "Khám phá 4 chuyên mục cổ ngoạn gồm Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật tham khảo từ covatvietnam.info.",
+      "steps": [
+        "Nhấn mục 'Cổ vật' trên thanh menu để mở chuyên trang Cổ vật & Bảo vật.",
+        "Chọn lọc theo 4 chuyên mục: Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài hoặc Đấu giá Cổ vật, hoặc nhập từ khóa vào ô tìm kiếm.",
+        "Nhấn 'Đọc chi tiết' trên từng thẻ để xem niên đại, chất liệu, địa điểm/nhà đấu giá và mở liên kết tới nguồn tư liệu gốc covatvietnam.info."
+      ],
+      "tips": "Bạn có thể kết hợp tra cứu chuyên đề trên trang này với công cụ Tra cứu Cổ vật qua Ảnh (#/tra-cuu-co-vat) hoặc hỏi trực tiếp Trợ lý Bảo tàng."
+    },
+    {
       "id": "hien-vat",
       "name": "Trang Chi tiết Hiện vật",
       "route": "#/hien-vat/<id>",
@@ -127,9 +140,9 @@
       "question_vi": "Trang web của Bảo tàng có những chức năng gì cho khách tham quan?",
       "question_en": "What features does the Museum website offer for visitors?",
       "question_fr": "Quelles fonctionnalités le site web du Musée propose-t-il aux visiteurs ?",
-      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)**: khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ; (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu theo tên, dân tộc, mã số hoặc chuyên đề; (3) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (4) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (5) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (6) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
-      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) for the 3 museum zones and 5 language families; (2) Collection (`#/suu-tap`) to search and filter 17 featured artifacts; (3) Artifact Lookup (`#/tra-cuu-co-vat`) to identify items from a photo; (4) Booking (`#/dat-ve`) to reserve tickets online with optional guides and get an entry QR code; (5) Visit Info (`#/tham-quan`) for opening hours, prices, address, and rules; and (6) the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI / EN / FR languages.",
-      "answer_fr": "Le site web du Musée propose aux visiteurs : (1) Expositions (`#/trung-bay`) pour découvrir les 3 espaces et les 5 familles linguistiques ; (2) Collections (`#/suu-tap`) pour rechercher 17 objets phares ; (3) Identification par photo (`#/tra-cuu-co-vat`) ; (4) Billetterie (`#/dat-ve`) pour réserver en ligne et obtenir un QR code d'entrée ; (5) Informations pratiques (`#/tham-quan`) ; et (6) l'Assistant du Musée (en bas à droite) par texte, voix et photo en VI / EN / FR.",
+      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)**: khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ; (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật (nguồn covatvietnam.info); (4) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (5) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (6) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (7) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
+      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) for the 3 museum zones and 5 language families; (2) Collection (`#/suu-tap`) to search 17 featured artifacts; (3) Antiques (`#/co-vat`) covering National Treasures, Vietnamese Antiques, Overseas Antiques, and Auctions (referenced from covatvietnam.info); (4) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (5) Booking (`#/dat-ve`) to reserve tickets online and get an entry QR code; (6) Visit Info (`#/tham-quan`); and (7) the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI / EN / FR languages.",
+      "answer_fr": "Le site web du Musée propose aux visiteurs : (1) Expositions (`#/trung-bay`) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat` — Trésors nationaux, Antiquités du Vietnam, Collections étrangères et Enchères, d'après covatvietnam.info) ; (4) Identification par photo (`#/tra-cuu-co-vat`) ; (5) Billetterie QR (`#/dat-ve`) ; (6) Informations pratiques (`#/tham-quan`) ; et (7) l'Assistant du Musée (texte, voix, photo en VI / EN / FR).",
       "related_entity_ids": [],
       "tags": [
         "trang web",
@@ -321,6 +334,25 @@
         "english",
         "french",
         "language"
+      ]
+    },
+    {
+      "id": "faq-web-antiques-page",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Mục Cổ vật trên website (#/co-vat) có những chuyên mục gì và lấy thông tin từ đâu?",
+      "question_en": "What categories are included in the Antiques page (#/co-vat) and where is the information sourced from?",
+      "question_fr": "Quelles rubriques figurent sur la page Antiquités (#/co-vat) et quelle est leur source ?",
+      "answer_vi": "Mục **Cổ vật (`#/co-vat`)** trên thanh menu chia thành 4 chuyên mục tham khảo từ **covatvietnam.info**:\n1. **Bảo vật Quốc gia**: Trống đồng Hoàng Hạ, Thạp đồng Đào Thịnh, Bình gốm hoa lam vẽ thiên nga Cù Lao Chàm, Bia Sùng Thiện Diên Linh & Rồng đá.\n2. **Cổ vật Việt Nam**: Đồ đá Phùng Nguyên, Đồ đồng Đông Sơn – Sa Huỳnh – Óc Eo, Gốm men ngọc & hoa nâu Lý – Trần, Gốm Chu Đậu & Bát Tràng.\n3. **Cổ vật nước ngoài**: Sưu tập gốm Đông Nam Á tại Bảo tàng Quốc gia Tokyo, kho báu Việt tại Bảo tàng Guimet (Pháp), Con đường Gốm sứ Biển & hồi hương cổ vật.\n4. **Đấu giá Cổ vật**: Các nhà đấu giá Christie’s, Sotheby’s, Bonhams, gốm tàu đắm Hội An, cổ vật triều Nguyễn và cẩm nang đọc catalogue.\nBạn có thể lọc theo từng chuyên mục, tìm kiếm theo từ khóa và bấm **Đọc chi tiết** hoặc mở trực tiếp `covatvietnam.info`.",
+      "answer_en": "The **Antiques (`#/co-vat`)** page features 4 categories referenced from **covatvietnam.info**: (1) **National Treasures**, (2) **Vietnamese Antiques** (stone, bronze, ceramics), (3) **Overseas Antiques** (Tokyo National Museum, Musée Guimet), and (4) **Antique Auctions** (Christie's, Sotheby's, Hoi An shipwreck ceramics, catalog appraisal guides).",
+      "answer_fr": "La page **Antiquités (`#/co-vat`)** regroupe 4 rubriques inspirées de **covatvietnam.info** : (1) Trésors nationaux, (2) Antiquités du Vietnam, (3) Antiquités à l'étranger (Tokyo, Guimet), et (4) Ventes aux enchères (Christie's, Sotheby's, guides d'estimation).",
+      "related_entity_ids": [],
+      "tags": [
+        "chuyên mục cổ vật",
+        "covatvietnam",
+        "bảo vật quốc gia",
+        "cổ vật việt nam",
+        "cổ vật nước ngoài",
+        "đấu giá cổ vật"
       ]
     }
   ]

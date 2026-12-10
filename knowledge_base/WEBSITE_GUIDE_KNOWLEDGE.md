@@ -13,6 +13,7 @@
 | **Trang chủ** | `#/` | Tổng quan Bảo tàng, thống kê di sản 54 dân tộc & lối tắt nhanh tới từng chuyên mục |
 | **Trưng bày** | `#/trung-bay` | Khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ |
 | **Sưu tập** | `#/suu-tap` | Tìm kiếm & lọc 17 hiện vật tiêu biểu theo tên, dân tộc, ngữ hệ, mã hiện vật hoặc chủ đề |
+| **Cổ vật** | `#/co-vat` | Xem 4 chuyên mục Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài & Đấu giá Cổ vật (`covatvietnam.info`) |
 | **Chi tiết Hiện vật** | `#/hien-vat/<id>` | Xem bộ ảnh, xuất xứ, chất liệu, vị trí trưng bày, ý nghĩa văn hóa & hiện vật liên quan |
 | **Tra cứu Cổ vật** | `#/tra-cuu-co-vat` | Tải ảnh chụp hoặc thử ảnh mẫu để nhận diện hiện vật và xem top 5 gợi ý tương đồng |
 | **Đặt vé** | `#/dat-ve` | Đặt vé trực tuyến cá nhân/theo đoàn (tối đa 30 khách/đoàn), đặt thuyết minh viên & nhận mã QR |

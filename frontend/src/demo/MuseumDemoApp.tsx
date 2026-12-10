@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Landmark, Lock, MapPin, Menu, Phone, Ticket, X } from 'lucide-react';
 import { GlobalChatbotWidget } from './GlobalChatbotWidget';
+import { AntiquesPage } from './pages/AntiquesPage';
 import { ArtifactDetailPage } from './pages/ArtifactDetailPage';
 import { ArtifactLookupPage } from './pages/ArtifactLookupPage';
 import { BookingPage } from './pages/BookingPage';
@@ -32,6 +33,7 @@ const HEADER_NAV_IDS: VisitorPageId[] = [
   'home',
   'trung-bay',
   'suu-tap',
+  'co-vat',
   'tra-cuu-co-vat',
   'tham-quan',
 ];
@@ -125,7 +127,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               </span>
             </button>
 
-            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-6">
+            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-5">
               {HEADER_NAV_IDS.map((id) => {
                 const route = VISITOR_ROUTES.find((r) => r.id === id)!;
                 const active =
@@ -249,6 +251,12 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             onSelectArtifact={navigateToArtifact}
           />
         )}
+        {activePage === 'co-vat' && (
+          <AntiquesPage
+            onNavigate={navigateToPage}
+            onOpenChatbot={() => setChatbotOpen(true)}
+          />
+        )}
         {activePage === 'hien-vat' && activeArtifact && (
           <ArtifactDetailPage
             artifact={activeArtifact}
@@ -322,7 +330,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
 
           <div className="mt-10 pt-6 pb-12 sm:pb-0 sm:pr-52 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
             <span>© Bảo tàng Dân tộc học Việt Nam</span>
-            <span>Thông tin tham khảo từ vme.org.vn</span>
+            <span>Thông tin tham khảo từ vme.org.vn &amp; covatvietnam.info</span>
           </div>
         </div>
       </footer>
