@@ -60,6 +60,19 @@
       "tips": "Bạn có thể kết hợp tra cứu chuyên đề trên trang này với công cụ Tra cứu Cổ vật qua Ảnh (#/tra-cuu-co-vat) hoặc hỏi trực tiếp Trợ lý Bảo tàng."
     },
     {
+      "id": "hien-vat-toa-canh-dieu",
+      "name": "Chuyên trang Hiện vật Tòa Cánh Diều (Bảo tàng Đông Nam Á)",
+      "route": "#/hien-vat-toa-canh-dieu",
+      "menu_label": "Hiện vật Tòa Cánh Diều",
+      "purpose": "Giới thiệu 14 hình ảnh và hiện vật tiêu biểu tại tầng 1 Tòa nhà Cánh diều (Bảo tàng Đông Nam Á, không gian gần 500 m², gần 400 hiện vật và 130 ảnh tư liệu), tổng hợp từ PetroTimes.",
+      "steps": [
+        "Nhấn mục 'Hiện vật Tòa Cánh Diều' trên thanh menu (hoặc từ tab Tòa Cánh Diều trong trang Trưng bày).",
+        "Lọc theo 5 chủ đề trưng bày (Tôn giáo, Nghệ thuật biểu diễn, Đời sống xã hội, Đời sống hàng ngày, Đồ vải & Trang phục) cùng Kiến trúc & Không gian, hoặc lọc theo quốc gia ASEAN (Myanmar, Philippines, Singapore, Lào, Campuchia, Indonesia, Thái Lan, Malaysia).",
+        "Nhấn 'Xem ảnh & chi tiết' trên từng thẻ để mở hộp thoại phóng lớn ảnh, chuyển qua lại giữa 14 ảnh tư liệu và đọc chú thích gốc cùng mô tả văn hóa."
+      ],
+      "tips": "Tại đây bạn có thể gõ tên quốc gia hoặc hiện vật như 'Myanmar', 'Koran', 'lá cọ', 'trầu cau' để lọc nhanh ngay tức thì."
+    },
+    {
       "id": "hien-vat",
       "name": "Trang Chi tiết Hiện vật",
       "route": "#/hien-vat/<id>",
@@ -140,9 +153,9 @@
       "question_vi": "Trang web của Bảo tàng có những chức năng gì cho khách tham quan?",
       "question_en": "What features does the Museum website offer for visitors?",
       "question_fr": "Quelles fonctionnalités le site web du Musée propose-t-il aux visiteurs ?",
-      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)**: khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ; (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật (nguồn covatvietnam.info); (4) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (5) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (6) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (7) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
-      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) for the 3 museum zones and 5 language families; (2) Collection (`#/suu-tap`) to search 17 featured artifacts; (3) Antiques (`#/co-vat`) covering National Treasures, Vietnamese Antiques, Overseas Antiques, and Auctions (referenced from covatvietnam.info); (4) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (5) Booking (`#/dat-ve`) to reserve tickets online and get an entry QR code; (6) Visit Info (`#/tham-quan`); and (7) the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI / EN / FR languages.",
-      "answer_fr": "Le site web du Musée propose aux visiteurs : (1) Expositions (`#/trung-bay`) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat` — Trésors nationaux, Antiquités du Vietnam, Collections étrangères et Enchères, d'après covatvietnam.info) ; (4) Identification par photo (`#/tra-cuu-co-vat`) ; (5) Billetterie QR (`#/dat-ve`) ; (6) Informations pratiques (`#/tham-quan`) ; et (7) l'Assistant du Musée (texte, voix, photo en VI / EN / FR).",
+      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)**: khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ; (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật (nguồn covatvietnam.info); (4) **Hiện vật Tòa Cánh Diều (`#/hien-vat-toa-canh-dieu`)**: xem 14 ảnh và hiện vật văn hóa Đông Nam Á tại Bảo tàng Đông Nam Á; (5) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (6) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (7) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (8) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
+      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) for the 3 museum zones and 5 language families; (2) Collection (`#/suu-tap`) to search 17 featured artifacts; (3) Antiques (`#/co-vat`); (4) Kite Building Artifacts (`#/hien-vat-toa-canh-dieu`) showcasing 14 Southeast Asian cultural photos and objects; (5) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (6) Booking (`#/dat-ve`) for online tickets & QR pass; (7) Visit Info (`#/tham-quan`); and (8) the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI / EN / FR languages.",
+      "answer_fr": "Le site web du Musée propose aux visiteurs : (1) Expositions (`#/trung-bay`) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat`) ; (4) Objets du Bâtiment Cerf-Volant (`#/hien-vat-toa-canh-dieu`, 14 photos d'Asie du Sud-Est) ; (5) Identification par photo (`#/tra-cuu-co-vat`) ; (6) Billetterie QR (`#/dat-ve`) ; (7) Informations pratiques (`#/tham-quan`) ; et (8) l'Assistant du Musée (texte, voix, photo en VI / EN / FR).",
       "related_entity_ids": [],
       "tags": [
         "trang web",
@@ -353,6 +366,32 @@
         "cổ vật việt nam",
         "cổ vật nước ngoài",
         "đấu giá cổ vật"
+      ]
+    },
+    {
+      "id": "faq-web-kite-building-artifacts",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Hiện vật Tòa Cánh Diều (#/hien-vat-toa-canh-dieu) trưng bày những gì?",
+      "question_en": "What artifacts are featured on the Kite Building Artifacts page (#/hien-vat-toa-canh-dieu)?",
+      "question_fr": "Quels objets sont présentés sur la page Objets du Bâtiment Cerf-Volant (#/hien-vat-toa-canh-dieu) ?",
+      "answer_vi": "Trang **Hiện vật Tòa Cánh Diều (`#/hien-vat-toa-canh-dieu`)** giới thiệu 14 hình ảnh và hiện vật tiêu biểu từ **Bảo tàng Đông Nam Á** (tòa nhà Cánh diều 4 tầng, không gian trưng bày gần 500 m² ở tầng 1 với gần 400 hiện vật và 130 ảnh theo 5 chủ đề: *Đồ vải, Đời sống hàng ngày, Đời sống xã hội, Nghệ thuật biểu diễn, Tôn giáo*):\n• **Tôn giáo:** Tượng Phật của người Myanmar, Tượng Chúa Hài Đồng của người Philippines, Sách kinh Koran tại Singapore, Sách lá cọ của người Lào.\n• **Nghệ thuật biểu diễn & Đời sống xã hội:** Dàn thanh gõ của nhạc công Campuchia, Dao hộ thân của đàn ông Indonesia.\n• **Đời sống hàng ngày:** Bộ đồ ăn trầu của người Thái Lan và người Malaysia.\n• **Đồ vải & Trang phục:** Vải thổ cẩm truyền thống Đông Nam Á, Xa xe sợi của người Lào, các mẫu trang phục và vải dệt độc đáo.\n• **Kiến trúc & Không gian:** Toàn cảnh tòa nhà Cánh diều, tủ trưng bày khoa học – mỹ thuật tầng 1 và khách tham quan.",
+      "answer_en": "The **Kite Building Artifacts (`#/hien-vat-toa-canh-dieu`)** page presents 14 archival photos and artifacts from the Southeast Asian Museum (1st floor, ~500 m², nearly 400 artifacts across 5 themes): Myanmar Buddha statue, Philippines Santo Niño statue, Singapore Koran manuscript, Lao palm-leaf manuscript, Cambodian percussion xylophone, Indonesian protective dagger (keris), Thai and Malaysian betel-chewing sets, Southeast Asian brocade textiles, Lao spinning wheel, ethnic costumes, and gallery views.",
+      "answer_fr": "La page **Objets du Bâtiment Cerf-Volant (`#/hien-vat-toa-canh-dieu`)** rassemble 14 photographies et objets d'Asie du Sud-Est : statue de Bouddha (Myanmar), Enfant Jésus (Philippines), Coran (Singapour), manuscrit sur feuilles de palmier (Laos), xylophone cambodgien, kriss indonésien, services à bétel (Thaïlande, Malaisie), brocarts, rouet laotien et costumes traditionnels.",
+      "related_entity_ids": [],
+      "tags": [
+        "hiện vật tòa cánh diều",
+        "tòa cánh diều",
+        "bảo tàng đông nam á",
+        "tượng phật myanmar",
+        "tượng chúa hài đồng",
+        "sách kinh koran",
+        "sách lá cọ",
+        "dàn thanh gõ",
+        "dao hộ thân",
+        "bộ đồ ăn trầu",
+        "xa xe sợi",
+        "vải thổ cẩm",
+        "petrotimes"
       ]
     }
   ]

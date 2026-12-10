@@ -8,6 +8,7 @@ import { BookingPage } from './pages/BookingPage';
 import { CollectionPage } from './pages/CollectionPage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
 import { HomePage } from './pages/HomePage';
+import { KiteBuildingArtifactsPage } from './pages/KiteBuildingArtifactsPage';
 import { VisitInfoPage } from './pages/VisitInfoPage';
 import { VISITOR_ROUTES, type VisitorPageId } from './pages/visitorTypes';
 import { ARTIFACTS_COLLECTION, VME_INFO, type MuseumArtifact } from './vmeData';
@@ -34,6 +35,7 @@ const HEADER_NAV_IDS: VisitorPageId[] = [
   'trung-bay',
   'suu-tap',
   'co-vat',
+  'hien-vat-toa-canh-dieu',
   'tra-cuu-co-vat',
   'tham-quan',
 ];
@@ -127,7 +129,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               </span>
             </button>
 
-            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-5">
+            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-3 xl:gap-4">
               {HEADER_NAV_IDS.map((id) => {
                 const route = VISITOR_ROUTES.find((r) => r.id === id)!;
                 const active =
@@ -139,7 +141,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => navigateToPage(route.id)}
-                    className={`relative py-2 text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded ${
+                    className={`relative py-2 text-xs xl:text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded ${
                       active
                         ? 'font-semibold text-[#09090B]'
                         : 'font-medium text-[#475569] hover:text-[#09090B]'
@@ -257,6 +259,12 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             onOpenChatbot={() => setChatbotOpen(true)}
           />
         )}
+        {activePage === 'hien-vat-toa-canh-dieu' && (
+          <KiteBuildingArtifactsPage
+            onNavigate={navigateToPage}
+            onOpenChatbot={() => setChatbotOpen(true)}
+          />
+        )}
         {activePage === 'hien-vat' && activeArtifact && (
           <ArtifactDetailPage
             artifact={activeArtifact}
@@ -330,7 +338,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
 
           <div className="mt-10 pt-6 pb-12 sm:pb-0 sm:pr-52 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
             <span>© Bảo tàng Dân tộc học Việt Nam</span>
-            <span>Thông tin tham khảo từ vme.org.vn &amp; covatvietnam.info</span>
+            <span>Thông tin tham khảo từ vme.org.vn, covatvietnam.info &amp; petrotimes.vn</span>
           </div>
         </div>
       </footer>
