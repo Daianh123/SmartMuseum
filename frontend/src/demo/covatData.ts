@@ -19,6 +19,8 @@ export interface AntiqueArticleEntry {
   period: string;
   material: string;
   locationOrHouse: string;
+  image: string;
+  imageAlt: string;
   summary: string;
   details: string[];
   highlights: string[];
@@ -68,6 +70,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Văn hóa Đông Sơn (~2.500 năm BP)',
     material: 'Hợp kim đồng thau đúc nguyên khối',
     locationOrHouse: 'Bảo tàng Lịch sử Quốc gia (Hà Nội)',
+    image: '/images/covat/trong-dong-hoang-ha.jpg',
+    imageAlt: 'Trống đồng Hoàng Hạ văn hóa Đông Sơn với hoa văn ngôi sao và chim Lạc trên mặt trống',
     summary:
       'Phát hiện tại làng Hoàng Hạ (Phú Xuyên, Hà Nội) năm 1937, nổi tiếng với mặt trống chạm khắc hình ngôi sao 16 cánh, người hóa trang lông chim và thuyền chiến.',
     details: [
@@ -92,6 +96,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Văn hóa Đông Sơn (thế kỷ III – I TCN)',
     material: 'Hợp kim đồng đúc khuôn nhiều mang',
     locationOrHouse: 'Bảo tàng Lịch sử Quốc gia (phát hiện tại Yên Bái)',
+    image: '/images/covat/thap-dong-dao-thinh.jpg',
+    imageAlt: 'Thạp đồng Đào Thịnh văn hóa Đông Sơn với nắp gắn 4 cặp tượng giao hợp',
     summary:
       'Thạp đồng cỡ lớn (cao 98 cm) chứa thạp nhỏ bên trong, thân khắc hoa văn thuyền chiến và mặt trời, nắp gắn 4 cặp tượng nam nữ thể hiện ước vọng sinh sôi.',
     details: [
@@ -116,6 +122,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thời Lê sơ (cuối thế kỷ XV)',
     material: 'Gốm men trắng vẽ lam cobalt',
     locationOrHouse: 'Bảo tàng Lịch sử Quốc gia',
+    image: '/images/covat/binh-ty-ba-hoa-lam-thien-nga.jpg',
+    imageAlt: 'Bình gốm hoa lam vẽ thiên nga Chu Đậu thế kỷ XV khai quật từ tàu cổ Cù Lao Chàm',
     summary:
       'Chiếc bình cao hơn 54 cm trang trí hoa sen, lá đề, băng mây và cặp thiên nga bơi trên sóng nước bằng nét bút phóng khoáng, minh chứng thời hoàng kim gốm xuất khẩu Chu Đậu.',
     details: [
@@ -140,6 +148,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thời Lý (1121) – Lê Trung Hưng (thế kỷ XVII)',
     material: 'Đá xanh nguyên khối chạm khắc tinh xảo',
     locationOrHouse: 'Chùa Long Đọi Sơn (Hà Nam) & Đền Thượng Cổ Loa (Hà Nội)',
+    image: '/images/covat/bia-sung-thien-dien-linh-rong-da.jpg',
+    imageAlt: 'Văn bia đá thời Lý và tượng rồng đá thành bậc chạm khắc tinh xảo',
     summary:
       'Đại diện cho truyền thống điêu khắc đá Việt Nam từ bia tháp thời Lý do Thái úy Lý Thường Kiệt chủ trì dựng đến đôi rồng đá uốn lượn uy nghi tại Cổ Loa và đền thờ Lê Văn Thịnh.',
     details: [
@@ -166,6 +176,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Tiền sử – Văn hóa Phùng Nguyên (~4.000 năm BP)',
     material: 'Đá ngọc (nephrite), đá phiến mài nhẵn toàn thân',
     locationOrHouse: 'Các di chỉ lưu vực sông Hồng & sưu tập trong nước',
+    image: '/images/covat/co-vat-da-phung-nguyen.jpg',
+    imageAlt: 'Đồ đá mài nhẵn và vòng tay đá ngọc văn hóa Phùng Nguyên trưng bày trong tủ kính',
     summary:
       'Tập hợp công cụ lao động và đồ trang sức bằng đá được ghè đẽo, cưa, khoan, tiện và đánh bóng công phu, đặt nền móng cho văn minh Đông Sơn.',
     details: [
@@ -190,6 +202,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thế kỷ VII TCN – Thế kỷ VII SCN',
     material: 'Đồng thau pha thiếc, chì theo tỷ lệ chuẩn',
     locationOrHouse: 'Bắc Bộ (Đông Sơn) · Miền Trung (Sa Huỳnh) · Nam Bộ (Óc Eo)',
+    image: '/images/covat/co-vat-dong-son-sa-huynh-oc-eo.jpg',
+    imageAlt: 'Dao găm đồng và hiện vật kim khí văn hóa Đông Sơn trưng bày tại bảo tàng',
     summary:
       'Phản ánh kỹ nghệ luyện kim bản địa rực rỡ qua trống đồng, thố, ấm, chuông, chân đèn, vũ khí cán tượng người và giao lưu thương mại cổ đại.',
     details: [
@@ -214,6 +228,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thế kỷ XI – XIV (Triều Lý – Trần)',
     material: 'Đất sét trắng tinh lọc, men tro thực vật, màu oxit sắt nâu',
     locationOrHouse: 'Thăng Long, Thiên Trường & các bảo tàng trong nước',
+    image: '/images/covat/gom-men-ngoc-hoa-nau-ly-tran.jpg',
+    imageAlt: 'Hiện vật gốm men thời Lý – Trần tại Bảo tàng Lịch sử Quốc gia Việt Nam',
     summary:
       'Hai dòng gốm đỉnh cao mang bản sắc riêng của Đại Việt: gốm men ngọc thanh tao mang hơi hướng thiền vị và gốm hoa nâu khắc chìm tô nâu khỏe khoắn.',
     details: [
@@ -238,6 +254,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thế kỷ XV – XIX (Lê sơ – Mạc – Lê Trung Hưng – Nguyễn)',
     material: 'Gốm hoa lam vẽ cobalt, gốm men rạn đắp nổi tam thái',
     locationOrHouse: 'Chu Đậu (Hải Dương) · Bát Tràng (Hà Nội)',
+    image: '/images/covat/gom-chu-dau-bat-trang.jpg',
+    imageAlt: 'Lư hương gốm men rạn Bát Tràng đắp nổi rồng và đĩa gốm hoa lam Chu Đậu',
     summary:
       'Gốm Chu Đậu chinh phục thương nhân Nhật Bản, Đông Nam Á, Trung Đông; còn Bát Tràng ghi dấu với dòng gốm men rạn, chân đèn và lư hương khắc minh văn.',
     details: [
@@ -264,6 +282,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thế kỷ IX – XVI',
     material: 'Gốm men ngọc, gốm hoa nâu, gốm hoa lam xuất khẩu',
     locationOrHouse: 'Bảo tàng Quốc gia Tokyo (Tokyo National Museum, Nhật Bản)',
+    image: '/images/covat/gom-dong-nam-a-bao-tang-tokyo.jpg',
+    imageAlt: 'Hiện vật gốm cổ Việt Nam thế kỷ XIII–XIV trưng bày tại Bảo tàng Quốc gia Tokyo, Nhật Bản',
     summary:
       'Giới thiệu sưu tập gốm cổ Đông Nam Á trưng bày thường xuyên tại Nhật Bản, trong đó gốm hoa lam và gốm trà đạo từ Việt Nam giữ vị trí đặc biệt.',
     details: [
@@ -288,6 +308,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Từ văn hóa Đông Sơn đến triều Nguyễn',
     material: 'Đồng, điêu khắc sa thạch Champa, gốm men, sơn thếp',
     locationOrHouse: 'Musée National des Arts Asiatiques — Guimet (Paris, Pháp)',
+    image: '/images/covat/suu-tap-viet-nam-bao-tang-guimet.jpg',
+    imageAlt: 'Không gian trưng bày nghệ thuật châu Á bên trong Bảo tàng Quốc gia Guimet, Paris',
     summary:
       'Bảo tàng Nghệ thuật Châu Á Guimet là một trong những nơi lưu giữ bộ sưu tập cổ vật Việt Nam phong phú nhất ngoài lãnh thổ Việt Nam, nổi bật với điêu khắc Champa và triển lãm "Rồng bay".',
     details: [
@@ -312,6 +334,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thế kỷ X – XIX',
     material: 'Sứ thanh hoa (Thanh – Minh), gốm Imari/Arita, gốm men ngọc Goryeo',
     locationOrHouse: 'Các bảo tàng Châu Á & Châu Âu (Topkapi, Anh, Hà Lan)',
+    image: '/images/covat/con-duong-gom-su-dong-a.jpg',
+    imageAlt: 'Bộ sưu tập gốm sứ cổ Đông Á trên tuyến giao thương hàng hải quốc tế',
     summary:
       'Góc nhìn so sánh các dòng đồ sứ ký kiểu, gốm xuất khẩu Đông Á trên tuyến hàng hải quốc tế nối từ vịnh Bắc Bộ qua Eo biển Malacca tới Trung Đông và châu Âu.',
     details: [
@@ -336,6 +360,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Giai đoạn hiện đại',
     material: 'Ấn triều Nguyễn, kim bảo, đồ ngự dụng và gốm cổ quý hiếm',
     locationOrHouse: 'Các triển lãm quốc tế & Bảo tàng tư nhân trong nước',
+    image: '/images/covat/giao-luu-hoi-huong-di-san-nuoc-ngoai.jpg',
+    imageAlt: 'Cổ vật triều Nguyễn thế kỷ XIX–XX được bảo tồn và trưng bày tại bảo tàng Việt Nam',
     summary:
       'Ghi nhận nỗ lực ngoại giao văn hóa, hợp tác số hóa tư liệu tại các bảo tàng nước ngoài và các thương vụ mua lại cổ vật quý đưa về phục vụ công chúng trong nước.',
     details: [
@@ -362,6 +388,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thị trường mỹ thuật & cổ vật quốc tế',
     material: 'Catalogue chuyên ngành · Phiên đấu giá mùa Xuân & mùa Thu',
     locationOrHouse: 'London · New York · Paris · Hong Kong · Bắc Kinh',
+    image: '/images/covat/cac-nha-dau-gia-quoc-te.jpg',
+    imageAlt: 'Không gian đấu giá mỹ thuật và cổ vật châu Á với búa gỗ và tủ trưng bày gốm sứ',
     summary:
       'Tổng hợp cơ chế vận hành, uy tín giám định và vai trò định chuẩn giá trị thị trường của các tập đoàn đấu giá nghệ thuật hàng đầu thế giới.',
     details: [
@@ -386,6 +414,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Thế kỷ XV (Khai quật 1997–1999 · Đấu giá năm 2000)',
     material: 'Gốm men trắng, gốm hoa lam, gốm men ngọc Chu Đậu',
     locationOrHouse: 'Sàn đấu giá Butterfields (San Francisco) & thị trường quốc tế',
+    image: '/images/covat/co-vat-tau-dam-hoi-an-tren-san.jpg',
+    imageAlt: 'Hiện vật gốm hoa lam và gốm nhiều màu Chu Đậu thế kỷ XV từ tàu cổ Hội An',
     summary:
       'Cột mốc đưa hàng trăm nghìn hiện vật gốm Việt vớt từ tàu đắm Cù Lao Chàm bước lên sàn đấu giá quốc tế, khẳng định giá trị thương hiệu gốm cổ Việt Nam.',
     details: [
@@ -410,6 +440,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Triều Nguyễn (1802–1945) & Các phiên đấu giá cận đại',
     material: 'Vàng, ngọc, gấm thêu, đồ sứ ký kiểu và sắc phong',
     locationOrHouse: 'Paris · Nice (Pháp) · Huế · Bắc Ninh',
+    image: '/images/covat/dau-gia-co-vat-trieu-nguyen-hoi-huong.jpg',
+    imageAlt: 'Ấn vàng và bình gốm rồng cung đình triều Nguyễn trong tủ trưng bày bảo tàng',
     summary:
       'Theo dõi các phiên đấu giá cổ vật cung đình triều Nguyễn tại châu Âu — nơi ghi dấu sự tham gia quyết liệt của Việt Nam nhằm đưa kim bảo, mũ áo và ngự dụng hồi hương.',
     details: [
@@ -434,6 +466,8 @@ export const ANTIQUE_ARTICLES: AntiqueArticleEntry[] = [
     period: 'Kinh nghiệm sưu tầm thực tế',
     material: 'Catalogue ảnh chụp chi tiết · Bảng kết quả gõ búa (Hammer Price)',
     locationOrHouse: 'Kho tư liệu covatvietnam.info & Cộng đồng sưu tầm',
+    image: '/images/covat/cam-nang-doc-catalogue-dinh-gia.jpg',
+    imageAlt: 'Kính lúp giám định và bàn nghiên cứu cổ vật truyền thống',
     summary:
       'Hướng dẫn người mới đọc thông số lô đấu giá (estimate, provenance, condition), cách dùng kết quả các phiên trước làm thước đo tham chiếu giá trị nghệ thuật và kinh tế.',
     details: [

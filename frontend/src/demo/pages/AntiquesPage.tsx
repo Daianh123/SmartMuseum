@@ -259,31 +259,38 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               return (
                 <article
                   key={item.id}
-                  className="rounded-2xl border border-[#E4E4E7] bg-white p-6 flex flex-col justify-between gap-5 shadow-xs hover:border-[#18181B]/35 transition-colors"
+                  className="group overflow-hidden rounded-2xl border border-[#E4E4E7] bg-white flex flex-col justify-between shadow-xs hover:border-[#18181B]/35 transition-colors"
                 >
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-semibold text-[#78350F]">
+                  <div>
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F4F5] border-b border-[#E4E4E7]">
+                      <img
+                        src={item.image}
+                        alt={item.imageAlt}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-[#78350F] shadow-xs">
                         {getCategoryIcon(item.categoryId)}
                         <span>{catMeta?.label}</span>
                       </span>
-                      <span className="font-mono text-[11px] text-[#475569] truncate">
-                        {item.period.split('(')[0].trim()}
-                      </span>
                     </div>
 
-                    <div className="space-y-1">
-                      <h3 className="font-serif text-xl font-semibold text-[#09090B] leading-snug">
-                        {item.title}
-                      </h3>
-                      <p className="text-xs font-medium text-[#78350F]">{item.subtitle}</p>
+                    <div className="p-6 pb-4 space-y-2.5">
+                      <div className="font-mono text-[11px] text-[#78350F] truncate">
+                        {item.period}
+                      </div>
+                      <div className="space-y-1">
+                        <h3 className="font-serif text-xl font-semibold text-[#09090B] leading-snug">
+                          {item.title}
+                        </h3>
+                        <p className="text-xs font-medium text-[#78350F]">{item.subtitle}</p>
+                      </div>
+                      <p className="text-sm text-[#475569] leading-relaxed">{item.summary}</p>
                     </div>
-
-                    <p className="text-sm text-[#475569] leading-relaxed">{item.summary}</p>
                   </div>
 
-                  <div className="space-y-3 pt-3 border-t border-[#E4E4E7]">
-                    <div className="space-y-1 text-xs text-[#475569]">
+                  <div className="px-6 pb-6 space-y-3">
+                    <div className="pt-3 border-t border-[#E4E4E7] space-y-1 text-xs text-[#475569]">
                       <div className="flex items-start gap-1.5">
                         <MapPin
                           className="w-3.5 h-3.5 text-[#78350F] shrink-0 mt-0.5"
@@ -386,6 +393,19 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 <X className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
+
+            <figure className="space-y-2">
+              <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#F4F4F5]">
+                <img
+                  src={selectedArticle.image}
+                  alt={selectedArticle.imageAlt}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <figcaption className="text-[11px] text-[#475569] italic">
+                {selectedArticle.imageAlt}
+              </figcaption>
+            </figure>
 
             <div className="grid sm:grid-cols-2 gap-3 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs">
               <div>
