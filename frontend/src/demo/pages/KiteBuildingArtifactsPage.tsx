@@ -168,7 +168,7 @@ export function KiteBuildingArtifactsPage({
                 {KITE_BUILDING_OVERVIEW.title}
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Khám phá 14 hình ảnh và hiện vật tiêu biểu từ Tòa Cánh Diều theo 5 chủ đề văn hóa Đông Nam Á, tổng hợp tư liệu từ{' '}
+                Khám phá 13 hình ảnh và hiện vật tiêu biểu từ Tòa Cánh Diều theo 5 chủ đề văn hóa Đông Nam Á, tổng hợp tư liệu từ{' '}
                 <span className="font-semibold text-[#09090B]">petrotimes.vn</span>.
               </p>
             </div>
@@ -386,12 +386,12 @@ export function KiteBuildingArtifactsPage({
               }}
               className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 text-xs font-semibold text-[#18181B] hover:border-[#18181B] shrink-0 cursor-pointer"
             >
-              <span>Xem đủ 14 ảnh &amp; hiện vật</span>
+              <span>Xem đủ 13 ảnh &amp; hiện vật</span>
             </button>
           </div>
         )}
 
-        {/* 14-Card Gallery Grid */}
+        {/* 13-Card Gallery Grid */}
         {filteredItems.length === 0 ? (
           <div className="rounded-2xl border border-[#E4E4E7] bg-white p-10 text-center space-y-3">
             <p className="text-sm text-[#475569]">
@@ -406,7 +406,7 @@ export function KiteBuildingArtifactsPage({
               }}
               className="inline-flex items-center rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
             >
-              Đặt lại bộ lọc (14 mục)
+              Đặt lại bộ lọc (13 mục)
             </button>
           </div>
         ) : (

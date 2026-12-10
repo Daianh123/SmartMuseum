@@ -446,30 +446,4 @@ export const KITE_BUILDING_ARTIFACTS: KiteArtifactItem[] = [
     sourceUrl: KITE_SOURCE_URL,
     tags: ['không gian trưng bày', 'tầng 1', '500 m2', 'tòa cánh diều', 'hiện đại'],
   },
-  {
-    id: 'cd-14-du-khach-tham-quan-bao-tang',
-    catalogCode: 'VME-CD-14',
-    themeId: 'kien-truc-khong-gian',
-    country: 'Đông Nam Á',
-    title: 'Du khách tham quan tại Bảo tàng Đông Nam Á',
-    originalCaption: 'Du khách tham quan bảo tàng',
-    location: 'Tầng 1 · Không gian trải nghiệm công chúng — Tòa Cánh Diều',
-    material: 'Hoạt động tham quan, tìm hiểu thông tin và kết nối văn hóa khu vực',
-    summary:
-      'Hình ảnh công chúng trong nước và quốc tế trải nghiệm không gian mở của Bảo tàng Đông Nam Á ngay sau khi Tòa Cánh Diều đi vào hoạt động.',
-    details: [
-      'Việc đưa Bảo tàng Đông Nam Á vào phục vụ công chúng tạo điều kiện để du khách khám phá trực quan nét tương đồng và bản sắc chung của Cộng đồng ASEAN ngay giữa lòng Thủ đô Hà Nội.',
-      'Thông qua các bảng thông tin, hiện vật gốc và không gian tương tác, người xem có thể kết nối câu chuyện văn hóa Việt Nam với các quốc gia láng giềng trong khu vực.',
-    ],
-    highlights: [
-      'Không gian mở thân thiện cho khách tham quan mọi lứa tuổi',
-      'Điểm kết nối văn hóa Việt Nam với các quốc gia Đông Nam Á',
-      'Mở cửa phục vụ thường xuyên trong khuôn viên Bảo tàng Dân tộc học',
-    ],
-    image: '/images/canh-dieu/14-du-khach-tham-quan-bao-tang.jpg',
-    imageAlt: 'Du khách tham quan tại Bảo tàng Đông Nam Á — Tòa Cánh Diều',
-    photoCredit: 'Ảnh: Nguyễn Hoan (PetroTimes)',
-    sourceUrl: KITE_SOURCE_URL,
-    tags: ['du khách', 'tham quan', 'trải nghiệm', 'bảo tàng đông nam á', 'tòa cánh diều'],
-  },
 ];

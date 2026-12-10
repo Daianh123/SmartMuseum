@@ -140,7 +140,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     onClick={() => onNavigate('hien-vat-toa-canh-dieu')}
                     className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    <span>Xem 14 ảnh &amp; Hiện vật Tòa Cánh Diều</span>
+                    <span>Xem 13 ảnh &amp; Hiện vật Tòa Cánh Diều</span>
                     <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   </button>
                 </div>
