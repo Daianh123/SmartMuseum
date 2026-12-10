@@ -36,7 +36,7 @@ export const KITE_SOURCE_URL =
   'https://petrotimes.vn/kham-pha-van-hoa-dong-nam-a-giua-long-thu-do-147705.html';
 
 export const KITE_BUILDING_OVERVIEW = {
-  title: 'Hiện vật Tòa Cánh Diều — Bảo tàng Đông Nam Á',
+  title: 'Hiện vật Tòa Cánh Diều Bảo tàng Đông Nam Á',
   subtitle: 'Khám phá văn hóa Đông Nam Á giữa lòng Thủ đô',
   sourceName: 'PetroTimes (Nguyễn Hoan)',
   sourceUrl: KITE_SOURCE_URL,
@@ -51,7 +51,7 @@ export const KITE_BUILDING_OVERVIEW = {
   introParagraphs: [
     'Nằm trong khuôn viên Bảo tàng Dân tộc học Việt Nam (Hà Nội), tòa nhà Bảo tàng Đông Nam Á mang tên “Cánh diều” được hoàn thành sau 6 năm xây dựng. Đây là công trình kiến trúc hiện đại do các chuyên gia Việt Nam và Pháp cùng góp sức, đồng thời là bảo tàng đầu tiên trong khu vực tiếp cận Đông Nam Á như một vùng địa - văn hóa thống nhất.',
     'Trên diện tích gần 500 m² tại tầng 1 của tòa nhà 4 tầng, trưng bày “Văn hóa các dân tộc Đông Nam Á” giới thiệu gần 400 hiện vật và 130 ảnh tư liệu cùng bản đồ, chú thích, bài viết và phim video theo phong cách khoa học, mỹ thuật cao.',
-    'Thông qua 5 chủ đề chính — Đồ vải, Đời sống hàng ngày, Đời sống xã hội, Nghệ thuật biểu diễn và Tôn giáo — không gian trưng bày mở ra góc nhìn gần gũi về sự đa dạng nhưng gắn kết giữa văn hóa Việt Nam và các quốc gia láng giềng ASEAN.',
+    'Thông qua 5 chủ đề chính gồm Đồ vải, Đời sống hàng ngày, Đời sống xã hội, Nghệ thuật biểu diễn và Tôn giáo, không gian trưng bày mở ra góc nhìn gần gũi về sự đa dạng nhưng gắn kết giữa văn hóa Việt Nam và các quốc gia láng giềng ASEAN.',
   ],
   quote: {
     text: 'Trưng bày Văn hóa các dân tộc Đông Nam Á là một trưng bày thường xuyên, lâu dài, giúp công chúng kết nối văn hóa Việt Nam với văn hóa của những cư dân láng giềng Đông Nam Á, nhận biết sự đa dạng cùng nét tương đồng tạo nên bản sắc chung cho khu vực.',
