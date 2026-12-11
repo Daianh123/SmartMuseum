@@ -35,7 +35,6 @@ const HEADER_NAV_IDS: VisitorPageId[] = [
   'trung-bay',
   'suu-tap',
   'co-vat',
-  'hien-vat-toa-canh-dieu',
   'tra-cuu-co-vat',
   'tham-quan',
 ];
@@ -129,19 +128,20 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               </span>
             </button>
 
-            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-3 xl:gap-4">
+            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-5">
               {HEADER_NAV_IDS.map((id) => {
                 const route = VISITOR_ROUTES.find((r) => r.id === id)!;
                 const active =
                   activePage === route.id ||
-                  (route.id === 'suu-tap' && activePage === 'hien-vat');
+                  (route.id === 'suu-tap' && activePage === 'hien-vat') ||
+                  (route.id === 'trung-bay' && activePage === 'hien-vat-toa-canh-dieu');
                 return (
                   <button
                     key={route.id}
                     type="button"
                     aria-current={active ? 'page' : undefined}
                     onClick={() => navigateToPage(route.id)}
-                    className={`relative py-2 text-xs xl:text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded ${
+                    className={`relative py-2 text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] rounded ${
                       active
                         ? 'font-semibold text-[#09090B]'
                         : 'font-medium text-[#475569] hover:text-[#09090B]'
@@ -214,10 +214,11 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#E4E4E7] bg-white px-4 py-4 space-y-1.5">
-            {VISITOR_ROUTES.map((route) => {
+            {VISITOR_ROUTES.filter((r) => r.id !== 'hien-vat-toa-canh-dieu').map((route) => {
               const active =
                 activePage === route.id ||
-                (route.id === 'suu-tap' && activePage === 'hien-vat');
+                (route.id === 'suu-tap' && activePage === 'hien-vat') ||
+                (route.id === 'trung-bay' && activePage === 'hien-vat-toa-canh-dieu');
               return (
                 <button
                   key={route.id}

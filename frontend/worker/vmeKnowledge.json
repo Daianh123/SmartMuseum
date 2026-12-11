@@ -2504,10 +2504,10 @@
         "id": "hien-vat-toa-canh-dieu",
         "name": "Chuyên trang Hiện vật Tòa Cánh Diều (Bảo tàng Đông Nam Á)",
         "route": "#/hien-vat-toa-canh-dieu",
-        "menu_label": "Hiện vật Tòa Cánh Diều",
+        "menu_label": "Trưng bày → Tòa Cánh Diều → Hiện vật Tòa Cánh Diều",
         "purpose": "Giới thiệu 13 hình ảnh và hiện vật tiêu biểu tại tầng 1 Tòa nhà Cánh diều (Bảo tàng Đông Nam Á, không gian gần 500 m², gần 400 hiện vật và 130 ảnh tư liệu), tổng hợp từ PetroTimes.",
         "steps": [
-          "Nhấn mục 'Hiện vật Tòa Cánh Diều' trên thanh menu (hoặc từ tab Tòa Cánh Diều trong trang Trưng bày).",
+          "Vào mục 'Trưng bày' (#/trung-bay) trên thanh menu, chọn tab 'Tòa Cánh Diều', rồi nhấn nút 'Xem 13 ảnh & Hiện vật Tòa Cánh Diều'.",
           "Lọc theo 5 chủ đề trưng bày (Tôn giáo, Nghệ thuật biểu diễn, Đời sống xã hội, Đời sống hàng ngày, Đồ vải & Trang phục) cùng Kiến trúc & Không gian, hoặc lọc theo quốc gia ASEAN (Myanmar, Philippines, Singapore, Lào, Campuchia, Indonesia, Thái Lan, Malaysia).",
           "Nhấn 'Xem ảnh & chi tiết' trên từng thẻ để mở hộp thoại phóng lớn ảnh, chuyển qua lại giữa 13 ảnh tư liệu và đọc chú thích gốc cùng mô tả văn hóa."
         ],
