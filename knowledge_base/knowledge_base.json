@@ -3,7 +3,7 @@
     "version": "2.2.0",
     "title": "SmartMuseum Knowledge Base — Bảo tàng Dân tộc học Việt Nam",
     "source": "vme.org.vn + custom_faqs.json + website_guide_knowledge.json + SmartMuseum 246-class Vision Mapping",
-    "generated_at_utc": "2026-12-11T08:21:19.959738+00:00",
+    "generated_at_utc": "2026-12-12T11:44:47.774516+00:00",
     "counts": {
       "vme_artifacts": 17,
       "vme_artifacts_with_vision_class": 16,
@@ -285,8 +285,8 @@
       "subtitle": "Các dân tộc Đông Nam Á & Thế giới",
       "area_label": "Hơn 300 m² tầng 2 • 4 chuyên đề quốc tế",
       "summary": "Mở rộng đối thoại văn hóa từ không gian Đông Nam Á sang châu Á và 4 châu lục, giới thiệu các bộ sưu tập quý do học giả quốc tế và Việt Nam hiến tặng, giúp du khách đặt văn hóa 54 dân tộc Việt Nam trong dòng chảy nhân loại.",
-      "image": "/images/artifacts-editorial.jpg",
-      "image_alt": "Hiện vật di sản Đông Nam Á và sưu tập trưng bày chuyên đề tại Tòa Cánh Diều",
+      "image": "/images/canh-dieu/01-toa-nha-canh-dieu.jpg",
+      "image_alt": "Tòa nhà \"Cánh diều\" Bảo tàng Đông Nam Á trong khuôn viên Bảo tàng Dân tộc học · Ảnh: PetroTimes (Nguyễn Hoan)",
       "highlights": [
         "Văn hóa Đông Nam Á: 11 quốc gia theo 5 dòng ngôn ngữ khu vực",
         "Một thoáng châu Á: 560 hiện vật do GS. Kaneko Kazushige (Nhật Bản) hiến tặng năm 2005",
