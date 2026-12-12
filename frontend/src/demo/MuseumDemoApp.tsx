@@ -2,9 +2,11 @@ import { useCallback, useEffect, useState } from 'react';
 import { Landmark, Lock, MapPin, Menu, Phone, Ticket, X } from 'lucide-react';
 import { GlobalChatbotWidget } from './GlobalChatbotWidget';
 import { AntiquesPage } from './pages/AntiquesPage';
+import { ArchitectureGardenPage } from './pages/ArchitectureGardenPage';
 import { ArtifactDetailPage } from './pages/ArtifactDetailPage';
 import { ArtifactLookupPage } from './pages/ArtifactLookupPage';
 import { BookingPage } from './pages/BookingPage';
+import { BronzeDrumBuildingPage } from './pages/BronzeDrumBuildingPage';
 import { CollectionPage } from './pages/CollectionPage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
 import { HomePage } from './pages/HomePage';
@@ -134,7 +136,10 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                 const active =
                   activePage === route.id ||
                   (route.id === 'suu-tap' && activePage === 'hien-vat') ||
-                  (route.id === 'trung-bay' && activePage === 'hien-vat-toa-canh-dieu');
+                  (route.id === 'trung-bay' &&
+                    (activePage === 'hien-vat-toa-canh-dieu' ||
+                      activePage === 'toa-trong-dong' ||
+                      activePage === 'vuon-kien-truc'));
                 return (
                   <button
                     key={route.id}
@@ -214,11 +219,19 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
         {/* Mobile Drawer */}
         {mobileMenuOpen && (
           <div className="lg:hidden border-t border-[#E4E4E7] bg-white px-4 py-4 space-y-1.5">
-            {VISITOR_ROUTES.filter((r) => r.id !== 'hien-vat-toa-canh-dieu').map((route) => {
+            {VISITOR_ROUTES.filter(
+              (r) =>
+                r.id !== 'hien-vat-toa-canh-dieu' &&
+                r.id !== 'toa-trong-dong' &&
+                r.id !== 'vuon-kien-truc'
+            ).map((route) => {
               const active =
                 activePage === route.id ||
                 (route.id === 'suu-tap' && activePage === 'hien-vat') ||
-                (route.id === 'trung-bay' && activePage === 'hien-vat-toa-canh-dieu');
+                (route.id === 'trung-bay' &&
+                  (activePage === 'hien-vat-toa-canh-dieu' ||
+                    activePage === 'toa-trong-dong' ||
+                    activePage === 'vuon-kien-truc'));
               return (
                 <button
                   key={route.id}
@@ -248,6 +261,18 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
           />
         )}
         {activePage === 'trung-bay' && <ExhibitionPage onNavigate={navigateToPage} />}
+        {activePage === 'toa-trong-dong' && (
+          <BronzeDrumBuildingPage
+            onNavigate={navigateToPage}
+            onOpenChatbot={() => setChatbotOpen(true)}
+          />
+        )}
+        {activePage === 'vuon-kien-truc' && (
+          <ArchitectureGardenPage
+            onNavigate={navigateToPage}
+            onOpenChatbot={() => setChatbotOpen(true)}
+          />
+        )}
         {activePage === 'suu-tap' && (
           <CollectionPage
             onNavigate={navigateToPage}
@@ -339,7 +364,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
 
           <div className="mt-10 pt-6 pb-12 sm:pb-0 sm:pr-52 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
             <span>© Bảo tàng Dân tộc học Việt Nam</span>
-            <span>Thông tin tham khảo từ vme.org.vn, covatvietnam.info &amp; petrotimes.vn</span>
+            <span>Thông tin tham khảo từ vme.org.vn, covatvietnam.info, petrotimes.vn &amp; notes.vn</span>
           </div>
         </div>
       </footer>

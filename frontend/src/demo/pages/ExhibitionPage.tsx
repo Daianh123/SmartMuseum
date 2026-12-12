@@ -133,6 +133,18 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                   </div>
                 ))}
               </div>
+              {activeSpace.id === 'trong-dong' && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('toa-trong-dong')}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    <span>Khám phá Kiến trúc Tòa Trống Đồng (15 ảnh &amp; Sơ đồ)</span>
+                    <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
               {activeSpace.id === 'canh-dieu' && (
                 <div className="pt-2">
                   <button
@@ -141,6 +153,18 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <span>Xem 13 ảnh &amp; Hiện vật Tòa Cánh Diều</span>
+                    <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+              {activeSpace.id === 'vuon-kien-truc' && (
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('vuon-kien-truc')}
+                    className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
+                  >
+                    <span>Khám phá Vườn Kiến trúc Dân gian (9 ảnh &amp; 10 ngôi nhà)</span>
                     <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   </button>
                 </div>

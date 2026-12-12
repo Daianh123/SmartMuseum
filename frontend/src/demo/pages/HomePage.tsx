@@ -163,7 +163,15 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 <div className="px-6 pb-6">
                   <button
                     type="button"
-                    onClick={() => onNavigate('trung-bay')}
+                    onClick={() => {
+                      const target: VisitorPageId =
+                        space.id === 'trong-dong'
+                          ? 'toa-trong-dong'
+                          : space.id === 'canh-dieu'
+                          ? 'hien-vat-toa-canh-dieu'
+                          : 'vuon-kien-truc';
+                      onNavigate(target);
+                    }}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18181B] hover:text-[#78350F] cursor-pointer"
                   >
                     Khám phá phân khu

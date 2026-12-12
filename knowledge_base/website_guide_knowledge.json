@@ -73,6 +73,31 @@
       "tips": "Tại đây bạn có thể gõ tên quốc gia hoặc hiện vật như 'Myanmar', 'Koran', 'lá cọ', 'trầu cau' để lọc nhanh ngay tức thì."
     },
     {
+      "id": "toa-trong-dong",
+      "name": "Chuyên trang Kiến trúc Tòa Trống Đồng",
+      "route": "#/toa-trong-dong",
+      "menu_label": "Trưng bày → Tòa Trống Đồng",
+      "purpose": "Giới thiệu kiến trúc khối nhà cong hình trống đồng Đông Sơn của KTS Hà Đức Lịnh (khai trương 12/11/1997), sơ đồ tham quan 2 tầng, cầu thang xoắn, thông tầng tròn, mục nhỏ hợp tác trưng bày cùng chuyên gia Pháp (CNRS, Musée de l'Homme, Véronique Dollfus) và 15 ảnh tư liệu từ notes.vn.",
+      "steps": [
+        "Từ Trang chủ nhấn 'Khám phá phân khu' trên thẻ Tòa Trống Đồng, hoặc vào 'Trưng bày' (#/trung-bay) → chọn tab 'Tòa Trống Đồng' → nhấn 'Khám phá Kiến trúc Tòa Trống Đồng (15 ảnh & Sơ đồ)'.",
+        "Xem sơ đồ tham quan Tầng 1 và Tầng 2, phần kiến trúc cầu thang xoắn và mục nhỏ 'Trưng bày cùng các chuyên gia Pháp'.",
+        "Lọc 15 ảnh theo 5 nhóm hoặc bấm vào từng ảnh để mở hộp thoại xem ảnh lớn."
+      ],
+      "tips": "Mục 'Trưng bày cùng các chuyên gia Pháp' nằm ngay bên trong trang Tòa Trống Đồng, kèm ảnh xe đạp chở đó, lễ Lẩu then người Tày và tủ kính âm tường."
+    },
+    {
+      "id": "vuon-kien-truc",
+      "name": "Chuyên trang Vườn Kiến trúc Dân gian",
+      "route": "#/vuon-kien-truc",
+      "menu_label": "Trưng bày → Vườn Kiến trúc",
+      "purpose": "Khám phá không gian trưng bày ngoài trời rộng gần 2 ha (hình thành 1998–2006) với 10 công trình dân gian của 10 dân tộc Việt Nam: Nhà dài Ê Đê (42,5 m), Nhà rông Ba Na (làng Kon Rbàng), kiến trúc tường đất kê đá của Nhà người Chăm và 9 ảnh tư liệu từ notes.vn.",
+      "steps": [
+        "Từ Trang chủ nhấn 'Khám phá phân khu' trên thẻ Vườn Kiến trúc Dân gian, hoặc vào 'Trưng bày' (#/trung-bay) → chọn tab 'Vườn Kiến trúc Dân gian' → nhấn 'Khám phá Vườn Kiến trúc Dân gian (9 ảnh & 10 ngôi nhà)'.",
+        "Lọc 9 ảnh theo Nhà dài & Nhà rông, Kiến trúc Nhà người Chăm (6 góc ảnh) hoặc Không gian Vườn."
+      ],
+      "tips": "Từ Tòa Trống Đồng ra vườn có các lối dạo mở giúp bạn tự chọn lộ trình tham quan ngoài trời."
+    },
+    {
       "id": "hien-vat",
       "name": "Trang Chi tiết Hiện vật",
       "route": "#/hien-vat/<id>",
@@ -153,9 +178,9 @@
       "question_vi": "Trang web của Bảo tàng có những chức năng gì cho khách tham quan?",
       "question_en": "What features does the Museum website offer for visitors?",
       "question_fr": "Quelles fonctionnalités le site web du Musée propose-t-il aux visiteurs ?",
-      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)**: khám phá 3 phân khu (Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc) và 5 ngữ hệ; (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật (nguồn covatvietnam.info); (4) **Hiện vật Tòa Cánh Diều (`#/hien-vat-toa-canh-dieu`)**: xem 13 ảnh và hiện vật văn hóa Đông Nam Á tại Bảo tàng Đông Nam Á; (5) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (6) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (7) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (8) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
-      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) for the 3 museum zones and 5 language families; (2) Collection (`#/suu-tap`) to search 17 featured artifacts; (3) Antiques (`#/co-vat`); (4) Kite Building Artifacts (`#/hien-vat-toa-canh-dieu`) showcasing 13 Southeast Asian cultural photos and objects; (5) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (6) Booking (`#/dat-ve`) for online tickets & QR pass; (7) Visit Info (`#/tham-quan`); and (8) the Museum Assistant widget (bottom-right) supporting text, voice, image queries, and VI / EN / FR languages.",
-      "answer_fr": "Le site web du Musée propose aux visiteurs : (1) Expositions (`#/trung-bay`) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat`) ; (4) Objets du Bâtiment Cerf-Volant (`#/hien-vat-toa-canh-dieu`, 13 photos d'Asie du Sud-Est) ; (5) Identification par photo (`#/tra-cuu-co-vat`) ; (6) Billetterie QR (`#/dat-ve`) ; (7) Informations pratiques (`#/tham-quan`) ; et (8) l'Assistant du Musée (texte, voix, photo en VI / EN / FR).",
+      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)** cùng 3 chuyên trang phân khu chi tiết (**Tòa Trống Đồng `#/toa-trong-dong`** gồm mục nhỏ *Trưng bày cùng các chuyên gia Pháp*, **Hiện vật Tòa Cánh Diều `#/hien-vat-toa-canh-dieu`** với 13 ảnh Đông Nam Á, và **Vườn Kiến trúc `#/vuon-kien-truc`** với 9 ảnh & 10 ngôi nhà truyền thống); (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục cổ vật; (4) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (5) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (6) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (7) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
+      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) plus 3 dedicated gallery subpages (**Bronze Drum Building `#/toa-trong-dong`** including the French Experts cooperation subsection, **Kite Building Artifacts `#/hien-vat-toa-canh-dieu`** with 13 ASEAN photos, and **Architecture Garden `#/vuon-kien-truc`** with 9 photos); (2) Collection (`#/suu-tap`); (3) Antiques (`#/co-vat`); (4) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (5) Booking (`#/dat-ve`); (6) Visit Info (`#/tham-quan`); and (7) Museum Assistant (text, voice, photo, VI/EN/FR).",
+      "answer_fr": "Le site web du Musée propose : (1) Expositions (`#/trung-bay`) avec 3 pages détaillées (**Bâtiment Tambour de Bronze `#/toa-trong-dong`** et coopération française, **Objets du Cerf-Volant `#/hien-vat-toa-canh-dieu`**, **Jardin d'Architecture `#/vuon-kien-truc`**) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat`) ; (4) Identification par photo (`#/tra-cuu-co-vat`) ; (5) Billetterie QR (`#/dat-ve`) ; (6) Informations pratiques (`#/tham-quan`) ; et (7) Assistant du Musée.",
       "related_entity_ids": [],
       "tags": [
         "trang web",
@@ -392,6 +417,51 @@
         "xa xe sợi",
         "vải thổ cẩm",
         "petrotimes"
+      ]
+    },
+    {
+      "id": "faq-web-bronze-drum-building",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Trang Tòa Trống Đồng (#/toa-trong-dong) và mục Trưng bày cùng các chuyên gia Pháp giới thiệu những gì?",
+      "question_en": "What is featured on the Bronze Drum Building page (#/toa-trong-dong) and the French Experts subsection?",
+      "question_fr": "Que présente la page du Bâtiment Tambour de Bronze (#/toa-trong-dong) et la rubrique dédiée aux experts français ?",
+      "answer_vi": "Chuyên trang **Tòa Trống Đồng (`#/toa-trong-dong`)** (mở từ Trang chủ hoặc **Trưng bày → Tòa Trống Đồng**) giới thiệu chi tiết khối nhà cong do KTS Hà Đức Lịnh thiết kế (khai trương 12/11/1997, diện tích trưng bày ~2.000 m²): sơ đồ tham quan 2 tầng hình rẻ quạt, hai cầu thang xoắn lát đá mài đỏ nâu, khoảng thông tầng tròn, giải pháp chiếu sáng tự nhiên và **15 ảnh tư liệu**.\nBên trong có mục nhỏ **Trưng bày cùng các chuyên gia Pháp**: hợp tác với CNRS và Musée de l’Homme từ năm 1992 (Christine Hemmet, KTS Véronique Dollfus thiết kế trưng bày, ~1/3 kinh phí 3 triệu USD do phía Pháp đóng góp), chú thích 3 ngôn ngữ Việt – Pháp – Anh cùng các hiện vật đời sống như xe đạp chở đó của ông Phạm Đăng Úy và cảnh lễ Lẩu then của người Tày.",
+      "answer_en": "The **Bronze Drum Building (`#/toa-trong-dong`)** subpage (accessible via Home or **Exhibitions → Bronze Drum Building**) showcases architect Ha Duc Linh's drum-inspired curved building (opened Nov 12, 1997, ~2,000 m²), 1st/2nd-floor fan-shaped maps, twin spiral staircases, and 15 curated archival photos. Inside is the nested **Exhibition with French Experts** subsection highlighting the 1992 CNRS / Musée de l'Homme collaboration (Christine Hemmet, Véronique Dollfus), trilingual VI/FR/EN labels, and everyday exhibits.",
+      "answer_fr": "La page **Bâtiment Tambour de Bronze (`#/toa-trong-dong`)** présente l'architecture conçue par Hà Đức Lịnh (inaugurée en 1997, ~2 000 m²), les plans des deux niveaux, les escaliers en colimaçon et 15 photos, dont la sous-section consacrée à la coopération avec les experts français du CNRS et du Musée de l'Homme.",
+      "related_entity_ids": [],
+      "tags": [
+        "tòa trống đồng",
+        "kiến trúc tòa trống đồng",
+        "hà đức lịnh",
+        "chuyên gia pháp",
+        "trưng bày cùng các chuyên gia pháp",
+        "veronique dollfus",
+        "christine hemmet",
+        "cầu thang xoắn",
+        "sơ đồ tầng 1",
+        "sơ đồ tầng 2",
+        "notes.vn"
+      ]
+    },
+    {
+      "id": "faq-web-architecture-garden",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Trang Vườn Kiến trúc (#/vuon-kien-truc) có những công trình và hình ảnh nào?",
+      "question_en": "What structures and photos are featured on the Architecture Garden page (#/vuon-kien-truc)?",
+      "question_fr": "Quelles maisons et photographies figurent sur la page du Jardin d'Architecture (#/vuon-kien-truc) ?",
+      "answer_vi": "Chuyên trang **Vườn Kiến trúc Dân gian (`#/vuon-kien-truc`)** (mở từ Trang chủ hoặc **Trưng bày → Vườn Kiến trúc Dân gian**) giới thiệu khu vườn rộng khoảng 2 ha (hình thành 1998–2006) quy tụ 10 ngôi nhà truyền thống của 10 dân tộc Việt Nam cùng **9 ảnh tư liệu**:\n• **Nhà dài Ê Đê** (dựng năm 2000, dài 42,5 m, rộng 6 m, nguyên mẫu nhà bà H’Đách Êban ở buôn Ky).\n• **Nhà rông Ba Na** (dựng năm 2003 theo nguyên mẫu làng Kon Rbàng, Quảng Ngãi).\n• **Kiến trúc Nhà người Chăm** với 6 góc khảo sát tường đất dày kê đá tảng, hiên song gỗ đứng và kết cấu mái ngói.\n• Cùng nhà mồ Gia Rai, nhà Dao, Hmông, Khơ-me, Tày, Giáy, Cơ-tu và Hà Nhì.",
+      "answer_en": "The **Folk Architecture Garden (`#/vuon-kien-truc`)** subpage introduces the 2-hectare outdoor exhibition (1998–2006) featuring 10 traditional ethnic houses and 9 curated archival photos: E De Longhouse (42.5 m), Ba Na Communal House (Kon Rbang prototype), 6 architectural studies of the Cham house, and outdoor sketching views.",
+      "answer_fr": "La page **Jardin d'Architecture (`#/vuon-kien-truc`)** présente l'espace de 2 hectares (1998–2006) réunissant 10 maisons traditionnelles et 9 photographies, dont la maison longue Ê Đê, la maison commune Ba Na et l'architecture Chăm.",
+      "related_entity_ids": [],
+      "tags": [
+        "vườn kiến trúc",
+        "vườn kiến trúc dân gian",
+        "nhà dài ê đê",
+        "nhà rông ba na",
+        "nhà người chăm",
+        "nhà chăm",
+        "10 ngôi nhà",
+        "notes.vn"
       ]
     }
   ]

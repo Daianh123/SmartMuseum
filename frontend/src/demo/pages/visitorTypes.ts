@@ -1,6 +1,8 @@
 export type VisitorPageId =
   | 'home'
   | 'trung-bay'
+  | 'toa-trong-dong'
+  | 'vuon-kien-truc'
   | 'suu-tap'
   | 'co-vat'
   | 'hien-vat-toa-canh-dieu'
@@ -19,6 +21,18 @@ export interface VisitorRouteMeta {
 export const VISITOR_ROUTES: VisitorRouteMeta[] = [
   { id: 'home', hash: '#/', label: 'Trang chủ', pageTitle: 'Trang chủ' },
   { id: 'trung-bay', hash: '#/trung-bay', label: 'Trưng bày', pageTitle: 'Không gian Trưng bày' },
+  {
+    id: 'toa-trong-dong',
+    hash: '#/toa-trong-dong',
+    label: 'Tòa Trống Đồng',
+    pageTitle: 'Kiến trúc Tòa Trống Đồng',
+  },
+  {
+    id: 'vuon-kien-truc',
+    hash: '#/vuon-kien-truc',
+    label: 'Vườn Kiến trúc',
+    pageTitle: 'Vườn Kiến trúc Dân gian',
+  },
   { id: 'suu-tap', hash: '#/suu-tap', label: 'Sưu tập', pageTitle: 'Sưu tập Hiện vật' },
   { id: 'co-vat', hash: '#/co-vat', label: 'Cổ vật', pageTitle: 'Cổ vật & Bảo vật' },
   {
