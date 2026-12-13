@@ -8,6 +8,7 @@ import {
   HelpCircle,
   Loader2,
   MessageSquare,
+  Network,
   RotateCcw,
   Sparkles,
   Upload,
@@ -25,6 +26,7 @@ interface ArtifactLookupPageProps {
   onNavigate: (page: VisitorPageId) => void;
   onSelectArtifact: (artifact: MuseumArtifact) => void;
   onAskChatbotAboutArtifact: (artifact: MuseumArtifact) => void;
+  onOpenKnowledgeGraph?: (nodeId: string) => void;
 }
 
 export type ConfidenceTier = 'high' | 'suggest_similar' | 'low';
@@ -85,6 +87,7 @@ export function ArtifactLookupPage({
   onNavigate,
   onSelectArtifact,
   onAskChatbotAboutArtifact,
+  onOpenKnowledgeGraph,
 }: ArtifactLookupPageProps) {
   const [selectedScan, setSelectedScan] = useState<SampleVisionScan>(SAMPLE_VISION_SCANS[0]);
   const [customPhoto, setCustomPhoto] = useState<{ name: string; url: string } | null>(null);
@@ -577,6 +580,18 @@ export function ArtifactLookupPage({
                 >
                   <MessageSquare className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   Hỏi Trợ lý về cổ vật này
+                </button>
+              )}
+              {onOpenKnowledgeGraph && (matchedArtifact || top1?.artifact_id) && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onOpenKnowledgeGraph(top1?.artifact_id ?? matchedArtifact!.id)
+                  }
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#C59B27] bg-[#FEF9E7] px-4 py-2.5 text-xs font-semibold text-[#1F2421] hover:bg-[#C59B27]/20 transition-colors cursor-pointer"
+                >
+                  <Network className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
+                  Hỏi GraphRAG
                 </button>
               )}
             </div>

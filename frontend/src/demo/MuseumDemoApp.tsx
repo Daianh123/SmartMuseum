@@ -11,25 +11,46 @@ import { CollectionPage } from './pages/CollectionPage';
 import { ExhibitionPage } from './pages/ExhibitionPage';
 import { HomePage } from './pages/HomePage';
 import { KiteBuildingArtifactsPage } from './pages/KiteBuildingArtifactsPage';
+import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
 import { VisitInfoPage } from './pages/VisitInfoPage';
 import { VISITOR_ROUTES, type VisitorPageId } from './pages/visitorTypes';
 import { ARTIFACTS_COLLECTION, VME_INFO, type MuseumArtifact } from './vmeData';
 
-function resolveVisitorRouteFromHash(): { page: VisitorPageId; artifactId: string | null } {
-  if (typeof window === 'undefined') return { page: 'home', artifactId: null };
+function resolveVisitorRouteFromHash(): {
+  page: VisitorPageId;
+  artifactId: string | null;
+  graphNodeId: string | null;
+} {
+  if (typeof window === 'undefined') {
+    return { page: 'home', artifactId: null, graphNodeId: null };
+  }
   const rawHash = window.location.hash.replace(/^#/, '');
-  if (rawHash.startsWith('/hien-vat/')) {
-    const id = rawHash.slice('/hien-vat/'.length).split('?')[0].replace(/\/+$/, '');
+  const [hashPath, hashQuery = ''] = rawHash.split('?');
+
+  if (
+    window.location.pathname.startsWith('/knowledge-graph') ||
+    hashPath.startsWith('/knowledge-graph')
+  ) {
+    const params = new URLSearchParams(hashQuery || window.location.search);
+    return {
+      page: 'knowledge-graph',
+      artifactId: null,
+      graphNodeId: params.get('node'),
+    };
+  }
+
+  if (hashPath.startsWith('/hien-vat/')) {
+    const id = hashPath.slice('/hien-vat/'.length).replace(/\/+$/, '');
     if (ARTIFACTS_COLLECTION.some((a) => a.id === id)) {
-      return { page: 'hien-vat', artifactId: id };
+      return { page: 'hien-vat', artifactId: id, graphNodeId: null };
     }
-    return { page: 'suu-tap', artifactId: null };
+    return { page: 'suu-tap', artifactId: null, graphNodeId: null };
   }
   const matched = VISITOR_ROUTES.find((r) => {
     const cleanTarget = r.hash.replace(/^#/, '');
-    return rawHash === cleanTarget || (r.id !== 'home' && rawHash.startsWith(cleanTarget));
+    return hashPath === cleanTarget || (r.id !== 'home' && hashPath.startsWith(cleanTarget));
   });
-  return { page: matched?.id ?? 'home', artifactId: null };
+  return { page: matched?.id ?? 'home', artifactId: null, graphNodeId: null };
 }
 
 const HEADER_NAV_IDS: VisitorPageId[] = [
@@ -38,6 +59,7 @@ const HEADER_NAV_IDS: VisitorPageId[] = [
   'suu-tap',
   'co-vat',
   'tra-cuu-co-vat',
+  'knowledge-graph',
   'tham-quan',
 ];
 
@@ -89,19 +111,33 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
   const navigateToPage = useCallback((page: VisitorPageId) => {
     const target = VISITOR_ROUTES.find((r) => r.id === page) ?? VISITOR_ROUTES[0];
     window.location.hash = target.hash;
-    setRouteState({ page: target.id, artifactId: null });
+    setRouteState({ page: target.id, artifactId: null, graphNodeId: null });
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const navigateToArtifact = useCallback((artifact: MuseumArtifact) => {
     window.location.hash = `#/hien-vat/${artifact.id}`;
-    setRouteState({ page: 'hien-vat', artifactId: artifact.id });
+    setRouteState({ page: 'hien-vat', artifactId: artifact.id, graphNodeId: null });
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  const navigateToKnowledgeGraph = useCallback((nodeId?: string) => {
+    window.location.hash = nodeId
+      ? `#/knowledge-graph?node=${encodeURIComponent(nodeId)}`
+      : '#/knowledge-graph';
+    setRouteState({ page: 'knowledge-graph', artifactId: null, graphNodeId: nodeId ?? null });
     setMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   const handleAskChatbotAboutArtifact = useCallback((artifact: MuseumArtifact) => {
+    setChatbotArtifact(artifact);
+    setChatbotOpen(true);
+  }, []);
+
+  const handleOpenChatbotFromGraph = useCallback((artifact: MuseumArtifact | null) => {
     setChatbotArtifact(artifact);
     setChatbotOpen(true);
   }, []);
@@ -130,7 +166,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               </span>
             </button>
 
-            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-5">
+            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-4 xl:gap-5">
               {HEADER_NAV_IDS.map((id) => {
                 const route = VISITOR_ROUTES.find((r) => r.id === id)!;
                 const active =
@@ -297,6 +333,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             onNavigate={navigateToPage}
             onSelectArtifact={navigateToArtifact}
             onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
+            onOpenKnowledgeGraph={navigateToKnowledgeGraph}
           />
         )}
         {activePage === 'tra-cuu-co-vat' && (
@@ -304,6 +341,16 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             onNavigate={navigateToPage}
             onSelectArtifact={navigateToArtifact}
             onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
+            onOpenKnowledgeGraph={navigateToKnowledgeGraph}
+          />
+        )}
+        {activePage === 'knowledge-graph' && (
+          <KnowledgeGraphPage
+            key={routeState.graphNodeId ?? 'default'}
+            initialNodeParam={routeState.graphNodeId}
+            onNavigate={navigateToPage}
+            onSelectArtifact={navigateToArtifact}
+            onOpenChatbotWithArtifact={handleOpenChatbotFromGraph}
           />
         )}
         {activePage === 'dat-ve' && <BookingPage onNavigate={navigateToPage} />}
