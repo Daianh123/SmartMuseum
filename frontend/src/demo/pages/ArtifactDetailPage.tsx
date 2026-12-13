@@ -8,6 +8,7 @@ import {
   Layers,
   MapPin,
   MessageSquare,
+  Network,
   ShieldCheck,
   UserCheck,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ interface ArtifactDetailPageProps {
   onNavigate: (page: VisitorPageId) => void;
   onSelectArtifact: (artifact: MuseumArtifact) => void;
   onAskChatbotAboutArtifact: (artifact: MuseumArtifact) => void;
+  onOpenKnowledgeGraph?: (nodeId: string) => void;
 }
 
 export function ArtifactDetailPage({
@@ -26,6 +28,7 @@ export function ArtifactDetailPage({
   onNavigate,
   onSelectArtifact,
   onAskChatbotAboutArtifact,
+  onOpenKnowledgeGraph,
 }: ArtifactDetailPageProps) {
   const images = artifact.galleryImages.length > 0 ? artifact.galleryImages : [artifact.image];
   const [activeImage, setActiveImage] = useState<string>(images[0]);
@@ -200,6 +203,17 @@ export function ArtifactDetailPage({
                 <MessageSquare className="w-4 h-4 text-amber-300" aria-hidden="true" />
                 Hỏi Trợ lý Bảo tàng về hiện vật này
               </button>
+
+              {onOpenKnowledgeGraph && (
+                <button
+                  type="button"
+                  onClick={() => onOpenKnowledgeGraph(artifact.id)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-[#C59B27] bg-[#FEF9E7] px-4 py-3 text-xs font-semibold text-[#1F2421] hover:bg-[#C59B27]/20 transition-colors cursor-pointer"
+                >
+                  <Network className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
+                  Xem trên Đồ thị Tri thức
+                </button>
+              )}
 
               <a
                 href={artifact.sourceUrl}

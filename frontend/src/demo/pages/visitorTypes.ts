@@ -8,6 +8,7 @@ export type VisitorPageId =
   | 'hien-vat-toa-canh-dieu'
   | 'hien-vat'
   | 'tra-cuu-co-vat'
+  | 'knowledge-graph'
   | 'dat-ve'
   | 'tham-quan';
 
@@ -46,6 +47,12 @@ export const VISITOR_ROUTES: VisitorRouteMeta[] = [
     hash: '#/tra-cuu-co-vat',
     label: 'Tra cứu Cổ vật',
     pageTitle: 'Tra cứu Cổ vật qua Ảnh',
+  },
+  {
+    id: 'knowledge-graph',
+    hash: '#/knowledge-graph',
+    label: 'Đồ thị Tri thức',
+    pageTitle: 'Đồ thị Tri thức',
   },
   { id: 'dat-ve', hash: '#/dat-ve', label: 'Đặt vé', pageTitle: 'Đặt vé Tham quan' },
   { id: 'tham-quan', hash: '#/tham-quan', label: 'Tham quan', pageTitle: 'Thông tin Tham quan' },
