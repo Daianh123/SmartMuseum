@@ -1129,15 +1129,18 @@ function computeTicketEstimate(
 }
 
 function findArtifactsByLanguageFamily(normQ: string): { label: string; artifacts: ArtifactEntry[] } | null {
+  const cleanQ = normQ.replace(/[-–—/·,]+/g, ' ').replace(/\s+/g, ' ');
   const familyMatchers: Array<{ label: string; triggers: string[]; matchArtifact: (a: ArtifactEntry) => boolean }> = [
     {
       label: 'Nhóm ngôn ngữ Môn – Khơ-me (Ngữ hệ Nam Á)',
-      triggers: ['mon kho me', 'mon-kho-me', 'mon khmer', 'nhom mon'],
+      triggers: ['mon kho me', 'mon khmer', 'nhom mon'],
       matchArtifact: (a) => {
-        const lf = normalizeVi(a.language_family);
-        const eg = normalizeVi(a.ethnic_group);
+        const lf = normalizeVi(a.language_family).replace(/[-–—/·,]+/g, ' ');
+        const eg = normalizeVi(a.ethnic_group).replace(/[-–—/·,]+/g, ' ');
         return (
-          lf.includes('mon') ||
+          lf.includes('mon kho me') ||
+          lf.includes('mon khmer') ||
+          hasWholePhrase(lf, 'mon') ||
           ['kho me', 'khmer', 'co tu', 'ba na', 'gie trieng', 'bru', 'brau'].some((g) => eg.includes(g))
         );
       },
@@ -1154,7 +1157,7 @@ function findArtifactsByLanguageFamily(normQ: string): { label: string; artifact
     },
     {
       label: 'Ngữ hệ Hmông – Dao',
-      triggers: ['ngu he hmong dao', 'nhom hmong dao', 'hmong - dao'],
+      triggers: ['ngu he hmong dao', 'nhom hmong dao', 'hmong dao'],
       matchArtifact: (a) => normalizeVi(a.language_family).includes('hmong'),
     },
     {
@@ -1170,7 +1173,7 @@ function findArtifactsByLanguageFamily(normQ: string): { label: string; artifact
   ];
 
   for (const m of familyMatchers) {
-    if (m.triggers.some((t) => normQ.includes(t))) {
+    if (m.triggers.some((t) => cleanQ.includes(t))) {
       const hits = KB.artifacts.filter(m.matchArtifact);
       if (hits.length > 0) return { label: m.label, artifacts: hits };
     }
@@ -1246,7 +1249,7 @@ function buildGroundedContext(
     matchedFaqs[0]?.category === 'Hướng dẫn sử dụng Website' ||
     websiteGuidePhrases.some((p) => normQ.includes(p));
 
-  if (langFamilyHit && askingList && !isWebsiteGuideQuery && !calc) {
+  if (langFamilyHit && askingList && !calc) {
     intent = 'language_family_query';
     activeArtifactId = langFamilyHit.artifacts[0].id;
     langFamilyHit.artifacts.slice(0, 4).forEach((a) => relatedCards.push(formatArtifactCard(a)));
@@ -1365,8 +1368,8 @@ function buildGroundedContext(
     const tiers = (KB.ticketing_and_rules?.ticket_tiers ?? [])
       .map((t) => `${t.label}: ${t.price}`)
       .join('; ');
-    contextParts.push(
-      `Thông tin chính thức Bảo tàng Dân tộc học Việt Nam:\n• Địa chỉ: ${mp.address}\n• Giờ mở cửa: ${mp.hours} (${mp.closedNote})\n• Điện thoại: ${mp.phone}\n• Bảng giá vé: ${tiers}\n• Thuyết minh viên theo đoàn (tối đa 30 khách/đoàn): Tiếng Việt 200.000 ₫; Ngoại ngữ (Anh/Pháp) 300.000 ₫.`
+    contextParts.unshift(
+      `THÔNG TIN CHÍNH THỨC BẢO TÀNG (BẮT BUỘC TRẢ LỜI NẾU KHÁCH HỎI GIỜ MỞ CỬA HOẶC GIÁ VÉ):\n• Địa chỉ: ${mp.address}\n• Giờ mở cửa (áp dụng cho cả Tòa Trống Đồng, Tòa Cánh Diều và Vườn Kiến trúc): ${mp.hours} (${mp.closedNote})\n• Điện thoại: ${mp.phone}\n• Bảng giá vé: ${tiers}\n• Thuyết minh viên theo đoàn (tối đa 30 khách/đoàn): Tiếng Việt 200.000 ₫; Ngoại ngữ (Anh/Pháp) 300.000 ₫.`
     );
   }
 
@@ -1652,6 +1655,8 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
 Reply naturally in ${langName} based ONLY on the official museum facts provided below.
 Rules:
 - Keep answers concise, warm, and well-structured.
+- If the visitor asks multiple questions in one message (e.g., opening hours AND an artifact's floor/material), explicitly answer EVERY part.
+- If the facts list multiple artifacts (e.g., for an ethnic group or language family) or compare materials/details, include ALL listed items concisely.
 - NEVER invent ticket prices, dates, museum names, or gallery locations not explicitly stated in the facts.
 - NEVER mention technical/AI terms (no RAG, LLM, ONNX, model, vector, knowledge graph).`;
 
