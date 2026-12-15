@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ Kiến trúc NLP BGE-M3 — SmartMuseum</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .svg-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .svg-node:hover {
+      filter: brightness(1.06);
+    }
+    .svg-node.active-node rect.node-box {
+      stroke-width: 2.5px;
+      stroke: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--muted-foreground)]">
+          <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)]">SMARTMUSEUM ARCHITECTURE</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)]">TRANSFORMER ENCODER · @cf/baai/bge-m3</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+          Sơ đồ Kiến trúc &amp; Cơ chế Hoạt động Mô hình NLP BGE-M3 trong SmartMuseum
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Nhấn vào từng khối trong sơ đồ để xem chi tiết đầu vào/ra, công thức toán học và file liên quan trong mã nguồn.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          id="btn-tab-system"
+          onclick="switchTab('system')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+        >
+          1. Luồng BGE-M3 trong SmartMuseum
+        </button>
+        <button
+          type="button"
+          id="btn-tab-internal"
+          onclick="switchTab('internal')"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]"
+        >
+          2. Kiến trúc bên trong BGE-M3
+        </button>
+        <button
+          type="button"
+          onclick="exportActiveSvg()"
+          class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:opacity-85 transition-opacity cursor-pointer"
+        >
+          Tải ảnh SVG (Cho báo cáo)
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split: Diagram Canvas + Node Inspector -->
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <!-- Diagram Panel -->
+      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 overflow-x-auto">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <span id="diagram-caption" class="font-semibold text-[var(--foreground)]">
+            Sơ đồ 1: Pipeline Lập chỉ mục Offline &amp; Truy xuất Lai Online (BGE-M3 + TF-IDF + Graph + Llama 3.3)
+          </span>
+          <span class="font-mono">Click vào từng khối để xem chi tiết</span>
+        </div>
+
+        <!-- TAB 1 SVG: End-to-End SmartMuseum Pipeline -->
+        <div id="panel-system" class="min-w-[820px]">
+          <svg id="svg-system" viewBox="0 0 980 610" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-sys" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+              <marker id="arrow-sys-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+              </marker>
+            </defs>
+
+            <!-- Zone A: OFFLINE INDEXING -->
+            <rect x="16" y="14" width="948" height="236" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="34" y="38" fill="var(--chart-1)" font-size="12" font-weight="700" font-family="monospace">
+              A. LUỒNG OFFLINE — CHUẨN HÓA TRI THỨC &amp; LẬP CHỈ MỤC VECTOR (INDEXING)
+            </text>
+
+            <!-- Node: raw-kb -->
+            <g class="svg-node" data-node="raw-kb" onclick="selectNode('raw-kb')">
+              <rect class="node-box" x="34" y="58" width="210" height="108" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="34" y="58" width="210" height="26" rx="12" fill="var(--chart-2)" fill-opacity="0.18" />
+              <text x="48" y="75" fill="var(--foreground)" font-size="12" font-weight="700">1. Kho Tri thức Bảo tàng</text>
+              <text x="48" y="102" fill="var(--muted-foreground)" font-size="12">• 17 hiện vật VME + 54 dân tộc</text>
+              <text x="48" y="121" fill="var(--muted-foreground)" font-size="12">• 39 FAQ &amp; 8 hướng dẫn Web</text>
+              <text x="48" y="140" fill="var(--muted-foreground)" font-size="12">• 1.099 QA lịch sử + 250 OOS</text>
+            </g>
+
+            <line x1="244" y1="112" x2="278" y2="112" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow-sys)" />
+
+            <!-- Node: chunking -->
+            <g class="svg-node" data-node="chunking" onclick="selectNode('chunking')">
+              <rect class="node-box" x="282" y="58" width="198" height="108" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="282" y="58" width="198" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.18" />
+              <text x="296" y="75" fill="var(--foreground)" font-size="12" font-weight="700">2. Phân mảnh &amp; Chuẩn hóa</text>
+              <text x="296" y="102" fill="var(--muted-foreground)" font-size="12">• Tách 286 RAG chunks</text>
+              <text x="296" y="121" fill="var(--muted-foreground)" font-size="12">• Gán nhãn VI / EN / FR</text>
+              <text x="296" y="140" fill="var(--muted-foreground)" font-size="12">• Chuẩn hóa không dấu + KG</text>
+            </g>
+
+            <line x1="480" y1="112" x2="514" y2="112" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrow-sys-accent)" />
+
+            <!-- Node: bge-doc -->
+            <g class="svg-node active-node" data-node="bge-doc" onclick="selectNode('bge-doc')">
+              <rect class="node-box" x="518" y="52" width="212" height="120" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <rect x="518" y="52" width="212" height="28" rx="12" fill="var(--chart-1)" fill-opacity="0.22" />
+              <text x="532" y="70" fill="var(--foreground)" font-size="12" font-weight="700">3. BGE-M3 Doc Encoder</text>
+              <text x="532" y="98" fill="var(--foreground)" font-size="12" font-weight="600">@cf/baai/bge-m3 (CF AI)</text>
+              <text x="532" y="118" fill="var(--muted-foreground)" font-size="12">• Transformer 24 tầng</text>
+              <text x="532" y="137" fill="var(--muted-foreground)" font-size="12">• Mã hóa đoạn văn → 1024-d</text>
+              <text x="532" y="156" fill="var(--muted-foreground)" font-size="12">• Chuẩn hóa L2 + Trọng số từ</text>
+            </g>
+
+            <line x1="730" y1="112" x2="764" y2="112" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrow-sys-accent)" />
+
+            <!-- Node: vector-store -->
+            <g class="svg-node" data-node="vector-store" onclick="selectNode('vector-store')">
+              <rect class="node-box" x="768" y="58" width="180" height="108" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="768" y="58" width="180" height="26" rx="12" fill="var(--chart-4)" fill-opacity="0.18" />
+              <text x="782" y="75" fill="var(--foreground)" font-size="12" font-weight="700">4. Kho Chỉ mục Lai</text>
+              <text x="782" y="102" fill="var(--muted-foreground)" font-size="12">• Dense Vector (1024-d)</text>
+              <text x="782" y="121" fill="var(--muted-foreground)" font-size="12">• TF-IDF + Alias STT (68)</text>
+              <text x="782" y="140" fill="var(--muted-foreground)" font-size="12">• Đồ thị KG (89+38 cạnh)</text>
+            </g>
+
+            <!-- Offline to Online Link -->
+            <line x1="858" y1="166" x2="858" y2="338" stroke="var(--chart-1)" stroke-width="2" stroke-dasharray="5 4" />
+            <line x1="858" y1="338" x2="670" y2="338" stroke="var(--chart-1)" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow-sys-accent)" />
+            <text x="706" y="294" fill="var(--chart-1)" font-size="12" font-weight="600">Truy xuất Vector &amp; KG</text>
+
+            <!-- Zone B: ONLINE QUERYING -->
+            <rect x="16" y="268" width="948" height="324" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="34" y="294" fill="var(--chart-2)" font-size="12" font-weight="700" font-family="monospace">
+              B. LUỒNG ONLINE — TRUY VẤN ĐA PHƯƠNG THỨC, TRUY XUẤT LAI &amp; SINH CÂU TRẢ LỜI
+            </text>
+
+            <!-- Node: user-input -->
+            <g class="svg-node" data-node="user-input" onclick="selectNode('user-input')">
+              <rect class="node-box" x="34" y="318" width="186" height="128" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="34" y="318" width="186" height="26" rx="12" fill="var(--chart-2)" fill-opacity="0.18" />
+              <text x="48" y="335" fill="var(--foreground)" font-size="12" font-weight="700">5. Đầu vào Du khách</text>
+              <text x="48" y="362" fill="var(--muted-foreground)" font-size="12">• Văn bản (VI / EN / FR)</text>
+              <text x="48" y="382" fill="var(--muted-foreground)" font-size="12">• Giọng nói (Whisper STT)</text>
+              <text x="48" y="402" fill="var(--muted-foreground)" font-size="12">• Ảnh hiện vật (Llama 4)</text>
+              <text x="48" y="422" fill="var(--muted-foreground)" font-size="12">• Ngữ cảnh lịch sử chat</text>
+            </g>
+
+            <line x1="220" y1="382" x2="254" y2="382" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrow-sys-accent)" />
+
+            <!-- Node: bge-query -->
+            <g class="svg-node" data-node="bge-query" onclick="selectNode('bge-query')">
+              <rect class="node-box" x="258" y="318" width="194" height="128" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <rect x="258" y="318" width="194" height="26" rx="12" fill="var(--chart-1)" fill-opacity="0.22" />
+              <text x="272" y="335" fill="var(--foreground)" font-size="12" font-weight="700">6. BGE-M3 Query Encoder</text>
+              <text x="272" y="362" fill="var(--foreground)" font-size="12" font-weight="600">q = BGE_M3(câu_hỏi)</text>
+              <text x="272" y="382" fill="var(--muted-foreground)" font-size="12">• Hiểu nghĩa đồng nghĩa</text>
+              <text x="272" y="402" fill="var(--muted-foreground)" font-size="12">• Xuyên ngôn ngữ VI↔EN</text>
+              <text x="272" y="422" fill="var(--muted-foreground)" font-size="12">• Sinh vector q ∈ R¹⁰²⁴</text>
+            </g>
+
+            <line x1="452" y1="382" x2="486" y2="382" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrow-sys-accent)" />
+
+            <!-- Node: hybrid-retrieval -->
+            <g class="svg-node" data-node="hybrid-retrieval" onclick="selectNode('hybrid-retrieval')">
+              <rect class="node-box" x="490" y="318" width="214" height="128" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="490" y="318" width="214" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.18" />
+              <text x="504" y="335" fill="var(--foreground)" font-size="12" font-weight="700">7. Truy xuất Lai + OOS Guard</text>
+              <text x="504" y="362" fill="var(--muted-foreground)" font-size="12">• Cosine(q, d) từ BGE-M3</text>
+              <text x="504" y="382" fill="var(--muted-foreground)" font-size="12">• TF-IDF + Entity + FAQ</text>
+              <text x="504" y="402" fill="var(--muted-foreground)" font-size="12">• Mở rộng Graph 1–2 bước</text>
+              <text x="504" y="422" fill="var(--muted-foreground)" font-size="12">• OOS Guard (từ chối lạc đề)</text>
+            </g>
+
+            <line x1="704" y1="382" x2="738" y2="382" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow-sys)" />
+
+            <!-- Node: llm-gen -->
+            <g class="svg-node" data-node="llm-gen" onclick="selectNode('llm-gen')">
+              <rect class="node-box" x="742" y="318" width="206" height="128" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="742" y="318" width="206" height="26" rx="12" fill="var(--chart-5)" fill-opacity="0.2" />
+              <text x="756" y="335" fill="var(--foreground)" font-size="12" font-weight="700">8. Sinh câu trả lời (LLM)</text>
+              <text x="756" y="362" fill="var(--foreground)" font-size="12" font-weight="600">Llama 3.3 70B (Decoder)</text>
+              <text x="756" y="382" fill="var(--muted-foreground)" font-size="12">• Chỉ bám ngữ cảnh Top-K</text>
+              <text x="756" y="402" fill="var(--muted-foreground)" font-size="12">• Trả lời VI / EN / FR</text>
+              <text x="756" y="422" fill="var(--muted-foreground)" font-size="12">• Kèm thẻ hiện vật + TTS</text>
+            </g>
+
+            <!-- OOS branch bar -->
+            <rect x="490" y="476" width="458" height="92" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.2" />
+            <text x="508" y="500" fill="var(--foreground)" font-size="12" font-weight="700">
+              Cơ chế An toàn &amp; Thứ tự Ưu tiên tại Edge Worker (worker/index.ts)
+            </text>
+            <text x="508" y="522" fill="var(--muted-foreground)" font-size="12">
+              ① Tri thức VME (17 hiện vật, 39 FAQ, 8 hướng dẫn Web) → ② Core KG Bảo vật Quốc gia → ③ Vimuseum_QA + OOS Guard (250 mẫu)
+            </text>
+            <text x="508" y="544" fill="var(--muted-foreground)" font-size="12">
+              • Hiện tại trên Cloudflare Pages dùng TF-IDF + Entity + Graph (&lt;1 ms) và sẵn sàng ghép BGE-M3 (@cf/baai/bge-m3) + Vectorize.
+            </text>
+
+            <!-- Legend / Status -->
+            <rect x="34" y="476" width="424" height="92" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.2" />
+            <text x="52" y="500" fill="var(--foreground)" font-size="12" font-weight="700">
+              Phân vai Mô hình trong SmartMuseum
+            </text>
+            <text x="52" y="522" fill="var(--chart-1)" font-size="12" font-weight="600">
+              ■ Transformer Encoder (BGE-M3 / BERT): Đọc 2 chiều ↔ nén thành Vector 1024-d
+            </text>
+            <text x="52" y="544" fill="var(--muted-foreground)" font-size="12">
+              ■ Transformer Decoder (Llama 3.3 70B): Đọc ngữ cảnh ↔ viết câu trả lời tự nhiên
+            </text>
+          </svg>
+        </div>
+
+        <!-- TAB 2 SVG: Internal Transformer Architecture of BGE-M3 -->
+        <div id="panel-internal" class="hidden min-w-[820px]">
+          <svg id="svg-internal" viewBox="0 0 980 610" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow-int" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+              <marker id="arrow-int-accent" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+              </marker>
+            </defs>
+
+            <!-- Outer Guide Banner -->
+            <rect x="16" y="14" width="948" height="44" rx="10" fill="var(--background)" stroke="var(--border)" stroke-width="1.2" />
+            <text x="34" y="41" fill="var(--foreground)" font-size="12" font-weight="700">
+              BGE-M3 = XLM-RoBERTa (Transformer Encoder kiểu BERT, 24 tầng) + 3 Đầu ra (Multi-Functionality, Multi-Linguality, Multi-Granularity)
+            </text>
+
+            <!-- 1. Input Text -->
+            <g class="svg-node" data-node="int-input" onclick="selectNode('int-input')">
+              <rect class="node-box" x="24" y="82" width="166" height="122" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="24" y="82" width="166" height="26" rx="12" fill="var(--chart-2)" fill-opacity="0.18" />
+              <text x="36" y="99" fill="var(--foreground)" font-size="12" font-weight="700">1. Văn bản Đầu vào</text>
+              <text x="36" y="126" fill="var(--muted-foreground)" font-size="12">"Sách lá buông của</text>
+              <text x="36" y="145" fill="var(--muted-foreground)" font-size="12">người Khơ-me..."</text>
+              <text x="36" y="170" fill="var(--foreground)" font-size="12" font-weight="600">Tối đa 8.192 tokens</text>
+              <text x="36" y="189" fill="var(--muted-foreground)" font-size="12">100+ ngôn ngữ</text>
+            </g>
+
+            <line x1="190" y1="143" x2="218" y2="143" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow-int)" />
+
+            <!-- 2. Tokenizer & Embedding -->
+            <g class="svg-node" data-node="int-tok" onclick="selectNode('int-tok')">
+              <rect class="node-box" x="222" y="82" width="190" height="122" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="222" y="82" width="190" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.18" />
+              <text x="234" y="99" fill="var(--foreground)" font-size="12" font-weight="700">2. Tokenizer + Embedding</text>
+              <text x="234" y="126" fill="var(--muted-foreground)" font-size="12">[CLS] sách lá buông [SEP]</text>
+              <text x="234" y="146" fill="var(--muted-foreground)" font-size="12">SentencePiece (250k vocab)</text>
+              <text x="234" y="168" fill="var(--foreground)" font-size="12" font-weight="600">E = TokenEmb + PosEmb</text>
+              <text x="234" y="189" fill="var(--muted-foreground)" font-size="12">Shape: [L × 1024]</text>
+            </g>
+
+            <line x1="412" y1="143" x2="444" y2="143" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrow-int-accent)" />
+
+            <!-- 3. 24-Layer Transformer Encoder -->
+            <g class="svg-node active-node" data-node="int-encoder" onclick="selectNode('int-encoder')">
+              <rect class="node-box" x="448" y="74" width="234" height="248" rx="14" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <rect x="448" y="74" width="234" height="28" rx="14" fill="var(--chart-1)" fill-opacity="0.22" />
+              <text x="462" y="92" fill="var(--foreground)" font-size="12" font-weight="700">3. Transformer Encoder (×24)</text>
+
+              <!-- Sub-block: Self-Attention -->
+              <rect x="464" y="114" width="202" height="68" rx="8" fill="var(--background)" stroke="var(--border)" stroke-width="1.2" />
+              <text x="476" y="134" fill="var(--foreground)" font-size="12" font-weight="600">Bidirectional Self-Attention</text>
+              <text x="476" y="153" fill="var(--muted-foreground)" font-size="12">16 Heads (đọc trái ↔ phải)</text>
+              <text x="476" y="171" fill="var(--chart-1)" font-size="12" font-family="monospace">softmax(QKᵀ / √d_k) · V</text>
+
+              <!-- Sub-block: Add & Norm + FFN -->
+              <rect x="464" y="192" width="202" height="58" rx="8" fill="var(--background)" stroke="var(--border)" stroke-width="1.2" />
+              <text x="476" y="212" fill="var(--foreground)" font-size="12" font-weight="600">Add &amp; Norm + FFN (×24)</text>
+              <text x="476" y="231" fill="var(--muted-foreground)" font-size="12">Linear(1024→4096→1024)</text>
+
+              <!-- Hidden output states -->
+              <rect x="464" y="260" width="202" height="48" rx="8" fill="var(--chart-1)" fill-opacity="0.12" stroke="var(--chart-1)" stroke-width="1" />
+              <text x="476" y="280" fill="var(--foreground)" font-size="12" font-weight="600">Hidden States H = [H₀, H₁…Hₙ]</text>
+              <text x="476" y="298" fill="var(--muted-foreground)" font-size="12">Mỗi token mang ngữ cảnh cả câu</text>
+            </g>
+
+            <!-- Arrows from Encoder to 3 Heads -->
+            <line x1="682" y1="130" x2="736" y2="130" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arrow-int-accent)" />
+            <line x1="682" y1="198" x2="710" y2="198" stroke="var(--muted-foreground)" stroke-width="1.8" />
+            <line x1="710" y1="198" x2="710" y2="262" stroke="var(--muted-foreground)" stroke-width="1.8" />
+            <line x1="710" y1="262" x2="736" y2="262" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow-int)" />
+            <line x1="682" y1="284" x2="696" y2="284" stroke="var(--muted-foreground)" stroke-width="1.8" />
+            <line x1="696" y1="284" x2="696" y2="394" stroke="var(--muted-foreground)" stroke-width="1.8" />
+            <line x1="696" y1="394" x2="736" y2="394" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arrow-int)" />
+
+            <!-- 4A. Dense Head -->
+            <g class="svg-node" data-node="int-dense" onclick="selectNode('int-dense')">
+              <rect class="node-box" x="740" y="76" width="224" height="110" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.8" />
+              <rect x="740" y="76" width="224" height="26" rx="12" fill="var(--chart-1)" fill-opacity="0.2" />
+              <text x="752" y="93" fill="var(--foreground)" font-size="12" font-weight="700">4A. Dense Vector (Ngữ nghĩa)</text>
+              <text x="752" y="120" fill="var(--foreground)" font-size="12" font-family="monospace">e_d = norm(H_[CLS]) ∈ R¹⁰²⁴</text>
+              <text x="752" y="141" fill="var(--muted-foreground)" font-size="12">Hiểu đồng nghĩa: "lá buông"</text>
+              <text x="752" y="160" fill="var(--muted-foreground)" font-size="12">gần với "kinh chữ Khơ-me"</text>
+            </g>
+
+            <!-- 4B. Sparse Head -->
+            <g class="svg-node" data-node="int-sparse" onclick="selectNode('int-sparse')">
+              <rect class="node-box" x="740" y="206" width="224" height="110" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="740" y="206" width="224" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.18" />
+              <text x="752" y="223" fill="var(--foreground)" font-size="12" font-weight="700">4B. Sparse (Từ khóa học sâu)</text>
+              <text x="752" y="250" fill="var(--foreground)" font-size="12" font-family="monospace">w_t = ReLU(W_lex · H_t)</text>
+              <text x="752" y="271" fill="var(--muted-foreground)" font-size="12">Giữ chính xác mã hiện vật,</text>
+              <text x="752" y="290" fill="var(--muted-foreground)" font-size="12">tên riêng (VME-ARM-01, Cơ-tu)</text>
+            </g>
+
+            <!-- 4C. Multi-Vector ColBERT Head -->
+            <g class="svg-node" data-node="int-colbert" onclick="selectNode('int-colbert')">
+              <rect class="node-box" x="740" y="336" width="224" height="110" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="740" y="336" width="224" height="26" rx="12" fill="var(--chart-4)" fill-opacity="0.18" />
+              <text x="752" y="353" fill="var(--foreground)" font-size="12" font-weight="700">4C. Multi-Vector (ColBERT)</text>
+              <text x="752" y="380" fill="var(--foreground)" font-size="12" font-family="monospace">E_mul = norm(W_mul · H)</text>
+              <text x="752" y="401" fill="var(--muted-foreground)" font-size="12">So khớp từng cặp token MaxSim</text>
+              <text x="752" y="420" fill="var(--muted-foreground)" font-size="12">Xếp hạng lại chính xác cao</text>
+            </g>
+
+            <!-- Comparison Box: BERT vs BGE-M3 vs Llama -->
+            <rect x="24" y="346" width="400" height="244" rx="12" fill="var(--background)" stroke="var(--border)" stroke-width="1.5" />
+            <text x="42" y="372" fill="var(--foreground)" font-size="12" font-weight="700">
+              So sánh BGE-M3 với BERT / PhoBERT và Llama 3.3
+            </text>
+            <text x="42" y="398" fill="var(--foreground)" font-size="12" font-weight="600">
+              • Giống BERT / PhoBERT:
+            </text>
+            <text x="54" y="418" fill="var(--muted-foreground)" font-size="12">
+              Cùng kiến trúc Transformer Encoder 2 chiều (Self-Attention).
+            </text>
+            <text x="42" y="446" fill="var(--foreground)" font-size="12" font-weight="600">
+              • Khác biệt vượt trội của BGE-M3:
+            </text>
+            <text x="54" y="466" fill="var(--muted-foreground)" font-size="12">
+              - PhoBERT: 256 token, chỉ tiếng Việt, chưa tối ưu tìm kiếm.
+            </text>
+            <text x="54" y="486" fill="var(--muted-foreground)" font-size="12">
+              - BGE-M3: 8.192 token, 100+ ngôn ngữ (VI–EN–FR chung 1 vector),
+            </text>
+            <text x="54" y="506" fill="var(--muted-foreground)" font-size="12">
+              xuất đồng thời Dense + Sparse + ColBERT từ 1 lần chạy.
+            </text>
+            <text x="42" y="534" fill="var(--foreground)" font-size="12" font-weight="600">
+              • Khác Llama 3.3 70B (Decoder):
+            </text>
+            <text x="54" y="554" fill="var(--muted-foreground)" font-size="12">
+              BGE-M3 dùng để TÌM ĐÚNG tri thức; Llama dùng để VIẾT câu trả lời.
+            </text>
+
+            <!-- Hybrid Scoring Footer Box -->
+            <g class="svg-node" data-node="int-scoring" onclick="selectNode('int-scoring')">
+              <rect class="node-box" x="448" y="468" width="516" height="122" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="448" y="468" width="516" height="26" rx="12" fill="var(--chart-5)" fill-opacity="0.2" />
+              <text x="464" y="485" fill="var(--foreground)" font-size="12" font-weight="700">5. Chấm điểm Tổng hợp &amp; Xếp hạng Ngữ cảnh (Hybrid Scoring)</text>
+              <text x="464" y="514" fill="var(--foreground)" font-size="12" font-family="monospace">
+                S_hybrid = w₁ · cos(e_q, e_d) + w₂ · LexMatch + w₃ · MaxSim
+              </text>
+              <text x="464" y="538" fill="var(--muted-foreground)" font-size="12">
+                • Huấn luyện bằng Contrastive Learning (InfoNCE) + Self-Knowledge Distillation.
+              </text>
+              <text x="464" y="560" fill="var(--muted-foreground)" font-size="12">
+                • Top-K đoạn tri thức điểm cao nhất được đưa vào Llama 3.3 để chống bịa thông tin.
+              </text>
+            </g>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Interactive Node Inspector Panel -->
+      <aside class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Chi tiết Khối kiến trúc
+          </span>
+          <span id="inspector-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            BGE-M3
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          <h2 id="inspector-title" class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+            3. BGE-M3 Document Encoder
+          </h2>
+          <p id="inspector-role" class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]">
+            Mã hóa từng đoạn tri thức (hiện vật, FAQ, hướng dẫn sử dụng website) thành vector ngữ nghĩa 1024 chiều chuẩn hóa L2 để lưu vào Vector Index.
+          </p>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2 text-xs">
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">Đầu vào:</span>
+              <span id="inspector-input" class="text-[var(--muted-foreground)]">Chunk văn bản VI / EN / FR (tối đa 8.192 tokens)</span>
+            </div>
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">Đầu ra:</span>
+              <span id="inspector-output" class="text-[var(--muted-foreground)]">Vector Float32[1024] + Trọng số từ khóa</span>
+            </div>
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">Công thức / Cơ chế:</span>
+              <span id="inspector-formula" class="font-mono text-[var(--foreground)]">env.AI.run("@cf/baai/bge-m3", { text })</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-1.5 text-xs">
+            <div class="font-semibold text-[var(--foreground)]">Thành phần liên quan trong Repo SmartMuseum:</div>
+            <div id="inspector-files" class="font-mono text-[var(--muted-foreground)] leading-relaxed">
+              knowledge_base/rag_chunks.jsonl (286 chunks)<br />
+              knowledge_base/build_knowledge_base.py
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Pipeline Status Note -->
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 text-xs text-[var(--muted-foreground)] leading-relaxed space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Lưu ý triển khai thực tế:</div>
+          <div>
+            Trên Cloudflare Pages miễn phí hiện tại (<span class="font-mono">worker/index.ts</span>), tầng tìm kiếm đang dùng <strong class="text-[var(--foreground)]">TF-IDF + Entity + Knowledge Graph</strong> (&lt;1 ms) và cùng kiến trúc tách tầng này cho phép gắn <strong class="text-[var(--foreground)]">@cf/baai/bge-m3</strong> + Cloudflare Vectorize mà không đổi giao diện Chatbot.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const NODE_DETAILS = {
+      'raw-kb': {
+        badge: 'DATA LAYER',
+        title: '1. Kho Tri thức Bảo tàng & Lịch sử',
+        role: 'Tổng hợp toàn bộ dữ liệu chuẩn của Bảo tàng Dân tộc học Việt Nam (17 hiện vật, 54 dân tộc, 39 FAQ, 8 chức năng web) cùng 1.099 cặp QA lịch sử và 250 câu OOS từ đối tác.',
+        input: 'JSON / Metadata từ vme.org.vn, custom_faqs.json, website_guide_knowledge.json, Vimuseum_QA',
+        output: 'Bản tri thức hợp nhất knowledge_base.json (v2.2.0) & vimuseumQa.json',
+        formula: 'Deduplicate(query) + Gán quan hệ Graph (89 cạnh VME + 38 cạnh Core KG)',
+        files: 'knowledge_base/knowledge_base.json\nknowledge_base/website_guide_knowledge.json\nfrontend/worker/vimuseumQa.json'
+      },
+      'chunking': {
+        badge: 'PREPROCESS',
+        title: '2. Phân mảnh (Chunking) & Chuẩn hóa',
+        role: 'Cắt tài liệu dài thành 286 đoạn ngữ nghĩa vừa đủ (VI: 175, EN: 66, FR: 45), chuẩn hóa tiếng Việt không dấu (normalizeVi) và giữ thực thể trọng tâm.',
+        input: 'Hồ sơ hiện vật, phân khu trưng bày, FAQ và hướng dẫn sử dụng website',
+        output: '286 RAG chunks có metadata (entity_id, category, language, detail_route)',
+        formula: 'add_split_chunks() + normalizeVi(text) + filter(stopwords)',
+        files: 'knowledge_base/build_knowledge_base.py\nknowledge_base/rag_chunks.jsonl'
+      },
+      'bge-doc': {
+        badge: 'BGE-M3',
+        title: '3. BGE-M3 Document Encoder',
+        role: 'Đọc hiểu 2 chiều mỗi đoạn tri thức bằng kiến trúc Transformer Encoder 24 tầng (XLM-RoBERTa), nén ngữ nghĩa thành vector 1024 chiều.',
+        input: 'Chunk văn bản VI / EN / FR (tối đa 8.192 tokens)',
+        output: 'Dense Vector Float32[1024] chuẩn hóa L2 + Sparse weights',
+        formula: 'env.AI.run("@cf/baai/bge-m3", { text: chunks })',
+        files: 'knowledge_base/rag_chunks.jsonl\nfrontend/worker/vmeKnowledge.json'
+      },
+      'vector-store': {
+        badge: 'HYBRID INDEX',
+        title: '4. Kho Chỉ mục Lai (Vector + Sparse + Graph)',
+        role: 'Lưu trữ song song chỉ mục Dense Vector (cho BGE-M3), chỉ mục từ khóa TF-IDF + 68 biến thể giọng nói STT, và đồ thị tri thức quan hệ giữa hiện vật – dân tộc.',
+        input: 'Embeddings 1024-d + Tần suất TF-IDF + Đồ thị thực thể',
+        output: 'Cơ sở tra cứu đa tầng cho truy vấn thời gian thực',
+        formula: 'Index = { Dense(Vectorize), Sparse(TF-IDF), Graph(Adjacency) }',
+        files: 'knowledge_base/knowledge_graph.json\nfrontend/worker/vmeKnowledge.json\nfrontend/worker/index.ts'
+      },
+      'user-input': {
+        badge: 'MULTIMODAL',
+        title: '5. Đầu vào Đa phương thức của Du khách',
+        role: 'Tiếp nhận câu hỏi bằng chữ, giọng nói (Whisper Large v3 Turbo chuyển sang chữ) hoặc ảnh hiện vật (Llama 4 Scout Vision nhận diện), kèm ngữ cảnh hội thoại trước đó.',
+        input: 'Text / Audio (WebM/WAV) / Image (JPEG/PNG) + Language (VI|EN|FR)',
+        output: 'Chuỗi câu hỏi chuẩn hóa + active_artifact_id (nếu có)',
+        formula: 'POST /api/chat/stt → POST /api/chat/multimodal',
+        files: 'frontend/src/demo/GlobalChatbotWidget.tsx\nfrontend/worker/index.ts'
+      },
+      'bge-query': {
+        badge: 'BGE-M3',
+        title: '6. BGE-M3 Query Encoder',
+        role: 'Dùng chính mô hình @cf/baai/bge-m3 để biến câu hỏi của du khách thành vector 1024 chiều cùng không gian với tài liệu, giúp tìm đúng kể cả khi dùng từ đồng nghĩa hoặc khác ngôn ngữ.',
+        input: 'Câu hỏi người dùng (Ví dụ: "Chủ nhật có mở cửa không?", "Can I use QR ticket?")',
+        output: 'Query Vector q ∈ R¹⁰²⁴ (Float32)',
+        formula: 'q = L2Norm(BGE_M3_Encoder(query)[CLS])',
+        files: 'Cloudflare Workers AI: @cf/baai/bge-m3'
+      },
+      'hybrid-retrieval': {
+        badge: 'RETRIEVAL',
+        title: '7. Truy xuất Lai & Bộ lọc OOS Guard',
+        role: 'Kết hợp điểm ngữ nghĩa BGE-M3, chấm điểm FAQ/Website Guide, TF-IDF + Entity Boost cho Vimuseum_QA, mở rộng liên kết đồ thị 1–2 bước và chặn câu lạc đề qua OOS Guard (250 mẫu).',
+        input: 'Vector q + Tokens câu hỏi + 28 Core KG nodes + 1.099 QA',
+        output: 'Top-K ngữ cảnh xác thực hoặc tín hiệu out_of_scope',
+        formula: 'Score = α·cos(q, d) + TFIDF_Boost + Entity(+0.25) + GraphExpand()',
+        files: 'frontend/worker/index.ts (scoreFaqs, searchVimuseumFallback)'
+      },
+      'llm-gen': {
+        badge: 'DECODER LLM',
+        title: '8. Sinh câu trả lời Tự nhiên (Llama 3.3 70B)',
+        role: 'Nhận ngữ cảnh Top-K vừa truy xuất được (chỉ sử dụng sự thật trong KB, cấm bịa giá vé/giờ/vị trí), sinh câu trả lời tự nhiên bằng VI/EN/FR kèm thẻ hiện vật và TTS.',
+        input: 'System Prompt + Visitor Question + Top-K Grounded Context',
+        output: 'Câu trả lời tự nhiên + related_artifacts + follow_up_prompts',
+        formula: 'env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast", messages)',
+        files: 'frontend/worker/index.ts (handleChatMultimodal, handleChatTts)'
+      },
+      'int-input': {
+        badge: 'STEP 1',
+        title: '1. Văn bản Đầu vào (Multi-Granularity)',
+        role: 'BGE-M3 hỗ trợ từ câu truy vấn ngắn (5–20 từ) đến tài liệu dài tới 8.192 tokens trên hơn 100 ngôn ngữ, phù hợp cả tiếng Việt, Anh, Pháp của khách bảo tàng.',
+        input: 'Câu hỏi du khách hoặc đoạn mô tả hiện vật bảo tàng',
+        output: 'Chuỗi Unicode chuẩn hóa NFC',
+        formula: 'Max length = 8.192 tokens (gấp 16 lần BERT/PhoBERT chuẩn 512)',
+        files: 'knowledge_base/rag_chunks.jsonl'
+      },
+      'int-tok': {
+        badge: 'STEP 2',
+        title: '2. SentencePiece Tokenizer & Embedding',
+        role: 'Tách câu thành các mảnh từ (subword) theo bộ từ vựng đa ngữ 250.000 mục, chèn token đại diện [CLS] ở đầu và [SEP] ở cuối rồi cộng Vector từ + Vector vị trí.',
+        input: 'Văn bản thô đa ngữ (VI / EN / FR)',
+        output: 'Ma trận nhúng ban đầu E ∈ R^(L × 1024)',
+        formula: 'E_i = TokenEmbedding(x_i) + PositionalEmbedding(i)',
+        files: 'Tokenizer: XLM-RoBERTa SentencePiece'
+      },
+      'int-encoder': {
+        badge: 'ENCODER ×24',
+        title: '3. Transformer Encoder 2 chiều (Giống BERT)',
+        role: 'Trái tim của BGE-M3 gồm 24 tầng Encoder giống BERT: cơ chế Bidirectional Self-Attention (16 heads) giúp mỗi từ nhìn đồng thời toàn bộ ngữ cảnh trái và phải để hiểu nghĩa chính xác.',
+        input: 'Ma trận nhúng E ∈ R^(L × 1024)',
+        output: 'Các trạng thái ẩn ngữ cảnh sâu H = [H_[CLS], H_1, ..., H_n] ∈ R^(L × 1024)',
+        formula: 'Attention(Q,K,V) = softmax((Q·Kᵀ)/√d_k) · V ; FFN(1024 → 4096 → 1024)',
+        files: 'Backbone: XLM-RoBERTa-large (560M parameters)'
+      },
+      'int-dense': {
+        badge: 'HEAD A',
+        title: '4A. Dense Embedding Head (Tìm theo Nghĩa)',
+        role: 'Lấy vector biểu diễn của token đầu câu H_[CLS] và chuẩn hóa độ dài L2 về 1. Hai câu diễn đạt khác nhau nhưng cùng ý nghĩa sẽ nằm gần nhau trong không gian 1024 chiều.',
+        input: 'Trạng thái ẩn H_[CLS] ∈ R^1024',
+        output: 'Vector ngữ nghĩa đặc e_d ∈ R^1024',
+        formula: 'S_dense(q, d) = cos(e_q, e_d) = e_q · e_d',
+        files: 'Workers AI output: { data: [[...1024 floats]] }'
+      },
+      'int-sparse': {
+        badge: 'HEAD B',
+        title: '4B. Sparse Lexical Head (Tìm Từ khóa Chính xác)',
+        role: 'Chiếu từng token đầu ra H_t qua lớp tuyến tính + ReLU để học trọng số quan trọng của từng từ, giúp giữ độ chính xác cao với mã hiện vật (VME-ARM-01) hay tên dân tộc hiếm.',
+        input: 'Các trạng thái ẩn token H_t (t = 1..n)',
+        output: 'Từ điển trọng số thưa { token_id: weight > 0 }',
+        formula: 'w_t = ReLU(W_lex · H_t) ; S_sparse = Σ min/prod(w_q, w_d)',
+        files: 'Tương đương cơ chế TF-IDF hiện chạy trong frontend/worker/index.ts'
+      },
+      'int-colbert': {
+        badge: 'HEAD C',
+        title: '4C. Multi-Vector ColBERT Head (So khớp Tinh)',
+        role: 'Giữ lại vector của từng token sau khi chiếu giảm chiều, dùng toán tử MaxSim để so khớp từng từ trong câu hỏi với từ tương ứng nhất trong tài liệu khi cần rerank độ chính xác cao.',
+        input: 'Chuỗi trạng thái ẩn H ∈ R^(L × 1024)',
+        output: 'Ma trận multi-vector E_mul',
+        formula: 'S_colbert = (1/|Q|) · Σ_i max_j (E_q[i] · E_d[j])',
+        files: 'Dùng cho tầng Reranking tài liệu dài'
+      },
+      'int-scoring': {
+        badge: 'HYBRID SCORE',
+        title: '5. Chấm điểm Lai & Huấn luyện Self-Distillation',
+        role: 'BGE-M3 kết hợp điểm của cả 3 đầu ra (Dense + Sparse + ColBERT) để đạt độ chính xác cao vượt trội trên cả câu ngắn lẫn tài liệu dài nhiều ngôn ngữ, trước khi đưa vào Llama 3.3.',
+        input: 'Điểm từ Dense, Sparse và Multi-Vector',
+        output: 'Danh sách Top-K ngữ cảnh chính xác nhất cho LLM',
+        formula: 'S_hybrid = w₁·S_dense + w₂·S_sparse + w₃·S_colbert',
+        files: 'BAAI/bge-m3 Self-Knowledge Distillation Framework'
+      }
+    };
+
+    let activeTab = 'system';
+
+    function switchTab(tab) {
+      activeTab = tab;
+      const sysPanel = document.getElementById('panel-system');
+      const intPanel = document.getElementById('panel-internal');
+      const btnSys = document.getElementById('btn-tab-system');
+      const btnInt = document.getElementById('btn-tab-internal');
+      const caption = document.getElementById('diagram-caption');
+
+      if (tab === 'system') {
+        sysPanel.classList.remove('hidden');
+        intPanel.classList.add('hidden');
+        btnSys.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]';
+        btnInt.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]';
+        caption.textContent = 'Sơ đồ 1: Pipeline Lập chỉ mục Offline & Truy xuất Lai Online (BGE-M3 + TF-IDF + Graph + Llama 3.3)';
+        selectNode('bge-doc');
+      } else {
+        sysPanel.classList.add('hidden');
+        intPanel.classList.remove('hidden');
+        btnInt.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]';
+        btnSys.className = 'px-3.5 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer bg-[var(--background)] text-[var(--foreground)] border-[var(--border)]';
+        caption.textContent = 'Sơ đồ 2: Kiến trúc bên trong BGE-M3 (24-Layer XLM-RoBERTa Encoder + 3 Đầu ra M3)';
+        selectNode('int-encoder');
+      }
+    }
+
+    function selectNode(id) {
+      const info = NODE_DETAILS[id];
+      if (!info) return;
+
+      document.querySelectorAll('.svg-node').forEach((el) => {
+        if (el.getAttribute('data-node') === id) {
+          el.classList.add('active-node');
+        } else {
+          el.classList.remove('active-node');
+        }
+      });
+
+      document.getElementById('inspector-badge').textContent = info.badge;
+      document.getElementById('inspector-title').textContent = info.title;
+      document.getElementById('inspector-role').textContent = info.role;
+      document.getElementById('inspector-input').textContent = info.input;
+      document.getElementById('inspector-output').textContent = info.output;
+      document.getElementById('inspector-formula').textContent = info.formula;
+      document.getElementById('inspector-files').innerHTML = info.files.replace(/\n/g, '<br />');
+    }
+
+    function exportActiveSvg() {
+      const svgId = activeTab === 'system' ? 'svg-system' : 'svg-internal';
+      const orig = document.getElementById(svgId);
+      const clone = orig.cloneNode(true);
+      const styles = getComputedStyle(document.documentElement);
+
+      const varMap = {
+        'var(--background)': '#F8FAFC',
+        'var(--card)': '#FFFFFF',
+        'var(--border)': '#CBD5E1',
+        'var(--foreground)': '#0F172A',
+        'var(--muted-foreground)': '#475569',
+        'var(--primary)': '#1D4ED8',
+        'var(--chart-1)': styles.getPropertyValue('--chart-1').trim() || '#2563EB',
+        'var(--chart-2)': styles.getPropertyValue('--chart-2').trim() || '#059669',
+        'var(--chart-3)': styles.getPropertyValue('--chart-3').trim() || '#D97706',
+        'var(--chart-4)': styles.getPropertyValue('--chart-4').trim() || '#7C3AED',
+        'var(--chart-5)': styles.getPropertyValue('--chart-5').trim() || '#DC2626'
+      };
+
+      let xml = new XMLSerializer().serializeToString(clone);
+      for (const [k, v] of Object.entries(varMap)) {
+        xml = xml.split(k).join(v);
+      }
+
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = activeTab === 'system' ? 'smartmuseum_bge_m3_system.svg' : 'bge_m3_internal_architecture.svg';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

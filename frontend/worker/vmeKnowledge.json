@@ -1671,16 +1671,25 @@
       "category": "Thông tin tham quan",
       "question_vi": "Bảo tàng Dân tộc học Việt Nam mở cửa vào giờ nào và nghỉ ngày nào?",
       "question_en": "What are the opening hours of the Vietnam Museum of Ethnology?",
+      "question_fr": "Quels sont les horaires d'ouverture et les jours de fermeture du Musée d'Ethnographie du Vietnam ?",
       "answer_vi": "Bảo tàng mở cửa từ 08:30 đến 17:30 hằng ngày, đóng cửa vào các ngày Thứ Hai và dịp Tết Nguyên đán.",
       "answer_en": "The Museum is open daily from 08:30 to 17:30, closed on Mondays and Lunar New Year.",
+      "answer_fr": "Le Musée est ouvert tous les jours de 08h30 à 17h30 et fermé les lundis ainsi que pendant le Têt (Nouvel An lunaire).",
       "related_entity_ids": [
         "vme-museum"
       ],
       "tags": [
         "giờ mở cửa",
+        "mở cửa",
+        "mấy giờ",
         "lịch nghỉ",
         "thứ hai",
-        "tết"
+        "tết",
+        "opening hours",
+        "open",
+        "horaires",
+        "ouverture",
+        "heures"
       ]
     },
     {
@@ -1688,8 +1697,10 @@
       "category": "Thông tin tham quan",
       "question_vi": "Địa chỉ và thông tin liên hệ của Bảo tàng ở đâu?",
       "question_en": "Where is the museum located and how can visitors contact it?",
+      "question_fr": "Où se trouve le musée et comment le contacter ?",
       "answer_vi": "Bảo tàng tọa lạc tại đường Nguyễn Văn Huyên, Nghĩa Đô, Hà Nội. Điện thoại: +84-24-3756-2193, email: information@vme.org.vn.",
       "answer_en": "Located on Nguyen Van Huyen Street, Nghia Do, Hanoi. Phone: +84-24-3756-2193, email: information@vme.org.vn.",
+      "answer_fr": "Le Musée est situé rue Nguyen Van Huyen, Nghia Do, Hanoï. Téléphone : +84-24-3756-2193, e-mail : information@vme.org.vn.",
       "related_entity_ids": [
         "vme-museum"
       ],
@@ -1697,7 +1708,10 @@
         "địa chỉ",
         "liên hệ",
         "nguyễn văn huyên",
-        "hà nội"
+        "hà nội",
+        "address",
+        "adresse",
+        "contact"
       ]
     },
     {
@@ -1705,8 +1719,10 @@
       "category": "Giá vé & Dịch vụ",
       "question_vi": "Giá vé tham quan Bảo tàng hiện nay bao nhiêu?",
       "question_en": "How much are admission tickets?",
+      "question_fr": "Quels sont les tarifs d'entrée du Musée ?",
       "answer_vi": "Giá vé niêm yết: Người lớn 40.000 ₫/lượt; Sinh viên (có thẻ) 20.000 ₫/lượt; Học sinh 10.000 ₫/lượt; Đối tượng giảm 50% (người cao tuổi, khuyết tật nặng, người dân tộc thiểu số) 20.000 ₫/lượt; Miễn vé cho trẻ em dưới 6 tuổi, thẻ ICOM, Bạn của Bảo tàng, nhà báo và nhà tài trợ.",
       "answer_en": "Standard admission: Adults 40,000 VND; Students (with ID) 20,000 VND; School pupils 10,000 VND; 50% discount 20,000 VND (seniors, severely disabled, ethnic minority visitors); Free for children under 6, ICOM cardholders, and journalists.",
+      "answer_fr": "Tarifs officiels : Adultes 40 000 VND ; Étudiants (avec carte) 20 000 VND ; Élèves 10 000 VND ; Tarif réduit -50% 20 000 VND ; Gratuit pour les enfants de moins de 6 ans et détenteurs de la carte ICOM.",
       "related_entity_ids": [
         "vme-museum"
       ],
@@ -1714,7 +1730,13 @@
         "giá vé",
         "miễn giảm",
         "sinh viên",
-        "học sinh"
+        "học sinh",
+        "ticket",
+        "admission",
+        "price",
+        "tarifs",
+        "billet",
+        "prix"
       ]
     },
     {
@@ -1722,15 +1744,20 @@
       "category": "Giá vé & Dịch vụ",
       "question_vi": "Bảo tàng có dịch vụ thuyết minh theo đoàn hay thuyết minh tự động không?",
       "question_en": "Does the museum offer guided tours or audio guides?",
+      "question_fr": "Le musée propose-t-il des visites guidées ou des audioguides ?",
       "answer_vi": "Có. Đoàn tối đa 30 khách/thuyết minh viên với mức phí 200.000 ₫ (Tiếng Việt) hoặc 300.000 ₫ (ngoại ngữ). Ngoài ra còn có ứng dụng thuyết minh tự động (Audioguide) và hỗ trợ hỏi đáp trực tuyến.",
       "answer_en": "Yes. Guided group tours (up to 30 guests per guide) cost 200,000 VND (Vietnamese) or 300,000 VND (foreign language). Audioguide apps and interactive visitor assistance are also available.",
+      "answer_fr": "Oui. Des visites guidées (jusqu'à 30 personnes par guide) sont proposées à 200 000 VND (vietnamien) ou 300 000 VND (langue étrangère), en plus de l'audioguide.",
       "related_entity_ids": [
         "vme-museum"
       ],
       "tags": [
         "thuyết minh viên",
+        "hướng dẫn viên",
         "đoàn khách",
-        "audioguide"
+        "audioguide",
+        "tour guide",
+        "visite guidée"
       ]
     },
     {
@@ -2193,9 +2220,9 @@
       "question_vi": "Trang web của Bảo tàng có những chức năng gì cho khách tham quan?",
       "question_en": "What features does the Museum website offer for visitors?",
       "question_fr": "Quelles fonctionnalités le site web du Musée propose-t-il aux visiteurs ?",
-      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)** cùng 3 chuyên trang phân khu chi tiết (**Tòa Trống Đồng `#/toa-trong-dong`** gồm mục nhỏ *Trưng bày cùng các chuyên gia Pháp*, **Hiện vật Tòa Cánh Diều `#/hien-vat-toa-canh-dieu`** với 13 ảnh Đông Nam Á, và **Vườn Kiến trúc `#/vuon-kien-truc`** với 9 ảnh & 10 ngôi nhà truyền thống); (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục cổ vật; (4) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (5) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (6) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (7) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
-      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) plus 3 dedicated gallery subpages (**Bronze Drum Building `#/toa-trong-dong`** including the French Experts cooperation subsection, **Kite Building Artifacts `#/hien-vat-toa-canh-dieu`** with 13 ASEAN photos, and **Architecture Garden `#/vuon-kien-truc`** with 9 photos); (2) Collection (`#/suu-tap`); (3) Antiques (`#/co-vat`); (4) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (5) Booking (`#/dat-ve`); (6) Visit Info (`#/tham-quan`); and (7) Museum Assistant (text, voice, photo, VI/EN/FR).",
-      "answer_fr": "Le site web du Musée propose : (1) Expositions (`#/trung-bay`) avec 3 pages détaillées (**Bâtiment Tambour de Bronze `#/toa-trong-dong`** et coopération française, **Objets du Cerf-Volant `#/hien-vat-toa-canh-dieu`**, **Jardin d'Architecture `#/vuon-kien-truc`**) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat`) ; (4) Identification par photo (`#/tra-cuu-co-vat`) ; (5) Billetterie QR (`#/dat-ve`) ; (6) Informations pratiques (`#/tham-quan`) ; et (7) Assistant du Musée.",
+      "answer_vi": "Website Bảo tàng Dân tộc học Việt Nam hỗ trợ du khách đầy đủ từ lúc chuẩn bị đến khi tham quan: (1) **Trưng bày (`#/trung-bay`)** cùng 3 chuyên trang phân khu chi tiết (**Tòa Trống Đồng `#/toa-trong-dong`** gồm mục nhỏ *Trưng bày cùng các chuyên gia Pháp*, **Hiện vật Tòa Cánh Diều `#/hien-vat-toa-canh-dieu`** với 13 ảnh Đông Nam Á, và **Vườn Kiến trúc `#/vuon-kien-truc`** với 9 ảnh & 10 ngôi nhà truyền thống); (2) **Sưu tập (`#/suu-tap`)**: tìm kiếm 17 hiện vật tiêu biểu; (3) **Cổ vật (`#/co-vat`)**: xem 4 chuyên mục cổ vật; (4) **Tra cứu Cổ vật (`#/tra-cuu-co-vat`)**: tải ảnh chụp lên để nhận diện hiện vật; (5) **Đồ thị Tri thức (`#/knowledge-graph`)**: khám phá bản đồ liên kết giữa hiện vật, dân tộc, lễ hội và bảo vật quốc gia; (6) **Đặt vé (`#/dat-ve`)**: đặt vé trực tuyến, đặt thuyết minh viên và nhận ngay thẻ QR vào cổng; (7) **Tham quan (`#/tham-quan`)**: xem giờ mở cửa, giá vé niêm yết, địa chỉ và nội quy; (8) **Trợ lý Bảo tàng** (góc dưới bên phải): hỏi đáp bằng chữ, giọng nói, hình ảnh và đổi ngôn ngữ Việt – Anh – Pháp.",
+      "answer_en": "The Museum website helps visitors plan and explore: (1) Exhibitions (`#/trung-bay`) plus 3 dedicated gallery subpages (**Bronze Drum Building `#/toa-trong-dong`**, **Kite Building Artifacts `#/hien-vat-toa-canh-dieu`**, and **Architecture Garden `#/vuon-kien-truc`**); (2) Collection (`#/suu-tap`); (3) Antiques (`#/co-vat`); (4) Photo Artifact Lookup (`#/tra-cuu-co-vat`); (5) Knowledge Graph (`#/knowledge-graph`) to explore cultural connections; (6) Booking (`#/dat-ve`); (7) Visit Info (`#/tham-quan`); and (8) Museum Assistant (text, voice, photo, VI/EN/FR).",
+      "answer_fr": "Le site web du Musée propose : (1) Expositions (`#/trung-bay`) avec 3 pages détaillées (**Bâtiment Tambour de Bronze `#/toa-trong-dong`**, **Objets du Cerf-Volant `#/hien-vat-toa-canh-dieu`**, **Jardin d'Architecture `#/vuon-kien-truc`**) ; (2) Collections (`#/suu-tap`) ; (3) Antiquités (`#/co-vat`) ; (4) Identification par photo (`#/tra-cuu-co-vat`) ; (5) Graphe des Connaissances (`#/knowledge-graph`) ; (6) Billetterie QR (`#/dat-ve`) ; (7) Informations pratiques (`#/tham-quan`) ; et (8) Assistant du Musée.",
       "related_entity_ids": [],
       "tags": [
         "trang web",
@@ -2400,6 +2427,11 @@
       "answer_fr": "La page **Antiquités (`#/co-vat`)** regroupe 4 rubriques inspirées de **covatvietnam.info** : (1) Trésors nationaux, (2) Antiquités du Vietnam, (3) Antiquités à l'étranger (Tokyo, Guimet), et (4) Ventes aux enchères (Christie's, Sotheby's, guides d'estimation).",
       "related_entity_ids": [],
       "tags": [
+        "trang cổ vật",
+        "mục cổ vật",
+        "co-vat",
+        "#/co-vat",
+        "cổ vật",
         "chuyên mục cổ vật",
         "covatvietnam",
         "bảo vật quốc gia",
@@ -2414,14 +2446,16 @@
       "question_vi": "Hiện vật Tòa Cánh Diều (#/hien-vat-toa-canh-dieu) trưng bày những gì?",
       "question_en": "What artifacts are featured on the Kite Building Artifacts page (#/hien-vat-toa-canh-dieu)?",
       "question_fr": "Quels objets sont présentés sur la page Objets du Bâtiment Cerf-Volant (#/hien-vat-toa-canh-dieu) ?",
-      "answer_vi": "Trang **Hiện vật Tòa Cánh Diều (`#/hien-vat-toa-canh-dieu`)** giới thiệu 13 hình ảnh và hiện vật tiêu biểu từ **Bảo tàng Đông Nam Á** (tòa nhà Cánh diều 4 tầng, không gian trưng bày gần 500 m² ở tầng 1 với gần 400 hiện vật và 130 ảnh theo 5 chủ đề: *Đồ vải, Đời sống hàng ngày, Đời sống xã hội, Nghệ thuật biểu diễn, Tôn giáo*): • **Tôn giáo:** Tượng Phật của người Myanmar, Tượng Chúa Hài Đồng của người Philippines, Sách kinh Koran tại Singapore, Sách lá cọ của người Lào. • **Nghệ thuật biểu diễn & Đời sống xã hội:** Dàn thanh gõ của nhạc công Campuchia, Dao hộ thân của đàn ông Indonesia. • **Đời sống hàng ngày:** Bộ đồ ăn trầu của người Thái Lan và người Malaysia. • **Đồ vải & Trang phục:** Vải thổ cẩm truyền thống Đông Nam Á, Xa xe sợi của người Lào, các mẫu trang phục và vải dệt độc đáo. • **Kiến trúc & Không gian:** Toàn cảnh tòa nhà Cánh diều và không gian trưng bày khoa học – mỹ thuật tầng 1.",
-      "answer_en": "The **Kite Building Artifacts (`#/hien-vat-toa-canh-dieu`)** page presents 13 archival photos and artifacts from the Southeast Asian Museum (1st floor, ~500 m², nearly 400 artifacts across 5 themes): Myanmar Buddha statue, Philippines Santo Niño statue, Singapore Koran manuscript, Lao palm-leaf manuscript, Cambodian percussion xylophone, Indonesian protective dagger (keris), Thai and Malaysian betel-chewing sets, Southeast Asian brocade textiles, Lao spinning wheel, ethnic costumes, and gallery architecture.",
-      "answer_fr": "La page **Objets du Bâtiment Cerf-Volant (`#/hien-vat-toa-canh-dieu`)** rassemble 13 photographies et objets d'Asie du Sud-Est : statue de Bouddha (Myanmar), Enfant Jésus (Philippines), Coran (Singapour), manuscrit sur feuilles de palmier (Laos), xylophone cambodgien, kriss indonésien, services à bétel (Thaïlande, Malaisie), brocarts, rouet laotien et costumes traditionnels.",
+      "answer_vi": "Trang **Hiện vật Tòa Cánh Diều (`#/hien-vat-toa-canh-dieu`)** giới thiệu 13 hình ảnh và hiện vật tiêu biểu từ **Bảo tàng Đông Nam Á** (tòa nhà Cánh diều 4 tầng nằm trong khuôn viên Bảo tàng Dân tộc học Việt Nam, không gian trưng bày gần 500 m² ở tầng 1 với gần 400 hiện vật và 130 ảnh theo 5 chủ đề: *Đồ vải, Đời sống hàng ngày, Đời sống xã hội, Nghệ thuật biểu diễn, Tôn giáo*): • **Tôn giáo:** Tượng Phật của người Myanmar (điêu khắc sơn son thếp vàng), Tượng Chúa Hài Đồng (Santo Niño) của người Philippines, Sách kinh Koran của tín đồ đạo Hồi tại Singapore, Sách lá cọ của người Lào. • **Nghệ thuật biểu diễn & Đời sống xã hội:** Dàn thanh gõ của nhạc công Campuchia (dòng roneat), Dao hộ thân của đàn ông Indonesia (keris). • **Đời sống hàng ngày:** Bộ đồ ăn trầu của người Thái Lan (khay tròn, âu đựng vôi, ống ngoáy trầu bằng kim loại & gốm sơn mài) và Bộ đồ ăn trầu của người Malaysia (*Tepak Sirih*, khay đồng thau chạm trổ hoa văn kèm bộ hộp nắp & dao bổ cau) — điểm giống nhau là cả hai đều phục vụ phong tục ăn trầu hiếu khách chung của Đông Nam Á, khác nhau ở chất liệu & kiểu dáng tạo hình. • **Đồ vải & Trang phục:** Vải thổ cẩm truyền thống Đông Nam Á, Xa xe sợi của người Lào, các mẫu trang phục và vải dệt độc đáo. • **Kiến trúc & Không gian:** Toàn cảnh tòa nhà Cánh diều và không gian trưng bày khoa học – mỹ thuật tầng 1.",
+      "answer_en": "The **Kite Building Artifacts (`#/hien-vat-toa-canh-dieu`)** page presents 13 archival photos and artifacts from the Southeast Asian Museum (1st floor, ~500 m², nearly 400 artifacts across 5 themes): Myanmar Buddha statue, Philippines Santo Niño statue, Singapore Koran manuscript, Lao palm-leaf manuscript, Cambodian percussion xylophone, Indonesian protective dagger (keris), Thai betel set (metal/lacquered ceramic tray & boxes) and Malaysian betel set (Tepak Sirih in engraved brass — both reflect Southeast Asia's shared hospitality betel-chewing custom), Southeast Asian brocade textiles, Lao spinning wheel, ethnic costumes, and gallery architecture.",
+      "answer_fr": "Le **Bâtiment Cerf-Volant (Cánh Diều)** se situe dans l'enceinte du Musée d'Ethnographie du Vietnam (rue Nguyen Van Huyen, Hanoï) ; sa page **Objets du Bâtiment Cerf-Volant (`#/hien-vat-toa-canh-dieu`)** rassemble 13 photographies et objets d'Asie du Sud-Est répartis en 5 thèmes : statue de Bouddha (Myanmar), Enfant Jésus (Philippines), Coran (Singapour), manuscrit sur feuilles de palmier (Laos), xylophone cambodgien, kriss indonésien, services à bétel (Thaïlande et Malaisie — Tepak Sirih), brocarts, rouet laotien et costumes traditionnels.",
       "related_entity_ids": [],
       "tags": [
         "hiện vật tòa cánh diều",
         "tòa cánh diều",
         "bảo tàng đông nam á",
+        "bâtiment cerf-volant",
+        "cerf-volant",
         "tượng phật myanmar",
         "tượng chúa hài đồng",
         "sách kinh koran",
@@ -2429,6 +2463,9 @@
         "dàn thanh gõ",
         "dao hộ thân",
         "bộ đồ ăn trầu",
+        "thái lan",
+        "malaysia",
+        "tepak sirih",
         "xa xe sợi",
         "vải thổ cẩm",
         "petrotimes"
@@ -2477,6 +2514,26 @@
         "nhà chăm",
         "10 ngôi nhà",
         "notes.vn"
+      ]
+    },
+    {
+      "id": "faq-web-knowledge-graph",
+      "category": "Hướng dẫn sử dụng Website",
+      "question_vi": "Đồ thị Tri thức (#/knowledge-graph) trên website dùng để làm gì và xem ở đâu?",
+      "question_en": "What is the Knowledge Graph (#/knowledge-graph) on the website for and where can I open it?",
+      "question_fr": "À quoi sert le Graphe des Connaissances (#/knowledge-graph) sur le site et où le trouver ?",
+      "answer_vi": "Trang **Đồ thị Tri thức (`#/knowledge-graph`)** giúp du khách khám phá trực quan mạng lưới liên kết giữa **17 hiện vật Bảo tàng Dân tộc học**, các hiện vật tiêu biểu của **Tòa Cánh Diều**, **bảo vật quốc gia**, dân tộc – ngữ hệ, chất liệu, lễ hội và không gian trưng bày. • **Cách mở:** Nhấn mục **Đồ thị Tri thức** ngay trên thanh menu chính, hoặc bấm nút **Xem trên Đồ thị Tri thức** ở trang chi tiết từng hiện vật (`#/hien-vat/<id>`) và trang Tra cứu Cổ vật. • **Chức năng chính:** Tìm kiếm thực thể (có dấu hoặc không dấu), lọc theo 6 nhóm thực thể, bấm vào từng nút để xem mô tả + nghe thuyết minh, tìm cầu nối liên kết 2 bước giữa hai di sản bất kỳ và đặt câu hỏi trực tiếp ngay trên bảng bên phải.",
+      "answer_en": "The **Knowledge Graph (`#/knowledge-graph`)** lets visitors visually explore connections across all 17 VME artifacts, Kite Building Southeast Asian exhibits, national treasures, ethnic groups, materials, festivals, and galleries. Open it from **Knowledge Graph** in the top navigation bar or click **View on Knowledge Graph** on any artifact detail page.",
+      "answer_fr": "Le **Graphe des Connaissances (`#/knowledge-graph`)** permet d'explorer visuellement les liens entre les 17 objets du musée, le Bâtiment Cerf-Volant, les trésors nationaux, les ethnies, les matériaux et les espaces d'exposition. Ouvrez-le depuis le menu principal ou depuis n'importe quelle fiche d'objet.",
+      "related_entity_ids": [],
+      "tags": [
+        "đồ thị tri thức",
+        "knowledge-graph",
+        "knowledge graph",
+        "#/knowledge-graph",
+        "mạng lưới di sản",
+        "liên kết hiện vật",
+        "cầu nối di sản"
       ]
     }
   ],
@@ -2582,6 +2639,19 @@
           "Lọc 9 ảnh theo Nhà dài & Nhà rông, Kiến trúc Nhà người Chăm (6 góc ảnh) hoặc Không gian Vườn."
         ],
         "tips": "Từ Tòa Trống Đồng ra vườn có các lối dạo mở giúp bạn tự chọn lộ trình tham quan ngoài trời."
+      },
+      {
+        "id": "knowledge-graph",
+        "name": "Đồ thị Tri thức Di sản & Bảo vật",
+        "route": "#/knowledge-graph",
+        "menu_label": "Đồ thị Tri thức",
+        "purpose": "Trực quan hóa mạng lưới liên kết giữa 17 hiện vật Bảo tàng Dân tộc học, hiện vật Tòa Cánh Diều, bảo vật quốc gia, dân tộc – ngữ hệ, chất liệu, lễ hội và không gian trưng bày.",
+        "steps": [
+          "Nhấn mục 'Đồ thị Tri thức' trên thanh menu (hoặc nhấn nút 'Xem trên Đồ thị Tri thức' trên trang chi tiết hiện vật hay kết quả Tra cứu Cổ vật).",
+          "Tìm kiếm theo tên thực thể (có dấu hoặc không dấu), lọc theo loại (Hiện vật, Dân tộc/Triều đại, Nhân vật, Sự kiện/Nghi lễ, Chất liệu, Không gian trưng bày) hoặc bấm trực tiếp vào một nút trên đồ thị.",
+          "Chuyển sang tab 'Khám phá Liên kết' để xem các liên kết trực tiếp và mở rộng 2 bước, hoặc chọn 2 điểm bất kỳ ở thanh 'Khám phá Cầu nối Di sản' để tìm đường kết nối giữa chúng."
+        ],
+        "tips": "Bạn có thể nghe đọc thuyết minh ngay trong bảng bên phải hoặc nhấn 'Mở trong Trợ lý Bảo tàng' để tiếp tục hỏi sâu về hiện vật đang xem."
       },
       {
         "id": "hien-vat",

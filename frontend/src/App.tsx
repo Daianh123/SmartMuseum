@@ -1,6 +1,20 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MuseumDemoApp } from './demo/MuseumDemoApp';
-import { AdminPortal } from './demo/admin/AdminPortal';
+
+const AdminPortal = lazy(() =>
+  import('./demo/admin/AdminPortal').then((m) => ({ default: m.AdminPortal }))
+);
+
+function RouteLoadingFallback() {
+  return (
+    <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center px-4">
+      <div className="text-center space-y-2">
+        <div className="mx-auto h-7 w-7 animate-spin rounded-full border-2 border-[#E4E4E7] border-t-[#78350F]" />
+        <p className="text-xs text-[#64748B]">Đang tải dữ liệu bảo tàng...</p>
+      </div>
+    </div>
+  );
+}
 
 function isAdminLocation(): boolean {
   if (typeof window === 'undefined') return false;
@@ -46,7 +60,11 @@ export function App() {
   }, []);
 
   if (isAdminRoute) {
-    return <AdminPortal onBackToVisitor={navigateToVisitor} />;
+    return (
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <AdminPortal onBackToVisitor={navigateToVisitor} />
+      </Suspense>
+    );
   }
 
   return <MuseumDemoApp onOpenAdmin={navigateToAdmin} />;

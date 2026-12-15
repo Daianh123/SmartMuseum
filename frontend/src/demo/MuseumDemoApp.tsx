@@ -1,20 +1,56 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Landmark, Lock, MapPin, Menu, Phone, Ticket, X } from 'lucide-react';
 import { GlobalChatbotWidget } from './GlobalChatbotWidget';
-import { AntiquesPage } from './pages/AntiquesPage';
-import { ArchitectureGardenPage } from './pages/ArchitectureGardenPage';
-import { ArtifactDetailPage } from './pages/ArtifactDetailPage';
-import { ArtifactLookupPage } from './pages/ArtifactLookupPage';
-import { BookingPage } from './pages/BookingPage';
-import { BronzeDrumBuildingPage } from './pages/BronzeDrumBuildingPage';
-import { CollectionPage } from './pages/CollectionPage';
-import { ExhibitionPage } from './pages/ExhibitionPage';
 import { HomePage } from './pages/HomePage';
-import { KiteBuildingArtifactsPage } from './pages/KiteBuildingArtifactsPage';
-import { KnowledgeGraphPage } from './pages/KnowledgeGraphPage';
-import { VisitInfoPage } from './pages/VisitInfoPage';
 import { VISITOR_ROUTES, type VisitorPageId } from './pages/visitorTypes';
 import { ARTIFACTS_COLLECTION, VME_INFO, type MuseumArtifact } from './vmeData';
+
+const AntiquesPage = lazy(() =>
+  import('./pages/AntiquesPage').then((m) => ({ default: m.AntiquesPage }))
+);
+const ArchitectureGardenPage = lazy(() =>
+  import('./pages/ArchitectureGardenPage').then((m) => ({ default: m.ArchitectureGardenPage }))
+);
+const ArtifactDetailPage = lazy(() =>
+  import('./pages/ArtifactDetailPage').then((m) => ({ default: m.ArtifactDetailPage }))
+);
+const ArtifactLookupPage = lazy(() =>
+  import('./pages/ArtifactLookupPage').then((m) => ({ default: m.ArtifactLookupPage }))
+);
+const BookingPage = lazy(() =>
+  import('./pages/BookingPage').then((m) => ({ default: m.BookingPage }))
+);
+const BronzeDrumBuildingPage = lazy(() =>
+  import('./pages/BronzeDrumBuildingPage').then((m) => ({ default: m.BronzeDrumBuildingPage }))
+);
+const CollectionPage = lazy(() =>
+  import('./pages/CollectionPage').then((m) => ({ default: m.CollectionPage }))
+);
+const ExhibitionPage = lazy(() =>
+  import('./pages/ExhibitionPage').then((m) => ({ default: m.ExhibitionPage }))
+);
+const KiteBuildingArtifactsPage = lazy(() =>
+  import('./pages/KiteBuildingArtifactsPage').then((m) => ({
+    default: m.KiteBuildingArtifactsPage,
+  }))
+);
+const KnowledgeGraphPage = lazy(() =>
+  import('./pages/KnowledgeGraphPage').then((m) => ({ default: m.KnowledgeGraphPage }))
+);
+const VisitInfoPage = lazy(() =>
+  import('./pages/VisitInfoPage').then((m) => ({ default: m.VisitInfoPage }))
+);
+
+function SubpageFallback() {
+  return (
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center">
+      <div className="flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white px-5 py-3 shadow-xs">
+        <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#E4E4E7] border-t-[#78350F]" />
+        <span className="text-sm text-[#475569]">Đang tải nội dung trang...</span>
+      </div>
+    </div>
+  );
+}
 
 function resolveVisitorRouteFromHash(): {
   page: VisitorPageId;
@@ -289,72 +325,74 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
 
       {/* Active Visitor Subpage */}
       <main className="flex-1">
-        {activePage === 'home' && (
-          <HomePage
-            onNavigate={navigateToPage}
-            onSelectArtifact={navigateToArtifact}
-            onOpenChatbot={() => setChatbotOpen(true)}
-          />
-        )}
-        {activePage === 'trung-bay' && <ExhibitionPage onNavigate={navigateToPage} />}
-        {activePage === 'toa-trong-dong' && (
-          <BronzeDrumBuildingPage
-            onNavigate={navigateToPage}
-            onOpenChatbot={() => setChatbotOpen(true)}
-          />
-        )}
-        {activePage === 'vuon-kien-truc' && (
-          <ArchitectureGardenPage
-            onNavigate={navigateToPage}
-            onOpenChatbot={() => setChatbotOpen(true)}
-          />
-        )}
-        {activePage === 'suu-tap' && (
-          <CollectionPage
-            onNavigate={navigateToPage}
-            onSelectArtifact={navigateToArtifact}
-          />
-        )}
-        {activePage === 'co-vat' && (
-          <AntiquesPage
-            onNavigate={navigateToPage}
-            onOpenChatbot={() => setChatbotOpen(true)}
-          />
-        )}
-        {activePage === 'hien-vat-toa-canh-dieu' && (
-          <KiteBuildingArtifactsPage
-            onNavigate={navigateToPage}
-            onOpenChatbot={() => setChatbotOpen(true)}
-          />
-        )}
-        {activePage === 'hien-vat' && activeArtifact && (
-          <ArtifactDetailPage
-            artifact={activeArtifact}
-            onNavigate={navigateToPage}
-            onSelectArtifact={navigateToArtifact}
-            onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
-            onOpenKnowledgeGraph={navigateToKnowledgeGraph}
-          />
-        )}
-        {activePage === 'tra-cuu-co-vat' && (
-          <ArtifactLookupPage
-            onNavigate={navigateToPage}
-            onSelectArtifact={navigateToArtifact}
-            onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
-            onOpenKnowledgeGraph={navigateToKnowledgeGraph}
-          />
-        )}
-        {activePage === 'knowledge-graph' && (
-          <KnowledgeGraphPage
-            key={routeState.graphNodeId ?? 'default'}
-            initialNodeParam={routeState.graphNodeId}
-            onNavigate={navigateToPage}
-            onSelectArtifact={navigateToArtifact}
-            onOpenChatbotWithArtifact={handleOpenChatbotFromGraph}
-          />
-        )}
-        {activePage === 'dat-ve' && <BookingPage onNavigate={navigateToPage} />}
-        {activePage === 'tham-quan' && <VisitInfoPage onNavigate={navigateToPage} />}
+        <Suspense fallback={<SubpageFallback />}>
+          {activePage === 'home' && (
+            <HomePage
+              onNavigate={navigateToPage}
+              onSelectArtifact={navigateToArtifact}
+              onOpenChatbot={() => setChatbotOpen(true)}
+            />
+          )}
+          {activePage === 'trung-bay' && <ExhibitionPage onNavigate={navigateToPage} />}
+          {activePage === 'toa-trong-dong' && (
+            <BronzeDrumBuildingPage
+              onNavigate={navigateToPage}
+              onOpenChatbot={() => setChatbotOpen(true)}
+            />
+          )}
+          {activePage === 'vuon-kien-truc' && (
+            <ArchitectureGardenPage
+              onNavigate={navigateToPage}
+              onOpenChatbot={() => setChatbotOpen(true)}
+            />
+          )}
+          {activePage === 'suu-tap' && (
+            <CollectionPage
+              onNavigate={navigateToPage}
+              onSelectArtifact={navigateToArtifact}
+            />
+          )}
+          {activePage === 'co-vat' && (
+            <AntiquesPage
+              onNavigate={navigateToPage}
+              onOpenChatbot={() => setChatbotOpen(true)}
+            />
+          )}
+          {activePage === 'hien-vat-toa-canh-dieu' && (
+            <KiteBuildingArtifactsPage
+              onNavigate={navigateToPage}
+              onOpenChatbot={() => setChatbotOpen(true)}
+            />
+          )}
+          {activePage === 'hien-vat' && activeArtifact && (
+            <ArtifactDetailPage
+              artifact={activeArtifact}
+              onNavigate={navigateToPage}
+              onSelectArtifact={navigateToArtifact}
+              onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
+              onOpenKnowledgeGraph={navigateToKnowledgeGraph}
+            />
+          )}
+          {activePage === 'tra-cuu-co-vat' && (
+            <ArtifactLookupPage
+              onNavigate={navigateToPage}
+              onSelectArtifact={navigateToArtifact}
+              onAskChatbotAboutArtifact={handleAskChatbotAboutArtifact}
+              onOpenKnowledgeGraph={navigateToKnowledgeGraph}
+            />
+          )}
+          {activePage === 'knowledge-graph' && (
+            <KnowledgeGraphPage
+              key={routeState.graphNodeId ?? 'default'}
+              initialNodeParam={routeState.graphNodeId}
+              onNavigate={navigateToPage}
+              onSelectArtifact={navigateToArtifact}
+              onOpenChatbotWithArtifact={handleOpenChatbotFromGraph}
+            />
+          )}
+          {activePage === 'dat-ve' && <BookingPage onNavigate={navigateToPage} />}
+          {activePage === 'tham-quan' && <VisitInfoPage onNavigate={navigateToPage} />}
+        </Suspense>
       </main>
 
       {/* Footer */}

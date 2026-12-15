@@ -324,7 +324,7 @@ export function GraphCanvas({
           <span className="font-semibold">Bản đồ Mạng lưới Tri thức</span>
           <span className="hidden sm:inline text-[#1F2421]/50">•</span>
           <span className="hidden sm:inline text-[#1F2421]/70">
-            Kéo node để sắp xếp · Cuộn chuột để phóng to/thu nhỏ · Hover xem 2-hop
+            Kéo nút để sắp xếp · Cuộn chuột để phóng to/thu nhỏ · Di chuột xem liên kết mở rộng
           </span>
         </div>
 
@@ -355,7 +355,7 @@ export function GraphCanvas({
               className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#1F2421]/15 bg-white px-2.5 text-[11px] font-medium text-[#1F2421] hover:border-[#C59B27] transition-colors cursor-pointer"
             >
               <Maximize2 className="w-3 h-3 text-[#C59B27]" aria-hidden="true" />
-              <span className="hidden sm:inline">Focus</span>
+              <span className="hidden sm:inline">Căn giữa</span>
             </button>
           )}
           <button

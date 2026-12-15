@@ -1,5 +1,25 @@
 import { API_BASE_URL } from './apiConfig';
+import { ARTIFACTS_COLLECTION } from './vmeData';
 import type { KGEdge, KGNode } from '../types';
+
+export function formatRelationLabel(relation: string): string {
+  const map: Record<string, string> = {
+    THUỘC_DÂN_TỘC: 'Thuộc dân tộc',
+    THUỘC_NGỮ_HỆ: 'Thuộc ngữ hệ',
+    TRƯNG_BÀY_TẠI: 'Trưng bày tại',
+    GẮN_VỚI_SỰ_KIỆN: 'Gắn với sự kiện',
+    CHẾ_TÁC_TỪ: 'Chế tác từ',
+    LIÊN_QUAN_NHÂN_VẬT: 'Liên quan nhân vật',
+    THUỘC_TRIỀU_ĐẠI: 'Thuộc triều đại',
+    SÁNG_LẬP: 'Sáng lập',
+    KẾ_THỪA_BỞI: 'Kế thừa bởi',
+    TƯƠNG_ĐỒNG_VĂN_HÓA: 'Tương đồng văn hóa',
+    LIÊN_KẾT_DI_SẢN: 'Liên kết di sản',
+    PHÂN_BỐ_TẠI: 'Phân bố tại',
+    HIỆN_VẬT_TIÊU_BIỂU: 'Hiện vật tiêu biểu',
+  };
+  return map[relation] ?? relation.replace(/_/g, ' ').toLowerCase();
+}
 
 export type KgNodeType = KGNode['type'];
 
@@ -943,6 +963,143 @@ export const INITIAL_KG_EDGES: KnowledgeEdge[] = [
   },
 ];
 
+// Bổ sung tự động đủ 17/17 hiện vật VME + Tòa Cánh Diều để không bao giờ gãy liên kết chéo
+(function syncFullMuseumGraph() {
+  const existingNodeIds = new Set(INITIAL_KG_NODES.map((n) => n.id));
+  const existingEdgeIds = new Set(INITIAL_KG_EDGES.map((e) => e.id));
+
+  const pushNode = (node: KnowledgeNode) => {
+    if (existingNodeIds.has(node.id)) return;
+    existingNodeIds.add(node.id);
+    INITIAL_KG_NODES.push(node);
+  };
+  const pushEdge = (edge: KnowledgeEdge) => {
+    if (existingEdgeIds.has(edge.id) || !existingNodeIds.has(edge.source) || !existingNodeIds.has(edge.target)) {
+      return;
+    }
+    existingEdgeIds.add(edge.id);
+    INITIAL_KG_EDGES.push(edge);
+  };
+
+  pushNode({
+    id: 'gal-canh-dieu',
+    label: 'Tòa Cánh Diều',
+    type: 'gallery',
+    scope: 'vme',
+    subtitle: 'Khu B · Bảo tàng Đông Nam Á',
+    eraOrGroup: '5 chủ đề Đông Nam Á',
+    x: 565,
+    y: 465,
+    summary:
+      'Tòa nhà 4 tầng mang dáng cánh diều trong khuôn viên Bảo tàng Dân tộc học Việt Nam, trưng bày gần 400 hiện vật và 130 ảnh tư liệu văn hóa Đông Nam Á.',
+    aliases: ['toa canh dieu', 'canh dieu', 'bao tang dong nam a'],
+  });
+
+  // Đảm bảo đủ 17/17 hiện vật VME từ ARTIFACTS_COLLECTION
+  let extraIdx = 0;
+  for (const art of ARTIFACTS_COLLECTION) {
+    if (!existingNodeIds.has(art.id)) {
+      const col = extraIdx % 4;
+      const row = Math.floor(extraIdx / 4);
+      extraIdx += 1;
+      pushNode({
+        id: art.id,
+        label: art.name,
+        type: 'artifact',
+        scope: 'vme',
+        vmeArtifactId: art.id,
+        subtitle: `${art.catalogCode} · ${art.ethnicGroup}`,
+        eraOrGroup: `Dân tộc ${art.ethnicGroup} · ${art.languageFamily}`,
+        x: 105 + col * 135,
+        y: 355 + row * 72,
+        summary: art.description || art.shortNote,
+        aliases: [art.catalogCode, art.ethnicGroup],
+      });
+    }
+    const galId = art.location.toLowerCase().includes('cánh diều')
+      ? 'gal-canh-dieu'
+      : art.location.toLowerCase().includes('vườn')
+      ? 'gal-vuon-kien-truc'
+      : 'gal-trong-dong';
+    pushEdge({
+      id: `sync-gal-${art.id}`,
+      source: art.id,
+      relation: 'TRƯNG_BÀY_TẠI',
+      target: galId,
+      fact: `${art.name} (${art.catalogCode}) của dân tộc ${art.ethnicGroup} trưng bày tại ${art.location}.`,
+    });
+  }
+
+  // Các hiện vật tiêu biểu Tòa Cánh Diều (Bảo tàng Đông Nam Á)
+  const kiteNodes: KnowledgeNode[] = [
+    {
+      id: 'cd-tuong-phat-myanmar',
+      label: 'Tượng Phật Myanmar',
+      type: 'artifact',
+      scope: 'vme',
+      subtitle: 'VME-CD-02 · Tôn giáo (Myanmar)',
+      eraOrGroup: 'Đông Nam Á · Tòa Cánh Diều',
+      x: 680,
+      y: 380,
+      summary: 'Tượng Phật sơn son thếp vàng tiêu biểu cho truyền thống Phật giáo Nam tông Myanmar, trưng bày tại tầng 1 Tòa Cánh Diều.',
+      aliases: ['tuong phat myanmar', 'phat giao myanmar'],
+    },
+    {
+      id: 'cd-bo-do-an-trau',
+      label: 'Bộ đồ ăn trầu Thái Lan & Malaysia',
+      type: 'artifact',
+      scope: 'vme',
+      subtitle: 'VME-CD-08/09 · Đời sống hàng ngày',
+      eraOrGroup: 'Đông Nam Á · Tòa Cánh Diều',
+      x: 685,
+      y: 465,
+      summary: 'Bộ khay ăn trầu Thái Lan (kim loại, gốm sơn mài) và Tepak Sirih Malaysia (đồng thau chạm hoa văn), thể hiện tục ăn trầu hiếu khách chung khắp Đông Nam Á.',
+      aliases: ['bo do an trau', 'tepak sirih', 'thai lan', 'malaysia'],
+    },
+    {
+      id: 'cd-sach-la-co-lao',
+      label: 'Sách lá cọ người Lào',
+      type: 'artifact',
+      scope: 'vme',
+      subtitle: 'VME-CD-05 · Tôn giáo (Lào)',
+      eraOrGroup: 'Đông Nam Á · Tòa Cánh Diều',
+      x: 675,
+      y: 540,
+      summary: 'Kinh điển Phật giáo và tri thức dân gian khắc trên lá cọ phơi khô của người Lào, có nét tương đồng gần gũi với Sách lá buông người Khơ-me.',
+      aliases: ['sach la co', 'sach la co lao'],
+    },
+    {
+      id: 'cd-dao-ho-than-indonesia',
+      label: 'Dao hộ thân Indonesia (Keris)',
+      type: 'artifact',
+      scope: 'vme',
+      subtitle: 'VME-CD-07 · Đời sống xã hội',
+      eraOrGroup: 'Đông Nam Á · Tòa Cánh Diều',
+      x: 560,
+      y: 555,
+      summary: 'Vật phẩm hộ thân truyền thống Keris biểu trưng cho phẩm giá và địa vị của người đàn ông Indonesia.',
+      aliases: ['dao ho than', 'keris', 'indonesia'],
+    },
+  ];
+  for (const kn of kiteNodes) {
+    pushNode(kn);
+    pushEdge({
+      id: `sync-cd-${kn.id}`,
+      source: kn.id,
+      relation: 'TRƯNG_BÀY_TẠI',
+      target: 'gal-canh-dieu',
+      fact: `${kn.label} được trưng bày trong không gian 5 chủ đề tại tầng 1 Tòa Cánh Diều (Bảo tàng Đông Nam Á).`,
+    });
+  }
+  pushEdge({
+    id: 'sync-cd-laco-labuong',
+    source: 'cd-sach-la-co-lao',
+    relation: 'TƯƠNG_ĐỒNG_VĂN_HÓA',
+    target: 'sach-la-buong',
+    fact: 'Sách lá cọ của người Lào (Tòa Cánh Diều) chia sẻ kỹ thuật chế tác thư tịch cổ trên lá tự nhiên với Sách lá buông của người Khơ-me (Tòa Trống Đồng).',
+  });
+})();
+
 export const QUERY_TO_NODE_ALIASES: Record<string, string> = {
   'trong-paranung': 'trong-paranung',
   'sach-la-buong': 'sach-la-buong',
@@ -950,15 +1107,16 @@ export const QUERY_TO_NODE_ALIASES: Record<string, string> = {
   'ao-dai-dao-do': 'ao-dai-dao-do',
   'do-bat-ca-co-tu': 'do-bat-ca-co-tu',
   'nha-rong-bana': 'nha-rong-bana',
+  'toa-canh-dieu': 'gal-canh-dieu',
+  'canh-dieu': 'gal-canh-dieu',
+  'toa-trong-dong': 'gal-trong-dong',
+  'vuon-kien-truc': 'gal-vuon-kien-truc',
   art_trongdong: 'art_trongdong',
   art_anvang: 'art_anvang',
   art_cuudinh: 'art_cuudinh',
   art_mocban: 'art_mocban',
   art_biatiensi: 'art_biatiensi',
   art_gomchudau: 'art_gomchudau',
-  'goi-co-tu': 'do-bat-ca-co-tu',
-  'ong-dung-ten-co-tu': 'do-bat-ca-co-tu',
-  'mu-be-gai-dao-do': 'ao-dai-dao-do',
 };
 
 export function resolveNodeIdParam(param: string | null): string | null {
@@ -1054,10 +1212,10 @@ export function runLocalTwoHopPathReasoning(
   if (!startNode || !endNode) {
     return {
       mode: 'local',
-      engineLabel: 'Local GraphRAG 2-Hop Engine',
+      engineLabel: 'Mạng lưới Liên kết Tri thức',
       latencyMs: 0.2,
       title: 'Chưa chọn đủ 2 thực thể',
-      answer: 'Vui lòng chọn Điểm bắt đầu (Node A) và Điểm đích (Node B) để mô phỏng suy luận.',
+      answer: 'Vui lòng chọn Điểm bắt đầu và Điểm đích để tìm cầu nối di sản.',
       triples: [],
       highlightedNodeIds: [],
       hop1NodeIds: [],
@@ -1179,14 +1337,14 @@ export function runLocalTwoHopPathReasoning(
   } else if (extraHopAnswer) {
     answer = `${extraHopAnswer} Cụ thể: ${triples.map((t) => t.fact).join(' ')}`;
   } else if (bridgeNames.length > 0) {
-    answer = `Qua suy luận **2-hop** trên Đồ thị Tri thức, **${startNode.label}** và **${endNode.label}** được kết nối bắc cầu qua thực thể trung gian **${bridgeNames.join(', ')}**. ${triples.slice(0, 4).map((t) => t.fact).join(' ')}`;
+    answer = `Trên Đồ thị Tri thức, **${startNode.label}** và **${endNode.label}** được kết nối bắc cầu qua thực thể trung gian **${bridgeNames.join(', ')}**. ${triples.slice(0, 4).map((t) => t.fact).join(' ')}`;
   } else {
-    answer = `**${startNode.label}** có liên kết trực tiếp 1-hop tới **${endNode.label}**: ${triples.map((t) => t.fact).join(' ')}`;
+    answer = `**${startNode.label}** có liên kết trực tiếp tới **${endNode.label}**: ${triples.map((t) => t.fact).join(' ')}`;
   }
 
   return {
     mode: 'local',
-    engineLabel: 'Local GraphRAG 2-Hop Path Finder',
+    engineLabel: 'Cầu nối Di sản 2 bước',
     latencyMs: Number(Math.max(0.4, performance.now() - t0).toFixed(2)),
     title: `${startNode.label} ↔ ${endNode.label}`,
     answer,
@@ -1199,7 +1357,7 @@ export function runLocalTwoHopPathReasoning(
 }
 
 /**
- * Suy luận 2-hop khi bấm chọn 1 nút bất kỳ trên đồ thị.
+ * Tìm liên kết mở rộng khi bấm chọn 1 nút bất kỳ trên đồ thị.
  */
 export function runLocalNodeReasoning(
   nodeId: string,
@@ -1212,10 +1370,10 @@ export function runLocalNodeReasoning(
   if (!center) {
     return {
       mode: 'local',
-      engineLabel: 'Local GraphRAG 2-Hop Engine',
+      engineLabel: 'Mạng lưới Liên kết Tri thức',
       latencyMs: 0.2,
       title: 'Đồ thị Tri thức',
-      answer: 'Chọn một nút trên đồ thị để xem các bộ ba tri thức liên kết 1-hop và 2-hop.',
+      answer: 'Chọn một nút trên đồ thị để xem các mối liên kết di sản trực tiếp và mở rộng.',
       triples: [],
       highlightedNodeIds: [],
       hop1NodeIds: [],
@@ -1270,15 +1428,15 @@ export function runLocalNodeReasoning(
 
   const parts = [`**${center.label}**: ${center.summary}`];
   if (hop1Labels.length > 0) {
-    parts.push(`Liên kết trực tiếp (Hop 1) với: **${hop1Labels.join(', ')}**.`);
+    parts.push(`Liên kết trực tiếp với: **${hop1Labels.join(', ')}**.`);
   }
   if (hop2Labels.length > 0) {
-    parts.push(`Mở rộng suy luận 2-hop kết nối tới: **${hop2Labels.join(', ')}**.`);
+    parts.push(`Liên kết mở rộng tới: **${hop2Labels.join(', ')}**.`);
   }
 
   return {
     mode: 'local',
-    engineLabel: 'Local GraphRAG 2-Hop Engine',
+    engineLabel: 'Mạng lưới Liên kết Tri thức',
     latencyMs: Number(Math.max(0.3, performance.now() - t0).toFixed(2)),
     title: center.label,
     answer: parts.join(' '),

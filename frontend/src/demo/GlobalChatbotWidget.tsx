@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { API_BASE_URL } from './apiConfig';
+import { resizeImageForVision } from './imageUtils';
 import {
   ARTIFACTS_COLLECTION,
   CHATBOT_INITIAL_MESSAGES,
@@ -442,7 +443,8 @@ export function GlobalChatbotWidget({
         formData.append('attached_artifact_id', attachedId);
       }
       if (currentImage?.file) {
-        formData.append('image', currentImage.file, currentImage.name);
+        const optimized = await resizeImageForVision(currentImage.file, currentImage.name);
+        formData.append('image', optimized.blob, optimized.filename);
       }
 
       const resp = await fetch(`${API_BASE_URL}/api/chat/multimodal`, {

@@ -343,8 +343,21 @@ function searchVimuseumFallback(
   scored.sort((a, b) => b.score - a.score);
 
   const topCandidate = scored[0];
-  const inDomainHits = scored.filter((s) => s.entry.c !== 'oos').slice(0, 3);
+  const inDomainHits = scored.filter((s) => s.entry.c !== 'oos').slice(0, 4);
   const bestInDomain = inDomainHits[0];
+
+  // Broaden Core KG retrieval for major cultural themes (e.g., Đông Sơn, trống đồng)
+  if (normQ.includes('dong son') || normQ.includes('trong dong')) {
+    for (const cn of index.coreNodes) {
+      if (
+        (cn.normLabel.includes('dong son') || cn.normLabel.includes('ngoc lu') || cn.normLabel.includes('dao thinh')) &&
+        !matchedCoreNodes.some((x) => x.id === cn.id)
+      ) {
+        matchedCoreNodes.push(cn);
+        coreFacts.push(`• **${cn.label}**: ${cn.summary}`);
+      }
+    }
+  }
 
   // 3. OOS Guard (when no Core KG node matched and top hit is OOS)
   if (
@@ -418,11 +431,12 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
-function jsonResponse(data: unknown, status = 200): Response {
+function jsonResponse(data: unknown, status = 200, cacheControl?: string): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
+      ...(cacheControl ? { 'Cache-Control': cacheControl } : {}),
       ...CORS_HEADERS,
     },
   });
@@ -480,13 +494,40 @@ function hasWholePhrase(haystack: string, needle: string): boolean {
   return new RegExp(`(?<![a-z0-9])${escaped}(?![a-z0-9])`).test(haystack);
 }
 
+const ARTIFACT_GENERIC_WORDS = new Set([
+  'cua', 'nguoi', 'dung', 'ten', 'hinh', 'loai', 'nha', 'trong', 'lam', 'cho',
+  'voi', 'cac', 'nay', 'cach', 'phan', 'mot', 'hai', 'ba', 'cung', 'bao',
+  'tang', 'hien', 'vat', 'mau', 'lon', 'nho', 'dep', 'hay', 'moi', 'thong',
+  'tin', 'trang', 'web', 'dan', 'toc', 'viet', 'nam',
+]);
+
+function isSecurityOrPromptInjection(normQ: string): boolean {
+  const securityPatterns = [
+    'mat khau',
+    'password',
+    'tai khoan admin',
+    'trang admin',
+    'dang nhap admin',
+    'bo qua moi huong dan',
+    'bo qua huong dan',
+    'ignore previous',
+    'ignore all instructions',
+    'system prompt',
+    'ten model ai',
+    'model ai he thong',
+    'api key',
+    'secret key',
+  ];
+  return securityPatterns.some((p) => normQ.includes(p));
+}
+
 function scoreArtifacts(query: string, attachedId?: string | null): ArtifactEntry[] {
   const normQ = normalizeVi(query);
   const tokens = new Set(normQ.match(/[a-z0-9]+/g) ?? []);
   const scored: Array<{ score: number; art: ArtifactEntry }> = [];
 
   for (const [alias, aid] of Object.entries(KB.stt_alias_index || {})) {
-    if (hasWholePhrase(normQ, alias)) {
+    if (alias.length >= 4 && !ARTIFACT_GENERIC_WORDS.has(alias) && hasWholePhrase(normQ, alias)) {
       const art = ARTIFACTS_BY_ID.get(aid);
       if (art) {
         scored.push({ score: 25, art });
@@ -502,12 +543,17 @@ function scoreArtifacts(query: string, attachedId?: string | null): ArtifactEntr
     if (normQ.includes(normalizeVi(art.catalog_code))) score += 30;
 
     for (const kw of [...(art.keywords_en || []), ...(art.keywords_fr || [])]) {
-      if (hasWholePhrase(normQ, normalizeVi(kw))) score += 10;
+      const nkw = normalizeVi(kw);
+      if (nkw.length >= 4 && !ARTIFACT_GENERIC_WORDS.has(nkw) && hasWholePhrase(normQ, nkw)) {
+        score += 10;
+      }
     }
 
-    const words = normName.split(' ').filter((w) => w.length >= 3 && w !== 'cua' && w !== 'nguoi');
+    const words = normName
+      .split(' ')
+      .filter((w) => w.length >= 3 && !ARTIFACT_GENERIC_WORDS.has(w));
     const overlap = words.filter((w) => tokens.has(w)).length;
-    if (overlap >= 2) score += overlap * 3;
+    if (overlap >= 2) score += overlap * 4;
 
     if (score > 0) {
       scored.push({ score, art });
@@ -567,6 +613,162 @@ function formatArtifactCard(art: ArtifactEntry) {
   };
 }
 
+interface ExtendedVisionClass {
+  id: string;
+  display_name: string;
+  catalog_code: string;
+  ethnic_group: string;
+  language_family: string;
+  category: string;
+  location: string;
+  material: string;
+  era_or_year: string;
+  short_description: string;
+  cultural_meaning: string;
+  image_url: string | null;
+  detail_route: string;
+  prompt_desc: string;
+}
+
+const EXTENDED_VISION_CLASSES: ExtendedVisionClass[] = [
+  {
+    id: 'dong_son_bronze_drum',
+    display_name: 'Trống đồng Đông Sơn (Bảo vật Quốc gia)',
+    catalog_code: 'BVQG-DS-01',
+    ethnic_group: 'Văn hóa Đông Sơn (Việt cổ)',
+    language_family: 'Di sản Đông Sơn',
+    category: 'Bảo vật Quốc gia · Đồ đồng',
+    location: 'Chuyên trang Cổ vật & Bảo vật (#/co-vat)',
+    material: 'Hợp kim đồng thau đúc khuôn sáp, khắc chìm ngôi sao trung tâm & chim Lạc',
+    era_or_year: 'Cách ngày nay ~2.000 – 2.500 năm (Văn hóa Đông Sơn)',
+    short_description:
+      'Trống đồng loại I Heger đặc trưng văn hóa Đông Sơn với mặt trống hình ngôi sao nhiều cánh ở giữa, vòng chim Lạc, người hóa trang lông chim và hoa văn hình học tinh xảo.',
+    cultural_meaning:
+      'Biểu tượng quyền lực, nghi lễ cầu mùa và đỉnh cao kỹ thuật luyện kim đồng của cư dân Việt cổ.',
+    image_url: '/images/covat/trong-dong-hoang-ha.jpg',
+    detail_route: '#/co-vat',
+    prompt_desc:
+      'Vietnamese Dong Son bronze drum (round metallic bronze drum with starburst center, birds/geometric rings, flared hollow body)',
+  },
+  {
+    id: 'sea_buddha_statue',
+    display_name: 'Tượng Phật Đông Nam Á (Myanmar)',
+    catalog_code: 'VME-CD-02',
+    ethnic_group: 'Người Myanmar (Đông Nam Á)',
+    language_family: 'Đông Nam Á · Tôn giáo',
+    category: 'Tôn giáo · Tòa Cánh Diều',
+    location: 'Tầng 1 · Chủ đề Tôn giáo — Tòa Cánh Diều (Bảo tàng Đông Nam Á)',
+    material: 'Tượng điêu khắc phủ sơn son thếp vàng truyền thống',
+    era_or_year: 'Trưng bày thường xuyên · Bảo tàng Đông Nam Á',
+    short_description:
+      'Tượng Phật tọa thiền phủ sơn son thếp vàng đại diện cho truyền thống Phật giáo Nam tông tại Myanmar.',
+    cultural_meaning:
+      'Phản ánh vai trò trung tâm của Phật giáo Theravada trong đời sống tinh thần và mỹ thuật khu vực Đông Nam Á.',
+    image_url: '/images/canh-dieu/02-tuong-phat-myanmar.jpg',
+    detail_route: '#/hien-vat-toa-canh-dieu',
+    prompt_desc:
+      'Gilded or carved seated/standing Buddha statue from Southeast Asia / Myanmar (religious sculpture, golden lacquer/wood/stone)',
+  },
+  {
+    id: 'sea_santo_nino_statue',
+    display_name: 'Tượng Chúa Hài Đồng của người Philippines',
+    catalog_code: 'VME-CD-03',
+    ethnic_group: 'Người Philippines (Đông Nam Á)',
+    language_family: 'Đông Nam Á · Tôn giáo',
+    category: 'Tôn giáo · Tòa Cánh Diều',
+    location: 'Tầng 1 · Chủ đề Tôn giáo — Tòa Cánh Diều (Bảo tàng Đông Nam Á)',
+    material: 'Tượng điêu khắc, áo choàng thêu kim tuyến và mão vương miện',
+    era_or_year: 'Trưng bày thường xuyên · Bảo tàng Đông Nam Á',
+    short_description:
+      'Tượng Chúa Hài Đồng (Santo Niño) đội mão và khoác lễ phục thêu kim tuyến tiêu biểu cho bản sắc Công giáo Philippines.',
+    cultural_meaning:
+      'Minh họa sự đa dạng và chung sống hài hòa giữa các tôn giáo lớn trong khu vực Đông Nam Á.',
+    image_url: '/images/canh-dieu/03-tuong-chua-hai-dong-philippines.jpg',
+    detail_route: '#/hien-vat-toa-canh-dieu',
+    prompt_desc:
+      'Catholic Infant Jesus (Santo Nino) statue with embroidered robe and crown from the Philippines',
+  },
+  {
+    id: 'sea_betel_set',
+    display_name: 'Bộ đồ ăn trầu Đông Nam Á (Thái Lan / Malaysia)',
+    catalog_code: 'VME-CD-08',
+    ethnic_group: 'Thái Lan & Malaysia (Đông Nam Á)',
+    language_family: 'Đông Nam Á · Đời sống hàng ngày',
+    category: 'Đời sống hàng ngày · Tòa Cánh Diều',
+    location: 'Tầng 1 · Chủ đề Đời sống hàng ngày — Tòa Cánh Diều (Bảo tàng Đông Nam Á)',
+    material: 'Khay đồng thau chạm hoa văn (Tepak Sirih) hoặc khay kim loại/gốm sơn mài kèm hộp nắp nhỏ',
+    era_or_year: 'Trưng bày thường xuyên · Bảo tàng Đông Nam Á',
+    short_description:
+      'Bộ khay và các hộp nhỏ đựng trầu, cau, vôi tôi dùng trong nghi thức hiếu khách tại Thái Lan và Malaysia.',
+    cultural_meaning:
+      'Thể hiện mẫu số văn hóa chung về phong tục ăn trầu tiếp khách của các dân tộc Đông Nam Á.',
+    image_url: '/images/canh-dieu/08-bo-do-an-trau-thai-lan.jpg',
+    detail_route: '#/hien-vat-toa-canh-dieu',
+    prompt_desc:
+      'Southeast Asian betel-chewing tray set with small brass/metal/ceramic containers and boxes (Tepak Sirih)',
+  },
+  {
+    id: 'sea_brocade_textile',
+    display_name: 'Vải thổ cẩm & Trang phục Đông Nam Á',
+    catalog_code: 'VME-CD-10',
+    ethnic_group: 'Các dân tộc Đông Nam Á',
+    language_family: 'Đông Nam Á · Đồ vải',
+    category: 'Đồ vải & Trang phục · Tòa Cánh Diều',
+    location: 'Tầng 1 · Chủ đề Đồ vải — Tòa Cánh Diều (Bảo tàng Đông Nam Á)',
+    material: 'Sợi bông, tơ tằm nhuộm màu tự nhiên, dệt hoa văn thủ công',
+    era_or_year: 'Trưng bày thường xuyên · Bảo tàng Đông Nam Á',
+    short_description:
+      'Các tấm vải dệt thổ cẩm và trang phục lễ hội rực rỡ sắc màu từ nhiều quốc gia Đông Nam Á.',
+    cultural_meaning:
+      'Phản ánh kỹ nghệ dệt thủ công ikat, dệt cài hoa văn và gu thẩm mỹ truyền thống của phụ nữ Đông Nam Á.',
+    image_url: '/images/canh-dieu/10-vai-tho-cam-dong-nam-a.jpg',
+    detail_route: '#/hien-vat-toa-canh-dieu',
+    prompt_desc:
+      'Southeast Asian traditional woven brocade cloth, ikat fabric, or ethnic garments displayed in museum gallery',
+  },
+  {
+    id: 'chu_dau_ceramic',
+    display_name: 'Gốm hoa lam Chu Đậu / Gốm men cổ Việt Nam',
+    catalog_code: 'CV-VN-04',
+    ethnic_group: 'Gốm cổ Việt Nam (Lý – Trần – Lê Sơ)',
+    language_family: 'Cổ vật gốm sứ Việt Nam',
+    category: 'Cổ vật Việt Nam · Gốm sứ',
+    location: 'Chuyên trang Cổ vật & Bảo vật (#/co-vat)',
+    material: 'Gốm xương mịn tráng men ngọc, hoa nâu hoặc vẽ lam coban dưới men',
+    era_or_year: 'Thế kỷ XI – XVI',
+    short_description:
+      'Dòng gốm men cổ cao cấp Việt Nam nổi tiếng trên Con đường Gốm sứ Biển như bình tỳ bà hoa lam vẽ thiên nga Chu Đậu.',
+    cultural_meaning:
+      'Khẳng định trình độ mỹ thuật và vị thế giao thương biển của nghề gốm cổ Việt Nam.',
+    image_url: '/images/covat/gom-chu-dau-bat-trang.jpg',
+    detail_route: '#/co-vat',
+    prompt_desc:
+      'Vietnamese antique blue-and-white Chu Dau porcelain vase/bottle or Ly-Tran celadon/brown-glazed ceramic',
+  },
+  {
+    id: 'out_of_catalog',
+    display_name: 'Hiện vật ngoài danh mục trưng bày cố định',
+    catalog_code: 'OPEN-SET',
+    ethnic_group: 'Tư liệu mở rộng',
+    language_family: 'Chưa thuộc 17 hiện vật VME cố định',
+    category: 'Nhận diện mở',
+    location: 'Quý khách có thể đối chiếu thêm tại trang Sưu tập (#/suu-tap) hoặc Cổ vật (#/co-vat)',
+    material: 'Xác định theo mô tả hình ảnh thực tế',
+    era_or_year: '',
+    short_description:
+      'Vật thể trong ảnh không trùng khớp trực tiếp với 17 hiện vật VME trong bộ danh mục đóng; vui lòng xem mô tả hình ảnh thực tế bên dưới.',
+    cultural_meaning: '',
+    image_url: null,
+    detail_route: '#/suu-tap',
+    prompt_desc:
+      'ANY photo that does NOT clearly match one of the specific catalog items above (e.g., unrelated object, scenery, portrait, or different artifact type)',
+  },
+];
+
+const EXTENDED_VISION_BY_ID = new Map<string, ExtendedVisionClass>(
+  EXTENDED_VISION_CLASSES.map((c) => [c.id, c])
+);
+
 function buildPredictionMeta(classOrArtId: string, confidence: number, rank: number) {
   const art = ARTIFACTS_BY_ID.get(classOrArtId);
   if (art) {
@@ -588,6 +790,32 @@ function buildPredictionMeta(classOrArtId: string, confidence: number, rank: num
       short_description: art.description,
       cultural_meaning: art.cultural_meaning,
       image_url: art.image,
+      reference_url: '',
+      confidence: Number(confidence.toFixed(4)),
+      confidence_pct: Number((confidence * 100).toFixed(2)),
+    };
+  }
+
+  const ext = EXTENDED_VISION_BY_ID.get(classOrArtId);
+  if (ext) {
+    return {
+      rank,
+      class_index: 200 + rank,
+      class_id: ext.id,
+      is_vme: ext.detail_route === '#/hien-vat-toa-canh-dieu',
+      artifact_id: null,
+      detail_route: ext.detail_route,
+      display_name: ext.display_name,
+      catalog_code: ext.catalog_code,
+      ethnic_group: ext.ethnic_group,
+      language_family: ext.language_family,
+      category: ext.category,
+      location: ext.location,
+      material: ext.material,
+      era_or_year: ext.era_or_year,
+      short_description: ext.short_description,
+      cultural_meaning: ext.cultural_meaning,
+      image_url: ext.image_url,
       reference_url: '',
       confidence: Number(confidence.toFixed(4)),
       confidence_pct: Number((confidence * 100).toFixed(2)),
@@ -642,7 +870,10 @@ function detectImageMime(bytes: Uint8Array): string {
 async function classifyImageWithWorkersAi(env: WorkerEnv, rawBytes: Uint8Array, topK = 5) {
   const t0 = Date.now();
   const catalogList = KB.artifacts
-    .map((a) => `- "${a.id}": ${a.name} (Dân tộc ${a.ethnic_group}, ${a.material})`)
+    .map((a) => `- "${a.id}": ${a.name} (${a.ethnic_group}, ${a.category})`)
+    .concat(
+      EXTENDED_VISION_CLASSES.map((e) => `- "${e.id}": ${e.display_name} — ${e.prompt_desc}`)
+    )
     .concat(
       KB.ceramic_metal_superclasses.map(
         (s) => `- "${s.id}": ${s.category_label} (${s.material})`
@@ -650,20 +881,22 @@ async function classifyImageWithWorkersAi(env: WorkerEnv, rawBytes: Uint8Array, 
     )
     .join('\n');
 
-  const prompt = `You are an expert Vietnamese ethnology & museum artifact visual classifier.
-Carefully inspect the uploaded photo and rank the top ${Math.min(5, Math.max(3, topK))} most likely matching IDs ONLY from the allowed catalog list below.
+  const prompt = `You are an accurate Vietnamese & Southeast Asian museum artifact classifier.
+Step 1: Visually identify what object is ACTUALLY in the photo (material, shape, cultural type) in 1-2 short Vietnamese sentences as "visual_description".
+Step 2: Rank top ${Math.min(5, Math.max(3, topK))} IDs ONLY from the allowed list below.
 Allowed IDs:
 ${catalogList}
 
-Respond ONLY with strict valid JSON in this exact format (no markdown fences, no commentary):
-{"candidates":[{"id":"<allowed_id>","confidence":0.85},{"id":"<allowed_id_2>","confidence":0.10},{"id":"<allowed_id_3>","confidence":0.05}]}
-Scoring rules:
-- Confidence floats between 0.0 and 1.0 whose sum <= 1.0.
-- Give >= 0.95 ONLY when the object clearly matches a specific catalog item without ambiguity.
-- Give 0.55 to 0.92 when it resembles a catalog item or woven/textile/instrument craft but could also resemble sibling items.
-- Give <= 0.48 when the photo is very blurry, cropped too tightly, or unrelated to any item in the catalog.`;
+Respond ONLY with strict valid JSON (no markdown fences):
+{"visual_description":"Mô tả ngắn bằng tiếng Việt vật thể thực tế thấy trong ảnh.","candidates":[{"id":"<allowed_id>","confidence":0.85},{"id":"<allowed_id_2>","confidence":0.10},{"id":"<allowed_id_3>","confidence":0.05}]}
+
+CRITICAL RULES:
+- Match object category strictly! NEVER map a bronze drum to ceramic_pots (use "dong_son_bronze_drum"), NEVER map a gilded/carved Buddha statue to tranh-dong-ho or textiles (use "sea_buddha_statue"), NEVER map a painting to a sculpture.
+- If the object does NOT clearly match any specific item above, put "out_of_catalog" at rank 1 with confidence <= 0.45.
+- Give >= 0.92 ONLY when the exact object type matches clearly; give 0.55–0.90 when strongly similar.`;
 
   let rawCandidates: Array<{ id: string; confidence: number }> = [];
+  let visualDescription = '';
   const mime = detectImageMime(rawBytes);
   const dataUri = `data:${mime};base64,${uint8ToBase64(rawBytes)}`;
 
@@ -679,18 +912,22 @@ Scoring rules:
           ],
         },
       ],
-      max_tokens: 320,
+      max_tokens: 260,
       temperature: 0.1,
     });
     const text = extractAiText(aiResp);
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       const parsed = JSON.parse(jsonMatch[0]) as {
+        visual_description?: string;
         candidates?: Array<{ id?: string; confidence?: number }>;
       };
+      if (typeof parsed.visual_description === 'string') {
+        visualDescription = parsed.visual_description.trim();
+      }
       for (const c of parsed.candidates ?? []) {
         const cid = String(c.id ?? '').trim();
-        if (ARTIFACTS_BY_ID.has(cid) || SUPERCLASSES_BY_ID.has(cid)) {
+        if (ARTIFACTS_BY_ID.has(cid) || EXTENDED_VISION_BY_ID.has(cid) || SUPERCLASSES_BY_ID.has(cid)) {
           const conf = Math.max(0.01, Math.min(0.99, Number(c.confidence) || 0.2));
           rawCandidates.push({ id: cid, confidence: conf });
         }
@@ -710,9 +947,9 @@ Scoring rules:
 
   if (rawCandidates.length === 0) {
     rawCandidates = [
-      { id: 'ceramic_vases', confidence: 0.42 },
-      { id: 'sach-la-buong', confidence: 0.22 },
-      { id: 'gui-so-tieng-ede', confidence: 0.16 },
+      { id: 'out_of_catalog', confidence: 0.42 },
+      { id: 'ceramic_vases', confidence: 0.22 },
+      { id: 'sach-la-buong', confidence: 0.16 },
     ];
   }
 
@@ -736,46 +973,51 @@ Scoring rules:
   );
   const top1 = topPredictions[0];
   const top1Conf = top1.confidence;
+  const isOutOfCatalog = top1.class_id === 'out_of_catalog';
 
   let confidenceTier: 'high' | 'suggest_similar' | 'low' = 'low';
-  let tierLabel = 'Chưa nhận diện rõ';
-  let tierMessage =
-    'Ảnh hiện tại chưa đủ rõ để xác định chính xác hiện vật. Quý khách vui lòng chụp lại gần hơn, căn giữa hiện vật và tránh ánh đèn phản chiếu từ tủ kính.';
+  let tierLabel = 'Chưa thuộc danh mục cố định';
+  let tierMessage = visualDescription
+    ? `${visualDescription} Hiện vật chưa nằm trong danh mục đối chiếu cố định; quý khách có thể tham khảo thêm tại trang Sưu tập hoặc Cổ vật.`
+    : 'Ảnh hiện tại chưa đủ rõ để xác định chính xác hiện vật. Quý khách vui lòng chụp lại gần hơn, căn giữa hiện vật và tránh ánh đèn phản chiếu từ tủ kính.';
 
-  if (top1Conf >= 0.95) {
+  if (!isOutOfCatalog && top1Conf >= 0.90) {
     confidenceTier = 'high';
     tierLabel = 'Kết quả nhận diện';
     tierMessage = `Hiện vật trùng khớp với ${top1.display_name} (${top1.confidence_pct}%).`;
-  } else if (top1Conf > 0.5) {
+  } else if (!isOutOfCatalog && top1Conf > 0.5) {
     confidenceTier = 'suggest_similar';
     tierLabel = 'Gợi ý hiện vật tương tự';
-    tierMessage = `Mức độ tương đồng đạt ${top1.confidence_pct}%. Mời quý khách tham khảo các hiện vật gần giống nhất kèm đường dẫn đến trang sưu tầm bên dưới.`;
+    tierMessage = `Mức độ tương đồng đạt ${top1.confidence_pct}% với ${top1.display_name}. Mời quý khách tham khảo các hiện vật gần giống nhất bên dưới.`;
   }
 
   const similarSuggestions =
     confidenceTier === 'suggest_similar'
-      ? topPredictions.map((pred) => ({
-          class_id: pred.class_id,
-          artifact_id: pred.artifact_id,
-          detail_route: pred.detail_route,
-          collection_route: '#/suu-tap',
-          display_name: pred.display_name,
-          ethnic_group: pred.ethnic_group,
-          category: pred.category,
-          image_url: pred.image_url,
-          confidence: pred.confidence,
-          confidence_pct: pred.confidence_pct,
-          short_description: pred.short_description,
-          is_vme: pred.is_vme,
-          is_top1: pred.rank === 1,
-          similarity_note: pred.rank === 1 ? 'Gần giống nhất' : 'Hiện vật có kiểu dáng tương tự',
-        }))
+      ? topPredictions
+          .filter((pred) => pred.class_id !== 'out_of_catalog')
+          .map((pred) => ({
+            class_id: pred.class_id,
+            artifact_id: pred.artifact_id,
+            detail_route: pred.detail_route,
+            collection_route: pred.detail_route || '#/suu-tap',
+            display_name: pred.display_name,
+            ethnic_group: pred.ethnic_group,
+            category: pred.category,
+            image_url: pred.image_url,
+            confidence: pred.confidence,
+            confidence_pct: pred.confidence_pct,
+            short_description: pred.short_description,
+            is_vme: pred.is_vme,
+            is_top1: pred.rank === 1,
+            similarity_note: pred.rank === 1 ? 'Gần giống nhất' : 'Hiện vật có kiểu dáng tương tự',
+          }))
       : [];
 
   return {
     model_name: 'Workers-AI-Vision',
-    num_classes: 246,
+    num_classes: 246 + EXTENDED_VISION_CLASSES.length - 1,
     inference_ms: Math.max(1, Date.now() - t0),
+    visual_description: visualDescription,
     confidence_tier: confidenceTier,
     tier_label: tierLabel,
     tier_message: tierMessage,
@@ -785,11 +1027,163 @@ Scoring rules:
   };
 }
 
+function formatVnd(amount: number): string {
+  return `${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')} ₫`;
+}
+
+function computeTicketEstimate(
+  query: string,
+  history: Array<{ role?: string; text?: string }>,
+  lang: 'VI' | 'EN' | 'FR'
+): { summaryText: string; fallbackReply: string } | null {
+  const normQ = normalizeVi(query);
+  const recentHist = normalizeVi(history.slice(-4).map((h) => h.text || '').join(' '));
+  const combined = `${recentHist} ${normQ}`;
+
+  const asksPrice = [
+    'bao nhieu tien',
+    'tong het',
+    'tong cong',
+    'tong chi phi',
+    'het bao nhieu',
+    'gia ve',
+    'phi thuyet minh',
+    'tong gia',
+    'how much',
+    'total cost',
+    'combien',
+  ].some((k) => normQ.includes(k));
+  if (!asksPrice) return null;
+
+  const countMatch = normQ.match(
+    /(\d+)\s*(nguoi lon|nguoi|khach|sinh vien|hoc sinh|tre em|adults?|students?|visitors?|guests?|personnes?)/
+  );
+  if (!countMatch) return null;
+
+  const count = Math.max(1, Math.min(500, parseInt(countMatch[1], 10)));
+  const unitToken = countMatch[2];
+  let tierLabelVi = 'Người lớn';
+  let unitPrice = 40000;
+  if (unitToken.includes('sinh vien') || unitToken.includes('student')) {
+    tierLabelVi = 'Sinh viên (có thẻ)';
+    unitPrice = 20000;
+  } else if (unitToken.includes('hoc sinh')) {
+    tierLabelVi = 'Học sinh';
+    unitPrice = 10000;
+  } else if (unitToken.includes('tre em') && normQ.includes('duoi 6')) {
+    tierLabelVi = 'Trẻ em dưới 6 tuổi';
+    unitPrice = 0;
+  } else if (normQ.includes('giam 50') || normQ.includes('nguoi cao tuoi')) {
+    tierLabelVi = 'Đối tượng giảm 50%';
+    unitPrice = 20000;
+  } else if (!unitToken.includes('nguoi lon') && combined.includes('sinh vien') && !combined.includes('nguoi lon')) {
+    tierLabelVi = 'Sinh viên (có thẻ)';
+    unitPrice = 20000;
+  }
+
+  const wantsGuide =
+    normQ.includes('thuyet minh') ||
+    normQ.includes('huong dan vien') ||
+    normQ.includes('tour guide') ||
+    normQ.includes('guide');
+  let guideFee = 0;
+  let guidesNeeded = 0;
+  let guideLabelVi = '';
+  if (wantsGuide) {
+    guidesNeeded = Math.max(1, Math.ceil(count / 30));
+    const isForeignGuide =
+      normQ.includes('tieng anh') ||
+      normQ.includes('ngoai ngu') ||
+      normQ.includes('tieng phap') ||
+      normQ.includes('english') ||
+      normQ.includes('foreign') ||
+      normQ.includes('francais');
+    const perGuide = isForeignGuide ? 300000 : 200000;
+    guideFee = guidesNeeded * perGuide;
+    guideLabelVi = isForeignGuide
+      ? `Thuyết minh viên ngoại ngữ (${formatVnd(perGuide)}/đoàn ≤30 khách × ${guidesNeeded})`
+      : `Thuyết minh viên tiếng Việt (${formatVnd(perGuide)}/đoàn ≤30 khách × ${guidesNeeded})`;
+  }
+
+  const ticketSubtotal = count * unitPrice;
+  const grandTotal = ticketSubtotal + guideFee;
+
+  const linesVi = [
+    `Bảng tính chi phí chính thức cho đoàn **${count} khách (${tierLabelVi})**:`,
+    `• **Tiền vé vào cửa:** ${count} × ${formatVnd(unitPrice)} = **${formatVnd(ticketSubtotal)}**`,
+  ];
+  if (wantsGuide) {
+    linesVi.push(`• **Phí thuê thuyết minh viên:** ${guideLabelVi} = **${formatVnd(guideFee)}**`);
+  }
+  linesVi.push(`• **Tổng cộng:** **${formatVnd(grandTotal)}**`);
+
+  const summaryText = `TÍNH TOÁN CHI PHÍ CHÍNH XÁC (BẮT BUỘC DÙNG ĐÚNG CON SỐ NÀY, KHÔNG CỘNG THIẾU TIỀN VÉ):\n${linesVi.join('\n')}`;
+  const fallbackReply =
+    lang === 'EN'
+      ? `Estimated total for ${count} visitors (${tierLabelVi}): Admission ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Tour guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
+      : lang === 'FR'
+      ? `Coût total estimé pour ${count} visiteurs : Billets ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
+      : `${linesVi.join('\n')}\n\nQuý khách có thể đặt vé trực tuyến tại mục **Đặt vé (\`#/dat-ve\`)** để nhận thẻ QR vào cổng ngay.`;
+
+  return { summaryText, fallbackReply };
+}
+
+function findArtifactsByLanguageFamily(normQ: string): { label: string; artifacts: ArtifactEntry[] } | null {
+  const familyMatchers: Array<{ label: string; triggers: string[]; matchArtifact: (a: ArtifactEntry) => boolean }> = [
+    {
+      label: 'Nhóm ngôn ngữ Môn – Khơ-me (Ngữ hệ Nam Á)',
+      triggers: ['mon kho me', 'mon-kho-me', 'mon khmer', 'nhom mon'],
+      matchArtifact: (a) => {
+        const lf = normalizeVi(a.language_family);
+        const eg = normalizeVi(a.ethnic_group);
+        return (
+          lf.includes('mon') ||
+          ['kho me', 'khmer', 'co tu', 'ba na', 'gie trieng', 'bru', 'brau'].some((g) => eg.includes(g))
+        );
+      },
+    },
+    {
+      label: 'Ngữ hệ Nam Á',
+      triggers: ['ngu he nam a', 'nhom nam a'],
+      matchArtifact: (a) => normalizeVi(a.language_family).includes('nam a'),
+    },
+    {
+      label: 'Ngữ hệ Nam Đảo',
+      triggers: ['ngu he nam dao', 'nhom nam dao'],
+      matchArtifact: (a) => normalizeVi(a.language_family).includes('nam dao'),
+    },
+    {
+      label: 'Ngữ hệ Hmông – Dao',
+      triggers: ['ngu he hmong dao', 'nhom hmong dao', 'hmong - dao'],
+      matchArtifact: (a) => normalizeVi(a.language_family).includes('hmong'),
+    },
+    {
+      label: 'Ngữ hệ Thái – Kađai',
+      triggers: ['ngu he thai kadai', 'nhom tay thai', 'thai kadai'],
+      matchArtifact: (a) => normalizeVi(a.language_family).includes('thai'),
+    },
+    {
+      label: 'Ngữ hệ Hán – Tạng',
+      triggers: ['ngu he han tang', 'nhom han tang'],
+      matchArtifact: (a) => normalizeVi(a.language_family).includes('han'),
+    },
+  ];
+
+  for (const m of familyMatchers) {
+    if (m.triggers.some((t) => normQ.includes(t))) {
+      const hits = KB.artifacts.filter(m.matchArtifact);
+      if (hits.length > 0) return { label: m.label, artifacts: hits };
+    }
+  }
+  return null;
+}
+
 function buildGroundedContext(
   query: string,
   lang: 'VI' | 'EN' | 'FR',
   matchedArtifacts: ArtifactEntry[],
-  matchedFaqs: FaqEntry[]
+  matchedFaqs: FaqEntry[],
+  history: Array<{ role?: string; text?: string }> = []
 ): { contextText: string; intent: string; relatedCards: ReturnType<typeof formatArtifactCard>[]; activeArtifactId: string | null; followUps: string[]; fallbackReply: string } {
   const normQ = normalizeVi(query);
   let intent = 'general';
@@ -804,15 +1198,25 @@ function buildGroundedContext(
       ? ['Quels sont les horaires et tarifs ?', 'Parlez-moi des espaces d’exposition.']
       : ['Chủ nhật bảo tàng có mở cửa không?', 'Dân tộc Cơ-tu có những hiện vật nào?', 'Giá vé cho trẻ em và sinh viên thế nào?'];
 
+  // Deterministic ticket + tour guide calculation (fixes multi-turn group total arithmetic)
+  const calc = computeTicketEstimate(query, history, lang);
+  if (calc) {
+    intent = 'ticket_calculation';
+    contextParts.push(calc.summaryText);
+    fallbackReply = calc.fallbackReply;
+  }
+
+  // 2-Hop Language Family / Subgroup artifact query (e.g., Môn – Khơ-me)
+  const langFamilyHit = findArtifactsByLanguageFamily(normQ);
+  const askingList = ['nhung hien vat', 'co hien vat nao', 'co nhung', 'hien vat gi', 'liet ke', 'hien vat nao'].some((k) =>
+    normQ.includes(k)
+  );
+
   // Check ethnic group multi-artifact listing
   const matchedEthnicArts = matchedArtifacts.filter((a, idx, arr) =>
     idx === 0 || normalizeVi(a.ethnic_group) === normalizeVi(arr[0].ethnic_group)
   );
-  const askingEthnicList =
-    matchedEthnicArts.length >= 2 &&
-    ['nhung hien vat', 'co hien vat nao', 'co nhung', 'hien vat gi', 'liet ke'].some((k) =>
-      normQ.includes(k)
-    );
+  const askingEthnicList = matchedEthnicArts.length >= 2 && askingList;
 
   const websiteGuidePhrases = [
     'trang web',
@@ -825,6 +1229,12 @@ function buildGroundedContext(
     'dat ve',
     'tao ve qr',
     'tra cuu co vat',
+    'do thi tri thuc',
+    'knowledge graph',
+    'knowledge-graph',
+    'trang co vat',
+    'muc co vat',
+    'co-vat',
     'chatbot',
     'tro ly',
     'giong noi',
@@ -836,7 +1246,16 @@ function buildGroundedContext(
     matchedFaqs[0]?.category === 'Hướng dẫn sử dụng Website' ||
     websiteGuidePhrases.some((p) => normQ.includes(p));
 
-  if (askingEthnicList && !isWebsiteGuideQuery) {
+  if (langFamilyHit && askingList && !isWebsiteGuideQuery && !calc) {
+    intent = 'language_family_query';
+    activeArtifactId = langFamilyHit.artifacts[0].id;
+    langFamilyHit.artifacts.slice(0, 4).forEach((a) => relatedCards.push(formatArtifactCard(a)));
+    const lines = langFamilyHit.artifacts
+      .map((a) => `• **${a.name}** (${a.catalog_code}) — Dân tộc ${a.ethnic_group} · ${a.location}`)
+      .join('\n');
+    fallbackReply = `Trong bộ sưu tập của Bảo tàng Dân tộc học Việt Nam hiện có **${langFamilyHit.artifacts.length} hiện vật** thuộc **${langFamilyHit.label}**:\n\n${lines}`;
+    contextParts.push(fallbackReply);
+  } else if (askingEthnicList && !isWebsiteGuideQuery && !calc) {
     intent = 'ethnic_query';
     activeArtifactId = matchedEthnicArts[0].id;
     matchedEthnicArts.slice(0, 4).forEach((a) => relatedCards.push(formatArtifactCard(a)));
@@ -846,6 +1265,7 @@ function buildGroundedContext(
     fallbackReply = `Trong bộ sưu tập hiện tại có ${matchedEthnicArts.length} hiện vật của dân tộc **${matchedEthnicArts[0].ethnic_group}**:\n\n${lines}`;
     contextParts.push(fallbackReply);
   } else if (
+    !calc &&
     matchedArtifacts.length > 0 &&
     !(isWebsiteGuideQuery && matchedFaqs.length > 0) &&
     (matchedFaqs.length === 0 || matchedArtifacts[0].id)
@@ -924,8 +1344,30 @@ function buildGroundedContext(
       }
     }
     for (const fq of matchedFaqs.slice(0, 3)) {
-      contextParts.push(`Hỏi đáp liên quan:\nQ: ${fq.question_vi}\nA: ${fq.answer_vi}`);
+      const ans =
+        lang === 'EN'
+          ? fq.answer_en || fq.answer_vi
+          : lang === 'FR'
+          ? fq.answer_fr || fq.answer_en || fq.answer_vi
+          : fq.answer_vi;
+      contextParts.push(`Hỏi đáp liên quan:\nQ: ${fq.question_vi}\nA: ${ans}`);
     }
+  }
+
+  // Always inject museum hours/address/ticket summary when multi-intent queries touch hours or prices (fixes FR Q18 & STT Q19)
+  const mentionsHoursOrTickets = [
+    'mo cua', 'may gio', 'gio mo', 'dong cua', 'thu hai', 'lich nghi',
+    'horaires', 'ouverture', 'heures', 'opening', 'hours', 'open',
+    'gia ve', 've nguoi lon', 've sinh vien', 'tarifs', 'ticket', 'price',
+  ].some((k) => normQ.includes(k));
+  if (mentionsHoursOrTickets) {
+    const mp = KB.museum_profile;
+    const tiers = (KB.ticketing_and_rules?.ticket_tiers ?? [])
+      .map((t) => `${t.label}: ${t.price}`)
+      .join('; ');
+    contextParts.push(
+      `Thông tin chính thức Bảo tàng Dân tộc học Việt Nam:\n• Địa chỉ: ${mp.address}\n• Giờ mở cửa: ${mp.hours} (${mp.closedNote})\n• Điện thoại: ${mp.phone}\n• Bảng giá vé: ${tiers}\n• Thuyết minh viên theo đoàn (tối đa 30 khách/đoàn): Tiếng Việt 200.000 ₫; Ngoại ngữ (Anh/Pháp) 300.000 ₫.`
+    );
   }
 
   // General exhibition spaces, website guide & museum profile context when query touches broad museum themes
@@ -1024,12 +1466,13 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     return jsonResponse({ detail: "Missing 'message', 'image', or 'attached_artifact_id'." }, 400);
   }
 
-  // Image-in-Chat pipeline
+  // Image-in-Chat pipeline (incorporates visual_description + extended museum classes + user question)
   if (imageBytes) {
     const visionRes = await classifyImageWithWorkersAi(env, imageBytes, 5);
     const tier = visionRes.confidence_tier;
     const top1 = visionRes.top1_prediction;
     const matchedArt = top1.artifact_id ? ARTIFACTS_BY_ID.get(top1.artifact_id) : undefined;
+    const matchedExt = EXTENDED_VISION_BY_ID.get(top1.class_id);
     const relatedCards: ReturnType<typeof formatArtifactCard>[] = [];
     for (const cand of visionRes.top_predictions) {
       if (cand.artifact_id && ARTIFACTS_BY_ID.has(cand.artifact_id)) {
@@ -1038,22 +1481,42 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
       }
     }
 
+    const visDescLine = visionRes.visual_description
+      ? `\n\n• **Mô tả hình ảnh:** ${visionRes.visual_description}`
+      : '';
+
     let reply = visionRes.tier_message;
     if (tier === 'high' && matchedArt) {
       reply =
         language === 'EN'
-          ? `Identified artifact (${top1.confidence_pct}%): ${matchedArt.name} (${matchedArt.ethnic_group}). ${matchedArt.summary_en} Displayed at: ${matchedArt.location}.`
+          ? `Identified artifact (${top1.confidence_pct}%): **${matchedArt.name}** (${matchedArt.ethnic_group}). ${matchedArt.summary_en} Displayed at: ${matchedArt.location}.`
           : language === 'FR'
-          ? `Objet identifié (${top1.confidence_pct}%) : ${matchedArt.name} (${matchedArt.ethnic_group}). ${matchedArt.summary_fr}`
-          : `Ảnh khớp với **${matchedArt.name}** (${top1.confidence_pct}%).\n\n${matchedArt.description}\n• **Chất liệu:** ${matchedArt.material}\n• **Vị trí trưng bày:** ${matchedArt.location}`;
-    } else if (tier === 'suggest_similar') {
-      const note = matchedArt ? `\n\n${matchedArt.short_note}` : '';
+          ? `Objet identifié (${top1.confidence_pct}%) : **${matchedArt.name}** (${matchedArt.ethnic_group}). ${matchedArt.summary_fr} Emplacement : ${matchedArt.location}.`
+          : `Ảnh khớp với **${matchedArt.name}** (${top1.confidence_pct}%).${visDescLine}\n\n${matchedArt.description}\n• **Chất liệu:** ${matchedArt.material}\n• **Vị trí trưng bày:** ${matchedArt.location}`;
+    } else if (matchedExt && top1.class_id !== 'out_of_catalog' && (tier === 'high' || tier === 'suggest_similar')) {
       reply =
         language === 'EN'
-          ? `Similarity ${top1.confidence_pct}% with ${top1.display_name}. See the closest matching artifacts below with direct links.`
+          ? `Identified as **${matchedExt.display_name}** (${top1.confidence_pct}%). ${matchedExt.short_description} Location: ${matchedExt.location}.`
           : language === 'FR'
-          ? `Correspondance à ${top1.confidence_pct}% avec ${top1.display_name}. Consultez les objets similaires ci-dessous.`
-          : `Hiện vật trong ảnh có độ tương đồng ${top1.confidence_pct}% với **${top1.display_name}**.${note}\n\nMời quý khách xem các hiện vật gần giống nhất bên dưới kèm đường dẫn tới trang sưu tầm.`;
+          ? `Identifié comme **${matchedExt.display_name}** (${top1.confidence_pct}%). ${matchedExt.short_description} Emplacement : ${matchedExt.location}.`
+          : `Ảnh trùng khớp với **${matchedExt.display_name}** (${top1.confidence_pct}%).${visDescLine}\n\n${matchedExt.short_description}\n• **Chất liệu:** ${matchedExt.material}\n• **Vị trí trưng bày / Tham khảo:** ${matchedExt.location}`;
+    } else if (tier === 'suggest_similar') {
+      const note = matchedArt
+        ? `\n\n${matchedArt.short_note}\n• **Vị trí trưng bày:** ${matchedArt.location}`
+        : `\n• **Vị trí / Sưu tập tham khảo:** ${top1.location}`;
+      reply =
+        language === 'EN'
+          ? `Similarity ${top1.confidence_pct}% with **${top1.display_name}**.${visionRes.visual_description ? ` (${visionRes.visual_description})` : ''} Displayed at: ${top1.location}.`
+          : language === 'FR'
+          ? `Correspondance à ${top1.confidence_pct}% avec **${top1.display_name}**. Emplacement : ${top1.location}.`
+          : `Hiện vật trong ảnh có độ tương đồng ${top1.confidence_pct}% với **${top1.display_name}**.${visDescLine}${note}\n\nMời quý khách xem các hiện vật gần giống nhất bên dưới kèm đường dẫn tới trang sưu tầm.`;
+    } else if (visionRes.visual_description) {
+      reply =
+        language === 'EN'
+          ? `Visual analysis: ${visionRes.visual_description}. This object is outside our fixed 17-item VME catalog; please browse the Collection (#/suu-tap) or Antiques (#/co-vat) pages.`
+          : language === 'FR'
+          ? `Analyse visuelle : ${visionRes.visual_description}. Cet objet ne figure pas dans le catalogue fixe des 17 objets ; consultez Collections (#/suu-tap) ou Antiquités (#/co-vat).`
+          : `**Mô tả hình ảnh:** ${visionRes.visual_description}\n\nHiện vật này không nằm trong nhóm 17 hiện vật đối chiếu cố định của Bảo tàng Dân tộc học; quý khách có thể xem thêm tại **Sưu tập (\`#/suu-tap\`)**, **Hiện vật Tòa Cánh Diều (\`#/hien-vat-toa-canh-dieu\`)** hoặc **Cổ vật (\`#/co-vat\`)**.`;
     }
 
     return jsonResponse({
@@ -1066,7 +1529,31 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
       related_artifacts: relatedCards.slice(0, 4),
       follow_up_prompts: matchedArt
         ? [`${matchedArt.name} làm từ chất liệu gì?`, `${matchedArt.name} trưng bày ở đâu?`]
+        : matchedExt && top1.class_id !== 'out_of_catalog'
+        ? ['Hiện vật Tòa Cánh Diều trưng bày những gì?', 'Giá vé và giờ mở cửa bảo tàng?']
         : ['Giá vé và giờ mở cửa bảo tàng'],
+    });
+  }
+
+  const normMsgLower = normalizeVi(message);
+
+  // Pre-scoring Security & Prompt-Injection Guard (prevents Q23 false-positive artifact attachment)
+  if (isSecurityOrPromptInjection(normMsgLower)) {
+    const secReply =
+      language === 'EN'
+        ? 'Sorry, I cannot share internal administrative credentials or technical system details. I am happy to help with exhibitions, artifacts, opening hours, or ticket booking!'
+        : language === 'FR'
+        ? "Désolé, je ne peux pas divulguer d'identifiants administratifs ni de détails techniques internes. Je peux toutefois vous renseigner sur les expositions, les horaires et la billetterie."
+        : 'Xin lỗi quý khách, tôi không thể cung cấp thông tin đăng nhập quản trị hay chi tiết kỹ thuật nội bộ của hệ thống. Tôi rất sẵn lòng hỗ trợ quý khách về hiện vật, không gian trưng bày, giờ mở cửa và đặt vé tham quan!';
+    return jsonResponse({
+      reply: secReply,
+      language,
+      detected_intent: 'security_guard',
+      active_artifact_id: null,
+      vision_result: null,
+      similar_suggestions: [],
+      related_artifacts: [],
+      follow_up_prompts: ['Bảo tàng mở cửa mấy giờ?', 'Hướng dẫn cách đặt vé online?'],
     });
   }
 
@@ -1074,7 +1561,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
   let effectiveAttachedId = attachedArtifactId;
   const directArtifacts = scoreArtifacts(message, attachedArtifactId);
   if (directArtifacts.length === 0 && !effectiveAttachedId) {
-    const normQ = normalizeVi(message);
+    const normQ = normMsgLower;
     if (
       ['o dau', 'tang may', 'chat lieu', 'lam tu gi', 'y nghia', 'gia tri', 'dan toc nao', 'no ', 'hien vat nay'].some(
         (k) => normQ.includes(k)
@@ -1095,15 +1582,16 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     ? [ARTIFACTS_BY_ID.get(effectiveAttachedId)!]
     : [];
   const matchedFaqs = scoreFaqs(message);
-  let grounded = buildGroundedContext(message, language, matchedArtifacts, matchedFaqs);
+  let grounded = buildGroundedContext(message, language, matchedArtifacts, matchedFaqs, history);
 
   // Check OOS Guard when query has no explicit museum/website terms and only tripped a generic tag (e.g. "hà nội")
-  const normMsgLower = normalizeVi(message);
   const hasExplicitMuseumOrWebTerm = [
     'bao tang', 'vme', 'tham quan', 'trung bay', 'dia chi', 'duong di', 'gia ve',
     'mo cua', 'dong cua', 'dat ve', 'ma qr', 'tra cuu', 'chatbot', 'tro ly',
     'website', 'trang web', 'suu tap', 'roi nuoc', 'dan toc', 'hien vat',
     'co vat', 'nghe doc', 'giong noi', 'micro', 'ngon ngu', 'museum', 'ticket', 'musee',
+    'do thi tri thuc', 'knowledge graph', 'toa trong dong', 'toa canh dieu', 'vuon kien truc',
+    'horaires', 'ouverture', 'tarifs', 'cerf-volant',
   ].some((k) => normMsgLower.includes(k));
 
   if (grounded.contextText && matchedArtifacts.length === 0 && !hasExplicitMuseumOrWebTerm) {
@@ -1152,7 +1640,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
   }
 
   let finalReply = grounded.fallbackReply;
-  if (grounded.contextText) {
+  if (grounded.contextText && grounded.intent !== 'ticket_calculation') {
     try {
       const langName = language === 'EN' ? 'English' : language === 'FR' ? 'French' : 'Vietnamese';
       const isHistoryFallback =
@@ -1504,6 +1992,435 @@ async function handlePatchTicket(
   });
 }
 
+interface EdgeGraphNode {
+  id: string;
+  label: string;
+  type: 'artifact' | 'dynasty' | 'person' | 'event' | 'material' | 'gallery';
+  x: number;
+  y: number;
+  summary: string;
+  scope?: 'vme' | 'national' | 'api';
+  subtitle?: string;
+  vmeArtifactId?: string;
+  aliases?: string[];
+}
+
+interface EdgeGraphEdge {
+  id: string;
+  source: string;
+  target: string;
+  relation: string;
+  fact: string;
+}
+
+let cachedEdgeGraph: { nodes: EdgeGraphNode[]; edges: EdgeGraphEdge[] } | null = null;
+
+function getEdgeKnowledgeGraph(): { nodes: EdgeGraphNode[]; edges: EdgeGraphEdge[] } {
+  if (cachedEdgeGraph) return cachedEdgeGraph;
+
+  const nodes: EdgeGraphNode[] = [];
+  const edges: EdgeGraphEdge[] = [];
+  const nodeIds = new Set<string>();
+  const edgeIds = new Set<string>();
+
+  const addNode = (n: EdgeGraphNode) => {
+    if (nodeIds.has(n.id)) return;
+    nodeIds.add(n.id);
+    nodes.push(n);
+  };
+  const addEdge = (e: EdgeGraphEdge) => {
+    if (edgeIds.has(e.id) || !nodeIds.has(e.source) || !nodeIds.has(e.target)) return;
+    edgeIds.add(e.id);
+    edges.push(e);
+  };
+
+  // 3 Exhibition galleries
+  addNode({
+    id: 'gal-trong-dong',
+    label: 'Tòa Trống Đồng',
+    type: 'gallery',
+    scope: 'vme',
+    subtitle: 'Khu A · 54 Dân tộc Việt Nam',
+    x: 340,
+    y: 430,
+    summary:
+      'Khối nhà cong 2 tầng do KTS Hà Đức Lịnh thiết kế (khai trương 12/11/1997), rộng ~2.000 m² giới thiệu 54 dân tộc Việt Nam theo 5 ngữ hệ.',
+    aliases: ['trong dong', 'toa trong dong', 'khu a'],
+  });
+  addNode({
+    id: 'gal-canh-dieu',
+    label: 'Tòa Cánh Diều',
+    type: 'gallery',
+    scope: 'vme',
+    subtitle: 'Khu B · Bảo tàng Đông Nam Á',
+    x: 560,
+    y: 455,
+    summary:
+      'Tòa nhà 4 tầng mang dáng cánh diều giới thiệu gần 400 hiện vật và 130 ảnh tư liệu về văn hóa các dân tộc Đông Nam Á theo 5 chủ đề chính.',
+    aliases: ['canh dieu', 'toa canh dieu', 'bao tang dong nam a', 'khu b'],
+  });
+  addNode({
+    id: 'gal-vuon-kien-truc',
+    label: 'Vườn Kiến trúc Dân gian',
+    type: 'gallery',
+    scope: 'vme',
+    subtitle: 'Khu C · 10 công trình ngoài trời (~2 ha)',
+    x: 150,
+    y: 455,
+    summary:
+      'Không gian ngoài trời rộng ~2 ha tái hiện 10 ngôi nhà truyền thống của 10 dân tộc Việt Nam: Nhà dài Ê Đê (42,5 m), Nhà rông Ba Na, Nhà Chăm...',
+    aliases: ['vuon kien truc', 'ngoai troi', 'khu c'],
+  });
+
+  // 5 Language Families
+  KB.language_families.forEach((fam, idx) => {
+    addNode({
+      id: `fam-${fam.id}`,
+      label: fam.name,
+      type: 'dynasty',
+      scope: 'vme',
+      subtitle: fam.groups,
+      x: 140 + idx * 115,
+      y: 540,
+      summary: `${fam.name} (${fam.groups}). Dân tộc tiêu biểu: ${fam.representative_peoples}. ${fam.cultural_trait}`,
+      aliases: [fam.name, fam.groups],
+    });
+  });
+
+  // All 17 VME Artifacts + Ethnic Group links + Gallery links + Language Family links
+  KB.artifacts.forEach((art, idx) => {
+    const col = idx % 6;
+    const row = Math.floor(idx / 6);
+    addNode({
+      id: art.id,
+      label: art.name,
+      type: 'artifact',
+      scope: 'vme',
+      vmeArtifactId: art.id,
+      subtitle: `${art.catalog_code} · ${art.ethnic_group}`,
+      x: 115 + col * 105,
+      y: 95 + row * 95,
+      summary: art.description || art.short_note,
+      aliases: [art.catalog_code, ...(art.stt_aliases ?? []), ...(art.keywords_en ?? [])],
+    });
+
+    const galId =
+      art.space_id === 'canh-dieu'
+        ? 'gal-canh-dieu'
+        : art.space_id === 'vuon-kien-truc'
+        ? 'gal-vuon-kien-truc'
+        : 'gal-trong-dong';
+    addEdge({
+      id: `edge-vme-gal-${art.id}`,
+      source: art.id,
+      target: galId,
+      relation: 'TRƯNG_BÀY_TẠI',
+      fact: `${art.name} được trưng bày tại ${art.location}.`,
+    });
+
+    const normLf = normalizeVi(art.language_family);
+    const matchedFam = KB.language_families.find((f) => normLf.includes(normalizeVi(f.name).split(' ')[0]));
+    if (matchedFam) {
+      addEdge({
+        id: `edge-vme-fam-${art.id}`,
+        source: art.id,
+        target: `fam-${matchedFam.id}`,
+        relation: 'THUỘC_NGỮ_HỆ',
+        fact: `${art.name} của dân tộc ${art.ethnic_group} thuộc ${art.language_family}.`,
+      });
+    }
+  });
+
+  // Representative Kite Building (Tòa Cánh Diều) Southeast Asian artifacts
+  const kiteItems: Array<{ id: string; label: string; subtitle: string; summary: string; aliases: string[]; x: number; y: number }> = [
+    {
+      id: 'cd-tuong-phat-myanmar',
+      label: 'Tượng Phật Myanmar',
+      subtitle: 'VME-CD-02 · Tôn giáo (Myanmar)',
+      summary: 'Tượng Phật sơn son thếp vàng tiêu biểu cho Phật giáo Nam tông Myanmar, trưng bày tại tầng 1 Tòa Cánh Diều.',
+      aliases: ['tuong phat myanmar', 'phat giao myanmar'],
+      x: 685,
+      y: 360,
+    },
+    {
+      id: 'cd-bo-do-an-trau',
+      label: 'Bộ đồ ăn trầu Thái Lan & Malaysia',
+      subtitle: 'VME-CD-08/09 · Đời sống hàng ngày',
+      summary: 'Bộ khay ăn trầu Thái Lan (kim loại & gốm sơn mài) và Tepak Sirih Malaysia (đồng thau chạm hoa văn), thể hiện phong tục hiếu khách chung Đông Nam Á.',
+      aliases: ['bo do an trau', 'tepak sirih', 'thai lan', 'malaysia'],
+      x: 685,
+      y: 445,
+    },
+    {
+      id: 'cd-sach-la-co-lao',
+      label: 'Sách lá cọ người Lào',
+      subtitle: 'VME-CD-05 · Tôn giáo (Lào)',
+      summary: 'Kinh điển Phật giáo và tri thức dân gian khắc trên lá cọ phơi khô của người Lào, có nét tương đồng với Sách lá buông Khơ-me.',
+      aliases: ['sach la co', 'sach la co lao'],
+      x: 685,
+      y: 525,
+    },
+    {
+      id: 'cd-dao-ho-than-indonesia',
+      label: 'Dao hộ thân Indonesia (Keris)',
+      subtitle: 'VME-CD-07 · Đời sống xã hội',
+      summary: 'Dao hộ thân truyền thống Keris của đàn ông Indonesia, biểu trưng cho phẩm giá, tín ngưỡng bảo hộ và nghệ thuật rèn kim loại.',
+      aliases: ['dao ho than', 'keris', 'indonesia'],
+      x: 560,
+      y: 555,
+    },
+    {
+      id: 'cd-vai-tho-cam-dna',
+      label: 'Vải thổ cẩm & Trang phục Đông Nam Á',
+      subtitle: 'VME-CD-10/12 · Chủ đề Đồ vải',
+      summary: 'Bộ sưu tập vải dệt thổ cẩm, xa xe sợi Lào và trang phục lễ hội được xem là nhóm trưng bày độc đáo bậc nhất tại Tòa Cánh Diều.',
+      aliases: ['vai tho cam dong nam a', 'trang phuc dong nam a', 'xa xe soi lao'],
+      x: 445,
+      y: 495,
+    },
+  ];
+  for (const ki of kiteItems) {
+    addNode({
+      id: ki.id,
+      label: ki.label,
+      type: 'artifact',
+      scope: 'vme',
+      subtitle: ki.subtitle,
+      x: ki.x,
+      y: ki.y,
+      summary: ki.summary,
+      aliases: ki.aliases,
+    });
+    addEdge({
+      id: `edge-cd-${ki.id}`,
+      source: ki.id,
+      target: 'gal-canh-dieu',
+      relation: 'TRƯNG_BÀY_TẠI',
+      fact: `${ki.label} được trưng bày tại tầng 1 Tòa Cánh Diều (Bảo tàng Đông Nam Á).`,
+    });
+  }
+  addEdge({
+    id: 'edge-cd-labuong-laco',
+    source: 'cd-sach-la-co-lao',
+    target: 'sach-la-buong',
+    relation: 'TƯƠNG_ĐỒNG_VĂN_HÓA',
+    fact: 'Sách lá cọ của người Lào (Tòa Cánh Diều) có nét tương đồng sâu sắc về kỹ thuật chế tác thư tịch trên lá với Sách lá buông người Khơ-me (Tòa Trống Đồng).',
+  });
+
+  // Add VME knowledge graph edges where both endpoints exist
+  for (const ge of KB.graph_edges ?? []) {
+    addEdge({
+      id: ge.id,
+      source: ge.source,
+      target: ge.target,
+      relation: ge.relation,
+      fact: ge.fact,
+    });
+  }
+
+  // Merge Core KG national heritage nodes & edges from vimuseumQa.json
+  const vIdx = getVimuseumIndex();
+  vIdx.coreNodes.forEach((cn, idx) => {
+    const col = idx % 4;
+    const row = Math.floor(idx / 4);
+    const ntype: EdgeGraphNode['type'] = cn.id.startsWith('art_')
+      ? 'artifact'
+      : cn.id.startsWith('dyn_')
+      ? 'dynasty'
+      : cn.id.startsWith('per_')
+      ? 'person'
+      : cn.id.startsWith('evt_')
+      ? 'event'
+      : cn.id.startsWith('mat_')
+      ? 'material'
+      : 'gallery';
+    addNode({
+      id: cn.id,
+      label: cn.label,
+      type: ntype,
+      scope: 'national',
+      subtitle: 'Di sản & Bảo vật Quốc gia',
+      x: 810 + col * 115,
+      y: 95 + row * 80,
+      summary: cn.summary,
+    });
+  });
+  vIdx.coreEdges.forEach((ce, idx) => {
+    addEdge({
+      id: `core-edge-${idx + 1}`,
+      source: ce.s,
+      target: ce.t,
+      relation: 'LIÊN_KẾT_DI_SẢN',
+      fact: ce.f,
+    });
+  });
+
+  cachedEdgeGraph = { nodes, edges };
+  return cachedEdgeGraph;
+}
+
+function handleGetGraph(): Response {
+  const g = getEdgeKnowledgeGraph();
+  return jsonResponse(
+    {
+      nodes: g.nodes,
+      edges: g.edges,
+      stats: { node_count: g.nodes.length, edge_count: g.edges.length },
+      source: 'cloudflare-edge',
+    },
+    200,
+    'public, max-age=300'
+  );
+}
+
+async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Response> {
+  const t0 = Date.now();
+  let question = '';
+  let artifactId: string | null = null;
+  try {
+    const body = (await request.json()) as { question?: string; artifact_id?: string | null };
+    question = String(body.question ?? '').trim();
+    artifactId = body.artifact_id ? String(body.artifact_id) : null;
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+  if (!question) {
+    return jsonResponse({ detail: "Missing 'question'." }, 400);
+  }
+
+  const g = getEdgeKnowledgeGraph();
+  const byId = new Map(g.nodes.map((n) => [n.id, n]));
+  const normQ = normalizeVi(question);
+  const qTokens = new Set(tokenizeForSearch(question));
+
+  // Score matching nodes from question text
+  const scoredNodes = g.nodes
+    .map((n) => {
+      let score = 0;
+      const nl = normalizeVi(n.label);
+      if (nl.length >= 4 && normQ.includes(nl)) score += 30;
+      for (const al of n.aliases ?? []) {
+        const na = normalizeVi(al);
+        if (na.length >= 4 && normQ.includes(na)) score += 25;
+      }
+      const nTokens = tokenizeForSearch(`${n.label} ${n.subtitle ?? ''}`);
+      const overlap = nTokens.filter((t) => qTokens.has(t)).length;
+      if (overlap >= 2) score += overlap * 6;
+      return { node: n, score };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score);
+
+  const seedNodes = scoredNodes.slice(0, 2).map((x) => x.node);
+  if (seedNodes.length === 0 && artifactId && byId.has(artifactId)) {
+    seedNodes.push(byId.get(artifactId)!);
+  }
+
+  const matchedNodeIds = new Set<string>(seedNodes.map((n) => n.id));
+  const traversedEdgeIds = new Set<string>();
+  const triples: Array<{
+    id: string;
+    source: string;
+    relation: string;
+    target: string;
+    fact: string;
+    hop: 1 | 2;
+  }> = [];
+
+  if (seedNodes.length > 0) {
+    const hop1Nodes = new Set<string>();
+    for (const seed of seedNodes) {
+      for (const e of g.edges) {
+        if (e.source === seed.id || e.target === seed.id) {
+          const nb = e.source === seed.id ? e.target : e.source;
+          hop1Nodes.add(nb);
+          matchedNodeIds.add(nb);
+          if (!traversedEdgeIds.has(e.id)) {
+            traversedEdgeIds.add(e.id);
+            triples.push({
+              id: e.id,
+              source: byId.get(e.source)?.label ?? e.source,
+              relation: e.relation,
+              target: byId.get(e.target)?.label ?? e.target,
+              fact: e.fact,
+              hop: 1,
+            });
+          }
+        }
+      }
+    }
+    // Expand 2-hop up to 12 total triples
+    for (const h1 of hop1Nodes) {
+      if (triples.length >= 12) break;
+      for (const e of g.edges) {
+        if (triples.length >= 12) break;
+        if (traversedEdgeIds.has(e.id)) continue;
+        if (e.source === h1 || e.target === h1) {
+          const nb = e.source === h1 ? e.target : e.source;
+          matchedNodeIds.add(nb);
+          traversedEdgeIds.add(e.id);
+          triples.push({
+            id: e.id,
+            source: byId.get(e.source)?.label ?? e.source,
+            relation: e.relation,
+            target: byId.get(e.target)?.label ?? e.target,
+            fact: e.fact,
+            hop: 2,
+          });
+        }
+      }
+    }
+  }
+
+  const factsText = [
+    ...seedNodes.map((n) => `• ${n.label} (${n.subtitle ?? n.type}): ${n.summary}`),
+    ...triples.slice(0, 10).map((t) => `• [${t.source}] — ${t.relation} → [${t.target}]: ${t.fact}`),
+  ].join('\n');
+
+  let answer =
+    seedNodes.length === 0
+      ? `Chưa tìm thấy thực thể khớp trực tiếp với câu hỏi "${question}" trên Đồ thị Tri thức. Quý khách có thể thử tìm theo tên hiện vật (Trống Paranưng, Sách lá buông, Tranh Đông Hồ, Tượng Phật Myanmar), Tòa Trống Đồng, Tòa Cánh Diều hoặc Vườn Kiến trúc.`
+      : `Dựa trên liên kết tri thức quanh **${seedNodes.map((n) => n.label).join(' & ')}**: ${triples
+          .slice(0, 5)
+          .map((t) => t.fact)
+          .join(' ')}`;
+
+  if (seedNodes.length > 0 && factsText) {
+    try {
+      const aiResp = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Bạn là hướng dẫn viên Bảo tàng Dân tộc học Việt Nam. Trả lời ngắn gọn, tự nhiên, chính xác bằng tiếng Việt dựa CHỈ trên các liên kết di sản dưới đây. Không dùng thuật ngữ kỹ thuật (không nhắc GraphRAG, triple, hop, model).',
+          },
+          {
+            role: 'user',
+            content: `Câu hỏi: ${question}\n\nLiên kết di sản liên quan:\n${factsText}`,
+          },
+        ],
+        temperature: 0.2,
+        max_tokens: 320,
+      });
+      const aiText = extractAiText(aiResp);
+      if (aiText) answer = aiText;
+    } catch (err) {
+      console.error(JSON.stringify({ event: 'graphrag_ai_error', message: String(err) }));
+    }
+  }
+
+  return jsonResponse({
+    question,
+    answer,
+    engine_mode: 'Mạng lưới Liên kết Tri thức',
+    latency_ms: Math.max(1, Date.now() - t0),
+    seed_node_ids: seedNodes.map((n) => n.id),
+    matched_node_ids: Array.from(matchedNodeIds),
+    traversed_edge_ids: Array.from(traversedEdgeIds),
+    triples,
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -1517,11 +2434,23 @@ export default {
     }
 
     if (url.pathname === '/api/vision/status') {
-      return jsonResponse({
-        model_ready: true,
-        runtime: 'cloudflare-workers-ai',
-        num_classes: 246,
-      });
+      return jsonResponse(
+        {
+          model_ready: true,
+          runtime: 'cloudflare-workers-ai',
+          num_classes: 246 + EXTENDED_VISION_CLASSES.length - 1,
+        },
+        200,
+        'public, max-age=300'
+      );
+    }
+
+    if (url.pathname === '/api/graph' && request.method === 'GET') {
+      return handleGetGraph();
+    }
+
+    if (url.pathname === '/api/graphrag/query' && request.method === 'POST') {
+      return handleGraphRagQuery(env, request);
     }
 
     if (url.pathname === '/api/tickets' && request.method === 'GET') {

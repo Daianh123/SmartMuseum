@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ Cốt lõi Chatbot Đa phương thức — SmartMuseum</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .svg-node {
+      cursor: pointer;
+      transition: filter 0.15s ease;
+    }
+    .svg-node:hover {
+      filter: brightness(1.06);
+    }
+    .svg-node.active-node rect.node-box {
+      stroke-width: 2.5px;
+      stroke: var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-4 sm:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1.5">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--muted-foreground)]">
+          <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)]">LIVE ON CLOUDFLARE PAGES</span>
+          <span class="px-2.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--background)]">TEXT · VOICE · IMAGE · GRAPH · LLM</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+          Sơ đồ Kiến trúc Cốt lõi Chatbot Đa phương thức Đang Hoạt động
+        </h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          Mô tả chính xác luồng xử lý thực tế trên <span class="font-mono">smartmuseum.pages.dev</span> (từ đầu vào đa phương thức → định tuyến tri thức 2 tầng &amp; OOS Guard → sinh phản hồi &amp; TTS). Nhấn vào từng khối để xem chi tiết.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        onclick="exportSvg()"
+        class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+      >
+        Tải ảnh SVG (Cho báo cáo)
+      </button>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="grid lg:grid-cols-12 gap-5 items-start">
+      <!-- Diagram Canvas -->
+      <section class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-3 overflow-x-auto">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)] text-xs text-[var(--muted-foreground)]">
+          <span class="font-semibold text-[var(--foreground)]">
+            4 Tầng Xử lý Cốt lõi: Frontend UI → Tiền xử lý Phương thức → Bộ Định tuyến Tri thức &amp; OOS → Sinh Phản hồi &amp; TTS
+          </span>
+          <span class="font-mono">Click từng khối để soi thông số kỹ thuật</span>
+        </div>
+
+        <div class="min-w-[920px]">
+          <svg id="svg-core" viewBox="0 0 1120 760" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--muted-foreground)" />
+              </marker>
+              <marker id="arr-c1" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-1)" />
+              </marker>
+              <marker id="arr-c2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-2)" />
+              </marker>
+              <marker id="arr-c5" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--chart-5)" />
+              </marker>
+            </defs>
+
+            <!-- LANE 1: FRONTEND -->
+            <rect x="14" y="14" width="222" height="732" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="28" y="40" fill="var(--chart-2)" font-size="12" font-weight="700" font-family="monospace">1. GIAO DIỆN DU KHÁCH</text>
+            <text x="28" y="58" fill="var(--muted-foreground)" font-size="12">GlobalChatbotWidget.tsx</text>
+
+            <!-- Node: in-voice -->
+            <g class="svg-node" data-node="in-voice" onclick="selectNode('in-voice')">
+              <rect class="node-box" x="28" y="82" width="194" height="128" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="28" y="82" width="194" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.2" />
+              <text x="40" y="99" fill="var(--foreground)" font-size="12" font-weight="700">Đầu vào Giọng nói (Mic)</text>
+              <text x="40" y="126" fill="var(--muted-foreground)" font-size="12">• Web Speech API (nhanh)</text>
+              <text x="40" y="146" fill="var(--muted-foreground)" font-size="12">• MediaRecorder (WebM/WAV)</text>
+              <text x="40" y="166" fill="var(--foreground)" font-size="12" font-family="monospace">POST /api/chat/stt</text>
+              <text x="40" y="186" fill="var(--muted-foreground)" font-size="12">Hỗ trợ VI · EN · FR</text>
+            </g>
+
+            <!-- Node: in-text -->
+            <g class="svg-node" data-node="in-text" onclick="selectNode('in-text')">
+              <rect class="node-box" x="28" y="252" width="194" height="128" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="28" y="252" width="194" height="26" rx="12" fill="var(--chart-2)" fill-opacity="0.2" />
+              <text x="40" y="269" fill="var(--foreground)" font-size="12" font-weight="700">Đầu vào Văn bản &amp; Ngữ cảnh</text>
+              <text x="40" y="296" fill="var(--muted-foreground)" font-size="12">• Câu hỏi chữ (message)</text>
+              <text x="40" y="316" fill="var(--muted-foreground)" font-size="12">• Lịch sử hội thoại (history)</text>
+              <text x="40" y="336" fill="var(--muted-foreground)" font-size="12">• attached_artifact_id</text>
+              <text x="40" y="356" fill="var(--foreground)" font-size="12" font-family="monospace">/api/chat/multimodal</text>
+            </g>
+
+            <!-- Node: in-image -->
+            <g class="svg-node" data-node="in-image" onclick="selectNode('in-image')">
+              <rect class="node-box" x="28" y="422" width="194" height="128" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="28" y="422" width="194" height="26" rx="12" fill="var(--chart-4)" fill-opacity="0.2" />
+              <text x="40" y="439" fill="var(--foreground)" font-size="12" font-weight="700">Đầu vào Hình ảnh (Ảnh chụp)</text>
+              <text x="40" y="466" fill="var(--muted-foreground)" font-size="12">• Đính kèm ảnh trong chat</text>
+              <text x="40" y="486" fill="var(--muted-foreground)" font-size="12">• FormData (image/file)</text>
+              <text x="40" y="506" fill="var(--muted-foreground)" font-size="12">• Kiểm tra MIME JPEG/PNG</text>
+              <text x="40" y="526" fill="var(--foreground)" font-size="12" font-family="monospace">/api/chat/multimodal</text>
+            </g>
+
+            <!-- Node: ui-render -->
+            <g class="svg-node" data-node="ui-render" onclick="selectNode('ui-render')">
+              <rect class="node-box" x="28" y="592" width="194" height="136" rx="12" fill="var(--card)" stroke="var(--chart-2)" stroke-width="1.8" />
+              <rect x="28" y="592" width="194" height="26" rx="12" fill="var(--chart-2)" fill-opacity="0.22" />
+              <text x="40" y="609" fill="var(--foreground)" font-size="12" font-weight="700">Hiển thị &amp; Loa Đọc (UI)</text>
+              <text x="40" y="636" fill="var(--muted-foreground)" font-size="12">• Tin nhắn trả lời + gợi ý</text>
+              <text x="40" y="656" fill="var(--muted-foreground)" font-size="12">• Thẻ bấm tới #/hien-vat/...</text>
+              <text x="40" y="676" fill="var(--muted-foreground)" font-size="12">• Nút Loa → /api/chat/tts</text>
+              <text x="40" y="696" fill="var(--foreground)" font-size="12" font-weight="600">API_BASE_URL: Same-Origin</text>
+            </g>
+
+            <!-- LANE 2: PREPROCESSING (STT & VISION) -->
+            <rect x="252" y="14" width="246" height="552" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="266" y="40" fill="var(--chart-3)" font-size="12" font-weight="700" font-family="monospace">2. TIỀN XỬ LÝ PHƯƠNG THỨC</text>
+            <text x="266" y="58" fill="var(--muted-foreground)" font-size="12">Cloudflare Pages Functions</text>
+
+            <!-- Node: edge-gateway -->
+            <g class="svg-node" data-node="edge-gateway" onclick="selectNode('edge-gateway')">
+              <rect class="node-box" x="266" y="252" width="218" height="114" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="266" y="252" width="218" height="26" rx="12" fill="var(--chart-1)" fill-opacity="0.18" />
+              <text x="278" y="269" fill="var(--foreground)" font-size="12" font-weight="700">Edge Gateway (/api/*)</text>
+              <text x="278" y="296" fill="var(--muted-foreground)" font-size="12">• functions/api/[[path]].ts</text>
+              <text x="278" y="316" fill="var(--muted-foreground)" font-size="12">• Chuyển tiếp vào worker/index.ts</text>
+              <text x="278" y="336" fill="var(--muted-foreground)" font-size="12">• Gắn env.AI &amp; env.DB (D1)</text>
+            </g>
+
+            <!-- Node: stt-whisper -->
+            <g class="svg-node" data-node="stt-whisper" onclick="selectNode('stt-whisper')">
+              <rect class="node-box" x="266" y="82" width="218" height="136" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="266" y="82" width="218" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.2" />
+              <text x="278" y="99" fill="var(--foreground)" font-size="12" font-weight="700">Nhận diện Giọng nói (STT)</text>
+              <text x="278" y="126" fill="var(--foreground)" font-size="12" font-weight="600">@cf/openai/whisper-large-v3-turbo</text>
+              <text x="278" y="146" fill="var(--muted-foreground)" font-size="12">• Base64 audio + vad_filter: true</text>
+              <text x="278" y="166" fill="var(--muted-foreground)" font-size="12">• Tách chữ theo VI / EN / FR</text>
+              <text x="278" y="186" fill="var(--muted-foreground)" font-size="12">• Trả text vào ô nhập / gửi chat</text>
+            </g>
+
+            <!-- Node: vision-scout -->
+            <g class="svg-node" data-node="vision-scout" onclick="selectNode('vision-scout')">
+              <rect class="node-box" x="266" y="406" width="218" height="146" rx="12" fill="var(--card)" stroke="var(--chart-4)" stroke-width="1.8" />
+              <rect x="266" y="406" width="218" height="26" rx="12" fill="var(--chart-4)" fill-opacity="0.2" />
+              <text x="278" y="423" fill="var(--foreground)" font-size="12" font-weight="700">Thị giác Máy tính (Vision)</text>
+              <text x="278" y="450" fill="var(--foreground)" font-size="12" font-weight="600">@cf/meta/llama-4-scout-17b</text>
+              <text x="278" y="470" fill="var(--muted-foreground)" font-size="12">• Đối chiếu 17 VME + 6 gốm/kim loại</text>
+              <text x="278" y="490" fill="var(--muted-foreground)" font-size="12">• Ngưỡng ≥95%: Khớp chính xác</text>
+              <text x="278" y="510" fill="var(--muted-foreground)" font-size="12">• 50–95%: Top-5 gợi ý tương tự</text>
+              <text x="278" y="530" fill="var(--muted-foreground)" font-size="12">• ≤50%: Nhắc chụp lại rõ hơn</text>
+            </g>
+
+            <!-- Arrows Lane 1 -> Lane 2 -->
+            <line x1="222" y1="146" x2="262" y2="146" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="375" y1="218" x2="375" y2="248" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="222" y1="312" x2="262" y2="312" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arr-c1)" />
+            <line x1="222" y1="486" x2="262" y2="486" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+
+            <!-- LANE 3: KNOWLEDGE ROUTER & RETRIEVAL + OOS GUARD -->
+            <rect x="514" y="14" width="322" height="732" rx="14" fill="var(--background)" stroke="var(--chart-1)" stroke-width="1.6" />
+            <text x="528" y="40" fill="var(--chart-1)" font-size="12" font-weight="700" font-family="monospace">3. ĐỊNH TUYẾN TRI THỨC &amp; OOS GUARD</text>
+            <text x="528" y="58" fill="var(--muted-foreground)" font-size="12">handleChatMultimodal (worker/index.ts)</text>
+
+            <!-- Node: context-resolve -->
+            <g class="svg-node" data-node="context-resolve" onclick="selectNode('context-resolve')">
+              <rect class="node-box" x="530" y="78" width="290" height="106" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="530" y="78" width="290" height="26" rx="12" fill="var(--chart-1)" fill-opacity="0.18" />
+              <text x="542" y="95" fill="var(--foreground)" font-size="12" font-weight="700">3A. Giải ngữ cảnh &amp; Biến thể STT</text>
+              <text x="542" y="122" fill="var(--muted-foreground)" font-size="12">• Chuẩn hóa không dấu (normalizeVi)</text>
+              <text x="542" y="142" fill="var(--muted-foreground)" font-size="12">• 68 từ đồng nghĩa giọng nói (stt_alias_index)</text>
+              <text x="542" y="162" fill="var(--muted-foreground)" font-size="12">• Kế thừa active_artifact_id từ lịch sử chat</text>
+            </g>
+
+            <line x1="675" y1="184" x2="675" y2="210" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arr-c1)" />
+
+            <!-- Node: kb-priority1 -->
+            <g class="svg-node active-node" data-node="kb-priority1" onclick="selectNode('kb-priority1')">
+              <rect class="node-box" x="530" y="214" width="290" height="148" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2" />
+              <rect x="530" y="214" width="290" height="28" rx="12" fill="var(--chart-1)" fill-opacity="0.22" />
+              <text x="542" y="232" fill="var(--foreground)" font-size="12" font-weight="700">3B. Ưu tiên 1: Tri thức VME &amp; Web Guide</text>
+              <text x="542" y="260" fill="var(--foreground)" font-size="12" font-weight="600">vmeKnowledge.json (176 KB)</text>
+              <text x="542" y="280" fill="var(--muted-foreground)" font-size="12">• 17 hiện vật VME + mở rộng 89 cạnh Graph</text>
+              <text x="542" y="300" fill="var(--muted-foreground)" font-size="12">• 39 FAQ (21 gốc + 8 đời thường + 10 Web)</text>
+              <text x="542" y="320" fill="var(--muted-foreground)" font-size="12">• 8 hướng dẫn sử dụng web cho khách</text>
+              <text x="542" y="340" fill="var(--muted-foreground)" font-size="12">• Lọc từ dừng khi chấm điểm (score ≥ 6)</text>
+            </g>
+
+            <line x1="675" y1="362" x2="675" y2="390" stroke="var(--chart-5)" stroke-width="1.8" marker-end="url(#arr-c5)" />
+            <text x="684" y="381" fill="var(--muted-foreground)" font-size="12">Nếu chưa khớp / nghi lạc đề</text>
+
+            <!-- Node: oos-guard -->
+            <g class="svg-node" data-node="oos-guard" onclick="selectNode('oos-guard')">
+              <rect class="node-box" x="530" y="394" width="290" height="114" rx="12" fill="var(--card)" stroke="var(--chart-5)" stroke-width="1.8" />
+              <rect x="530" y="394" width="290" height="26" rx="12" fill="var(--chart-5)" fill-opacity="0.2" />
+              <text x="542" y="411" fill="var(--foreground)" font-size="12" font-weight="700">3C. Bộ lọc Ngoài Phạm vi (OOS Guard)</text>
+              <text x="542" y="438" fill="var(--muted-foreground)" font-size="12">• Đối chiếu 250 mẫu lạc đề (y tế, thời tiết...)</text>
+              <text x="542" y="458" fill="var(--muted-foreground)" font-size="12">• Nếu topScore ≥ 0.35 &amp; không có từ Bảo tàng</text>
+              <text x="542" y="478" fill="var(--chart-5)" font-size="12" font-weight="600">→ Từ chối lịch sự ngay (out_of_scope)</text>
+            </g>
+
+            <line x1="675" y1="508" x2="675" y2="536" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+            <text x="684" y="527" fill="var(--muted-foreground)" font-size="12">Nếu thuộc lịch sử / cổ vật</text>
+
+            <!-- Node: kb-priority2 -->
+            <g class="svg-node" data-node="kb-priority2" onclick="selectNode('kb-priority2')">
+              <rect class="node-box" x="530" y="540" width="290" height="186" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="530" y="540" width="290" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.2" />
+              <text x="542" y="557" fill="var(--foreground)" font-size="12" font-weight="700">3D. Ưu tiên 2: Vimuseum_QA &amp; Core KG</text>
+              <text x="542" y="584" fill="var(--foreground)" font-size="12" font-weight="600">vimuseumQa.json (1.099 QA + Core KG)</text>
+              <text x="542" y="604" fill="var(--muted-foreground)" font-size="12">• 28 nút &amp; 38 cạnh Bảo vật Quốc gia</text>
+              <text x="542" y="624" fill="var(--muted-foreground)" font-size="12">  (Trống đồng Ngọc Lũ, Cửu Đỉnh Huế...)</text>
+              <text x="542" y="646" fill="var(--muted-foreground)" font-size="12">• 849 QA hiện vật, nhân vật, sự kiện LSQS</text>
+              <text x="542" y="668" fill="var(--muted-foreground)" font-size="12">• Cosine TF-IDF + Entity(+0.25) + Nguồn(+0.2)</text>
+              <text x="542" y="690" fill="var(--muted-foreground)" font-size="12">• Chọn Top-3 đoạn có điểm ≥ 0.22</text>
+            </g>
+
+            <!-- Arrow Lane 2 -> Lane 3 -->
+            <line x1="484" y1="308" x2="500" y2="308" stroke="var(--chart-1)" stroke-width="2" />
+            <line x1="500" y1="308" x2="500" y2="132" stroke="var(--chart-1)" stroke-width="2" />
+            <line x1="500" y1="132" x2="526" y2="132" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arr-c1)" />
+
+            <!-- LANE 4: GENERATION & OUTPUT -->
+            <rect x="852" y="14" width="254" height="732" rx="14" fill="var(--background)" stroke="var(--border)" stroke-width="1.4" />
+            <text x="866" y="40" fill="var(--chart-5)" font-size="12" font-weight="700" font-family="monospace">4. SINH CÂU TRẢ LỜI &amp; TTS</text>
+            <text x="866" y="58" fill="var(--muted-foreground)" font-size="12">Grounded Response + Audio</text>
+
+            <!-- Node: llm-llama33 -->
+            <g class="svg-node" data-node="llm-llama33" onclick="selectNode('llm-llama33')">
+              <rect class="node-box" x="866" y="214" width="226" height="162" rx="12" fill="var(--card)" stroke="var(--chart-1)" stroke-width="1.8" />
+              <rect x="866" y="214" width="226" height="28" rx="12" fill="var(--chart-1)" fill-opacity="0.2" />
+              <text x="878" y="232" fill="var(--foreground)" font-size="12" font-weight="700">4A. Tổng hợp Câu trả lời (LLM)</text>
+              <text x="878" y="260" fill="var(--foreground)" font-size="12" font-weight="600">@cf/meta/llama-3.3-70b-fp8</text>
+              <text x="878" y="280" fill="var(--muted-foreground)" font-size="12">• Temp 0.25 · Max 450 tokens</text>
+              <text x="878" y="300" fill="var(--muted-foreground)" font-size="12">• Chỉ dùng sự thật trong context</text>
+              <text x="878" y="320" fill="var(--muted-foreground)" font-size="12">• Cấm bịa giá vé / vị trí / AI</text>
+              <text x="878" y="340" fill="var(--muted-foreground)" font-size="12">• Tự động dịch &amp; viết VI/EN/FR</text>
+              <text x="878" y="360" fill="var(--muted-foreground)" font-size="12">• Có fallbackReply dự phòng</text>
+            </g>
+
+            <!-- Node: payload-out -->
+            <g class="svg-node" data-node="payload-out" onclick="selectNode('payload-out')">
+              <rect class="node-box" x="866" y="410" width="226" height="134" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="866" y="410" width="226" height="26" rx="12" fill="var(--chart-2)" fill-opacity="0.18" />
+              <text x="878" y="427" fill="var(--foreground)" font-size="12" font-weight="700">4B. Gói Dữ liệu Trả về JSON</text>
+              <text x="878" y="454" fill="var(--muted-foreground)" font-size="12">• reply (nội dung văn bản)</text>
+              <text x="878" y="474" fill="var(--muted-foreground)" font-size="12">• detected_intent + active_id</text>
+              <text x="878" y="494" fill="var(--muted-foreground)" font-size="12">• related_artifacts (tối đa 4 thẻ)</text>
+              <text x="878" y="514" fill="var(--muted-foreground)" font-size="12">• follow_up_prompts (gợi ý hỏi)</text>
+            </g>
+
+            <!-- Node: tts-hybrid -->
+            <g class="svg-node" data-node="tts-hybrid" onclick="selectNode('tts-hybrid')">
+              <rect class="node-box" x="866" y="582" width="226" height="144" rx="12" fill="var(--card)" stroke="var(--border)" stroke-width="1.5" />
+              <rect x="866" y="582" width="226" height="26" rx="12" fill="var(--chart-3)" fill-opacity="0.2" />
+              <text x="878" y="599" fill="var(--foreground)" font-size="12" font-weight="700">4C. Đọc Giọng nói (Hybrid TTS)</text>
+              <text x="878" y="626" fill="var(--foreground)" font-size="12" font-family="monospace">POST /api/chat/tts</text>
+              <text x="878" y="646" fill="var(--muted-foreground)" font-size="12">• Tiếng Anh (EN): @cf/deepgram/</text>
+              <text x="878" y="664" fill="var(--muted-foreground)" font-size="12">  aura-1 trả audio/mpeg</text>
+              <text x="878" y="684" fill="var(--muted-foreground)" font-size="12">• VI / FR: Trả HTTP 204 → Trình</text>
+              <text x="878" y="702" fill="var(--muted-foreground)" font-size="12">  duyệt SpeechSynthesis đọc bản địa</text>
+            </g>
+
+            <!-- Routing arrows to LLM & Output -->
+            <line x1="820" y1="288" x2="862" y2="288" stroke="var(--chart-1)" stroke-width="2" marker-end="url(#arr-c1)" />
+            <line x1="820" y1="632" x2="836" y2="632" stroke="var(--chart-1)" stroke-width="1.8" />
+            <line x1="836" y1="632" x2="836" y2="324" stroke="var(--chart-1)" stroke-width="1.8" />
+            <line x1="836" y1="324" x2="862" y2="324" stroke="var(--chart-1)" stroke-width="1.8" marker-end="url(#arr-c1)" />
+
+            <!-- Vision short-circuit to payload-out -->
+            <line x1="375" y1="552" x2="375" y2="578" stroke="var(--chart-4)" stroke-width="1.8" />
+            <line x1="375" y1="578" x2="498" y2="578" stroke="var(--chart-4)" stroke-width="1.8" />
+            <line x1="498" y1="578" x2="498" y2="738" stroke="var(--chart-4)" stroke-width="1.8" />
+            <line x1="498" y1="738" x2="844" y2="738" stroke="var(--chart-4)" stroke-width="1.8" />
+            <line x1="844" y1="738" x2="844" y2="478" stroke="var(--chart-4)" stroke-width="1.8" />
+            <line x1="844" y1="478" x2="862" y2="478" stroke="var(--chart-4)" stroke-width="1.8" marker-end="url(#arr)" />
+
+            <!-- LLM -> Payload -> TTS & UI -->
+            <line x1="979" y1="376" x2="979" y2="406" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+            <line x1="979" y1="544" x2="979" y2="578" stroke="var(--muted-foreground)" stroke-width="1.8" marker-end="url(#arr)" />
+
+            <!-- Return arrow from Payload Back to Frontend UI Render -->
+            <line x1="866" y1="504" x2="830" y2="504" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="5 3" />
+            <line x1="830" y1="504" x2="830" y2="752" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="5 3" />
+            <line x1="830" y1="752" x2="125" y2="752" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="5 3" />
+            <line x1="125" y1="752" x2="125" y2="732" stroke="var(--chart-2)" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#arr-c2)" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- Node Inspector Panel -->
+      <aside class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
+          <span class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Chi tiết Khối xử lý
+          </span>
+          <span id="insp-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            PRIORITY 1
+          </span>
+        </div>
+
+        <div class="space-y-3">
+          <h2 id="insp-title" class="text-base sm:text-lg font-bold text-[var(--foreground)]">
+            3B. Ưu tiên 1: Tri thức VME &amp; Hướng dẫn Website
+          </h2>
+          <p id="insp-desc" class="text-xs sm:text-sm leading-relaxed text-[var(--foreground)]">
+            Tầng truy xuất ưu tiên hàng đầu cho mọi câu hỏi về Bảo tàng Dân tộc học Việt Nam (17 hiện vật VME, 54 dân tộc, 5 ngữ hệ), 39 FAQ và 8 chức năng sử dụng website dành cho khách tham quan.
+          </p>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2 text-xs">
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">Mô hình / Thuật toán:</span>
+              <span id="insp-algo" class="text-[var(--muted-foreground)]">scoreArtifacts + scoreFaqs (lọc từ dừng, score ≥ 6) + Graph 1 bước (89 cạnh)</span>
+            </div>
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">Đầu vào → Đầu ra:</span>
+              <span id="insp-io" class="text-[var(--muted-foreground)]">Câu hỏi + matchedArtifacts → grounded.contextText + tối đa 4 thẻ hiện vật</span>
+            </div>
+            <div>
+              <span class="font-semibold text-[var(--foreground)]">Endpoint / Hàm:</span>
+              <span id="insp-fn" class="font-mono text-[var(--foreground)]">buildGroundedContext() trong worker/index.ts</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-1.5 text-xs">
+            <div class="font-semibold text-[var(--foreground)]">File nguồn trực tiếp:</div>
+            <div id="insp-files" class="font-mono text-[var(--muted-foreground)] leading-relaxed">
+              frontend/worker/index.ts<br />
+              frontend/worker/vmeKnowledge.json<br />
+              knowledge_base/website_guide_knowledge.json
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 text-xs text-[var(--muted-foreground)] space-y-1.5">
+          <div class="font-semibold text-[var(--foreground)]">4 điểm nổi bật của kiến trúc đang chạy:</div>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong class="text-[var(--foreground)]">Đa phương thức thực tế:</strong> Chữ + Giọng nói (Whisper) + Ảnh (Llama 4 Scout) chung một cổng <span class="font-mono">/api/chat/multimodal</span>.</li>
+            <li><strong class="text-[var(--foreground)]">Phân tầng ưu tiên rõ:</strong> VME &amp; Hướng dẫn Web luôn được ưu tiên trước nhánh lịch sử quân sự.</li>
+            <li><strong class="text-[var(--foreground)]">Chống bịa &amp; chặn lạc đề:</strong> OOS Guard chặn câu hỏi ngoài phạm vi trước khi tốn lượt gọi LLM.</li>
+            <li><strong class="text-[var(--foreground)]">Bền vững khi sự cố:</strong> Luôn có <span class="font-mono">fallbackReply</span> xác thực từ KB nếu mô hình LLM quá tải.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const DETAILS = {
+      'in-voice': {
+        badge: 'INPUT · VOICE',
+        title: 'Đầu vào Giọng nói (Micro)',
+        desc: 'Hỗ trợ 2 chế độ: Web Speech API trực tiếp trên trình duyệt (Chrome/Edge) và ghi âm MediaRecorder gửi file âm thanh lên server Cloudflare để Whisper xử lý (chạy được trên mọi trình duyệt).',
+        algo: 'Browser SpeechRecognition / MediaRecorder Blob',
+        io: 'Âm thanh Micro → Blob WebM/WAV → Chuỗi văn bản đưa vào khung chat',
+        fn: 'POST /api/chat/stt',
+        files: 'frontend/src/demo/GlobalChatbotWidget.tsx'
+      },
+      'in-text': {
+        badge: 'INPUT · TEXT',
+        title: 'Đầu vào Văn bản & Ngữ cảnh Đa lượt',
+        desc: 'Gửi câu hỏi văn bản kèm danh sách tin nhắn lịch sử (history), ngôn ngữ đang chọn (VI/EN/FR) và ID hiện vật nếu khách đang mở từ trang chi tiết hiện vật.',
+        algo: 'JSON / Multipart FormData Request',
+        io: 'message + language + history + attached_artifact_id → API Chatbot',
+        fn: 'POST /api/chat/multimodal',
+        files: 'frontend/src/demo/GlobalChatbotWidget.tsx\nfrontend/src/demo/apiConfig.ts'
+      },
+      'in-image': {
+        badge: 'INPUT · IMAGE',
+        title: 'Đầu vào Hình ảnh trong Chat',
+        desc: 'Cho phép du khách chụp hoặc chọn ảnh hiện vật trực tiếp trong khung trò chuyện để nhận diện và liên kết ngay tới hồ sơ hiện vật tương ứng.',
+        algo: 'Multipart Upload + MIME byte detection (JPEG/PNG/WEBP)',
+        io: 'File ảnh + message tùy chọn → Chuyển vào luồng Vision-in-Chat',
+        fn: 'POST /api/chat/multimodal (imageBytes)',
+        files: 'frontend/src/demo/GlobalChatbotWidget.tsx'
+      },
+      'ui-render': {
+        badge: 'OUTPUT · UI',
+        title: 'Hiển thị Kết quả & Điều hướng Hiện vật',
+        desc: 'Hiển thị câu trả lời đã định dạng, nút gợi ý câu hỏi tiếp theo (follow_up_prompts), danh sách thẻ hiện vật bấm mở thẳng #/hien-vat/<id> và nút Loa đọc phản hồi.',
+        algo: 'React State + Hash Router Navigation + Audio Player',
+        io: 'JSON Response → Chat Bubble + Thẻ hiện vật + Audio TTS',
+        fn: 'GlobalChatbotWidget + playSpeechForMessage()',
+        files: 'frontend/src/demo/GlobalChatbotWidget.tsx'
+      },
+      'edge-gateway': {
+        badge: 'EDGE ROUTER',
+        title: 'Cloudflare Pages Functions Gateway',
+        desc: 'Chặn toàn bộ đường dẫn /api/* trước tầng file tĩnh React để chạy trực tiếp logic Edge Backend cùng binding AI (Workers AI) và DB (Cloudflare D1).',
+        algo: 'Pages Catch-all Route [[path]].ts → worker.fetch(request, env)',
+        io: 'HTTP Request /api/* → WorkerEnv { AI, DB } → JSON / Audio Response',
+        fn: 'onRequest() trong functions/api/[[path]].ts',
+        files: 'frontend/functions/api/[[path]].ts\nfrontend/wrangler.jsonc'
+      },
+      'stt-whisper': {
+        badge: 'STT MODEL',
+        title: 'Nhận diện Giọng nói (Whisper Large v3 Turbo)',
+        desc: 'Giải mã âm thanh sang văn bản tiếng Việt, Anh hoặc Pháp ngay trên Cloudflare Workers AI, bật lọc khoảng lặng vad_filter để giảm nhiễu trong không gian bảo tàng.',
+        algo: 'Transformer Encoder–Decoder (@cf/openai/whisper-large-v3-turbo)',
+        io: 'Base64 audio + language (vi/en/fr) → { text, language }',
+        fn: 'handleChatStt() → env.AI.run("@cf/openai/whisper-large-v3-turbo")',
+        files: 'frontend/worker/index.ts'
+      },
+      'vision-scout': {
+        badge: 'VISION AI',
+        title: 'Nhận diện Ảnh Hiện vật (Llama 4 Scout Vision)',
+        desc: 'Đọc ảnh gửi trong chat, đối chiếu danh mục 17 hiện vật VME + 6 siêu lớp gốm/kim loại, áp dụng ngưỡng tin cậy 3 tầng để hiển thị khớp chính xác hoặc top 5 hiện vật tương đồng.',
+        algo: 'Multimodal Vision-Language (@cf/meta/llama-4-scout-17b-16e-instruct) + 3-Tier Confidence',
+        io: 'Data URI image → Top-5 predictions + confidence_tier + related_artifacts',
+        fn: 'classifyImageWithWorkersAi() trong worker/index.ts',
+        files: 'frontend/worker/index.ts'
+      },
+      'context-resolve': {
+        badge: 'STEP 3A',
+        title: '3A. Giải ngữ cảnh Đa lượt & Biến thể Giọng nói',
+        desc: 'Chuẩn hóa chữ tiếng Việt không dấu, sửa lỗi nghe nhầm của STT qua 68 biến thể (ví dụ "sa la buong" → Sách lá buông) và tự suy ra hiện vật từ lượt chat trước nếu khách hỏi nối tiếp.',
+        algo: 'normalizeVi() + stt_alias_index (68) + History Resolution',
+        io: 'message + history → matchedArtifacts[] + active_artifact_id',
+        fn: 'scoreArtifacts() trong worker/index.ts',
+        files: 'frontend/worker/index.ts\nfrontend/worker/vmeKnowledge.json'
+      },
+      'kb-priority1': {
+        badge: 'PRIORITY 1',
+        title: '3B. Ưu tiên 1: Tri thức VME & Hướng dẫn Website',
+        desc: 'Tầng truy xuất ưu tiên hàng đầu cho mọi câu hỏi về Bảo tàng Dân tộc học Việt Nam (17 hiện vật VME, 54 dân tộc, 5 ngữ hệ), 39 FAQ và 8 chức năng sử dụng website dành cho khách tham quan.',
+        algo: 'scoreArtifacts + scoreFaqs (lọc từ dừng, score ≥ 6) + Graph 1 bước (89 cạnh)',
+        io: 'Câu hỏi + matchedArtifacts → grounded.contextText + tối đa 4 thẻ hiện vật',
+        fn: 'buildGroundedContext() trong worker/index.ts',
+        files: 'frontend/worker/index.ts\nfrontend/worker/vmeKnowledge.json\nknowledge_base/website_guide_knowledge.json'
+      },
+      'oos-guard': {
+        badge: 'OOS GUARD',
+        title: '3C. Bộ lọc Chặn câu Ngoài Phạm vi (OOS Guard)',
+        desc: 'Ngăn chatbot trả lời các câu hỏi không liên quan bảo tàng (thời tiết, y tế, nấu ăn...) bằng cách đối chiếu 250 mẫu OOS và từ chối lịch sự ngay mà không tốn chi phí gọi LLM.',
+        algo: 'TF-IDF Cosine Similarity trên 250 mẫu oos_qa (ngưỡng topScore ≥ 0.35)',
+        io: 'Câu hỏi không có từ khóa bảo tàng/web → detected_intent: "out_of_scope"',
+        fn: 'searchVimuseumFallback() + hasExplicitMuseumOrWebTerm check',
+        files: 'frontend/worker/index.ts\nbackend/data/processed/oos_qa.json'
+      },
+      'kb-priority2': {
+        badge: 'PRIORITY 2',
+        title: '3D. Ưu tiên 2: Vimuseum_QA & Core KG Bảo vật',
+        desc: 'Khi câu hỏi không thuộc tri thức VME và không bị OOS Guard chặn, hệ thống truy xuất 28 nút/38 cạnh Bảo vật Quốc gia (Trống đồng Ngọc Lũ, Cửu Đỉnh...) và 849 QA lịch sử quân sự.',
+        algo: 'Lazy TF-IDF Cosine + Entity Boost (+0.25) + Source Boost (+0.20) + Core KG',
+        io: 'Truy vấn lịch sử/bảo vật → Top-3 QA (score ≥ 0.22) + Core KG facts',
+        fn: 'getVimuseumIndex() + searchVimuseumFallback()',
+        files: 'frontend/worker/vimuseumQa.json\nknowledge_base/export_vimuseum_worker.py\nbackend/data/processed/extended_kg.json'
+      },
+      'llm-llama33': {
+        badge: 'LLM DECODER',
+        title: '4A. Tổng hợp Câu trả lời Tự nhiên (Llama 3.3 70B)',
+        desc: 'Dùng Transformer Decoder viết câu trả lời tự nhiên bằng đúng ngôn ngữ khách chọn (VI/EN/FR), chỉ được dùng sự thật từ context đã truy xuất và có câu trả lời dự phòng xác định nếu API lỗi.',
+        algo: 'Transformer Decoder-only (@cf/meta/llama-3.3-70b-instruct-fp8-fast, temp=0.25)',
+        io: 'System Prompt + Visitor Query + grounded.contextText → finalReply',
+        fn: 'env.AI.run("@cf/meta/llama-3.3-70b-instruct-fp8-fast")',
+        files: 'frontend/worker/index.ts (handleChatMultimodal)'
+      },
+      'payload-out': {
+        badge: 'API RESPONSE',
+        title: '4B. Cấu trúc Phản hồi Đa phương thức',
+        desc: 'Đóng gói phản hồi đầy đủ cả câu trả lời chữ, ý định nhận diện, danh sách thẻ hiện vật bấm xem chi tiết được và câu hỏi gợi ý bước tiếp theo.',
+        algo: 'Unified Multimodal JSON Contract',
+        io: '{ reply, language, detected_intent, active_artifact_id, vision_result, related_artifacts, follow_up_prompts }',
+        fn: 'jsonResponse() trong worker/index.ts',
+        files: 'frontend/worker/index.ts\nfrontend/src/demo/GlobalChatbotWidget.tsx'
+      },
+      'tts-hybrid': {
+        badge: 'HYBRID TTS',
+        title: '4C. Đọc Giọng nói Lai (Aura-1 & Trình duyệt)',
+        desc: 'Với tiếng Anh (EN), gọi mô hình Deepgram Aura-1 trên Cloudflare tạo file MP3; với tiếng Việt và Pháp, trả HTTP 204 để frontend dùng SpeechSynthesis giọng bản địa mượt mà không lỗi.',
+        algo: '@cf/deepgram/aura-1 (EN) + HTTP 204 → window.speechSynthesis (VI/FR)',
+        io: '{ text, language } → audio/mpeg (200) hoặc No Content (204)',
+        fn: 'handleChatTts() & playSpeechForMessage()',
+        files: 'frontend/worker/index.ts\nfrontend/src/demo/GlobalChatbotWidget.tsx'
+      }
+    };
+
+    function selectNode(id) {
+      const d = DETAILS[id];
+      if (!d) return;
+
+      document.querySelectorAll('.svg-node').forEach((el) => {
+        if (el.getAttribute('data-node') === id) {
+          el.classList.add('active-node');
+        } else {
+          el.classList.remove('active-node');
+        }
+      });
+
+      document.getElementById('insp-badge').textContent = d.badge;
+      document.getElementById('insp-title').textContent = d.title;
+      document.getElementById('insp-desc').textContent = d.desc;
+      document.getElementById('insp-algo').textContent = d.algo;
+      document.getElementById('insp-io').textContent = d.io;
+      document.getElementById('insp-fn').textContent = d.fn;
+      document.getElementById('insp-files').innerHTML = d.files.replace(/\n/g, '<br />');
+    }
+
+    function exportSvg() {
+      const orig = document.getElementById('svg-core');
+      const clone = orig.cloneNode(true);
+      const styles = getComputedStyle(document.documentElement);
+
+      const varMap = {
+        'var(--background)': '#F8FAFC',
+        'var(--card)': '#FFFFFF',
+        'var(--border)': '#CBD5E1',
+        'var(--foreground)': '#0F172A',
+        'var(--muted-foreground)': '#475569',
+        'var(--primary)': '#1D4ED8',
+        'var(--chart-1)': styles.getPropertyValue('--chart-1').trim() || '#2563EB',
+        'var(--chart-2)': styles.getPropertyValue('--chart-2').trim() || '#059669',
+        'var(--chart-3)': styles.getPropertyValue('--chart-3').trim() || '#D97706',
+        'var(--chart-4)': styles.getPropertyValue('--chart-4').trim() || '#7C3AED',
+        'var(--chart-5)': styles.getPropertyValue('--chart-5').trim() || '#DC2626'
+      };
+
+      let xml = new XMLSerializer().serializeToString(clone);
+      for (const [k, v] of Object.entries(varMap)) {
+        xml = xml.split(k).join(v);
+      }
+
+      const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'smartmuseum_multimodal_chatbot_core.svg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>

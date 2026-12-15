@@ -14,6 +14,7 @@ import {
   Upload,
 } from 'lucide-react';
 import { API_BASE_URL } from '../apiConfig';
+import { resizeImageForVision } from '../imageUtils';
 import {
   ARTIFACTS_COLLECTION,
   SAMPLE_VISION_SCANS,
@@ -118,8 +119,9 @@ export function ArtifactLookupPage({
     setIsClassifying(true);
     setApiError(null);
     try {
+      const optimized = await resizeImageForVision(blob, filename);
       const formData = new FormData();
-      formData.append('file', blob, filename);
+      formData.append('file', optimized.blob, optimized.filename);
       formData.append('top_k', '5');
 
       const resp = await fetch(`${API_BASE_URL}/api/vision/classify`, {
@@ -208,7 +210,11 @@ export function ArtifactLookupPage({
         return;
       }
     }
-    if (detailRoute.startsWith('#/hien-vat/')) {
+    if (detailRoute === '#/co-vat') {
+      onNavigate('co-vat');
+    } else if (detailRoute === '#/hien-vat-toa-canh-dieu') {
+      onNavigate('hien-vat-toa-canh-dieu');
+    } else if (detailRoute.startsWith('#/hien-vat/')) {
       window.location.hash = detailRoute;
     } else {
       onNavigate('suu-tap');
@@ -591,7 +597,7 @@ export function ArtifactLookupPage({
                   className="inline-flex items-center gap-2 rounded-xl border border-[#C59B27] bg-[#FEF9E7] px-4 py-2.5 text-xs font-semibold text-[#1F2421] hover:bg-[#C59B27]/20 transition-colors cursor-pointer"
                 >
                   <Network className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
-                  Hỏi GraphRAG
+                  Xem trên Đồ thị Tri thức
                 </button>
               )}
             </div>

@@ -11,6 +11,7 @@ import {
   Volume2,
 } from 'lucide-react';
 import {
+  formatRelationLabel,
   NODE_TYPE_META,
   type GraphRagReasoningResult,
   type KnowledgeEdge,
@@ -135,10 +136,10 @@ export function KnowledgeInspector({
     if (selectedNode.id === 'gal-vuon-kien-truc' || selectedNode.id === 'nha-rong-bana') {
       return 'vuon-kien-truc';
     }
-    if (
-      selectedNode.id === 'gal-trong-dong' ||
-      selectedNode.scope === 'vme'
-    ) {
+    if (selectedNode.id === 'gal-canh-dieu' || selectedNode.id.startsWith('cd-')) {
+      return 'hien-vat-toa-canh-dieu';
+    }
+    if (selectedNode.id === 'gal-trong-dong' || selectedNode.scope === 'vme') {
       return 'toa-trong-dong';
     }
     return 'tham-quan';
@@ -154,13 +155,13 @@ export function KnowledgeInspector({
 
   return (
     <aside
-      aria-label="Bảng Giải trình Tri thức và GraphRAG"
+      aria-label="Bảng thông tin thực thể và liên kết di sản"
       className="rounded-2xl border border-[#1F2421]/15 bg-[#FFFFFF] shadow-xs flex flex-col overflow-hidden lg:h-[655px]"
     >
       {/* Tabs Header */}
       <div
         role="tablist"
-        aria-label="Chế độ giải trình tri thức"
+        aria-label="Chế độ xem thông tin di sản"
         className="grid grid-cols-2 border-b border-[#1F2421]/12 bg-[#F9F8F6] p-1.5 gap-1.5 shrink-0"
       >
         <button
@@ -190,7 +191,7 @@ export function KnowledgeInspector({
           }`}
         >
           <GitBranch className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-          Suy luận GraphRAG 2-Hop
+          Khám phá Liên kết
         </button>
       </div>
 
@@ -220,9 +221,7 @@ export function KnowledgeInspector({
 
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#1F2421]/60">
                       {selectedNode.scope === 'vme'
-                        ? 'Bảo tàng Dân tộc học VME'
-                        : selectedNode.scope === 'api'
-                        ? 'Backend Knowledge Graph'
+                        ? 'Bảo tàng Dân tộc học Việt Nam'
                         : 'Bảo vật & Di sản Quốc gia'}
                     </span>
                   </div>
@@ -263,7 +262,7 @@ export function KnowledgeInspector({
                       ) : (
                         <>
                           <Volume2 className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
-                          Nghe thuyết minh (TTS)
+                          Nghe thuyết minh
                         </>
                       )}
                     </button>
@@ -274,22 +273,22 @@ export function KnowledgeInspector({
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F2421] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                      Xem suy luận 2-Hop
+                      Xem liên kết mở rộng
                     </button>
                   </div>
                 </div>
 
-                {/* Direct 1-Hop Connections */}
+                {/* Direct Connections */}
                 <div className="space-y-2.5 pt-2 border-t border-[#1F2421]/10">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-[#1F2421]/75">
-                      Liên kết trực tiếp (1-Hop · {directConnections.length})
+                      Liên kết trực tiếp ({directConnections.length})
                     </h3>
                   </div>
 
                   {directConnections.length === 0 ? (
                     <p className="text-xs text-[#1F2421]/60 italic">
-                      Thực thể này chưa có cạnh liên kết trực tiếp trong chế độ hiển thị hiện tại.
+                      Thực thể này chưa có liên kết trực tiếp trong chế độ hiển thị hiện tại.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -301,8 +300,10 @@ export function KnowledgeInspector({
                           className="w-full text-left rounded-xl border border-[#1F2421]/12 bg-[#F9F8F6] hover:border-[#C59B27] hover:bg-[#FEF9E7]/45 p-3 transition-all cursor-pointer group"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#7F5539]">
-                              {direction === 'out' ? `—(${edge.relation})→` : `←(${edge.relation})—`}
+                            <span className="font-mono text-[10px] font-semibold tracking-wide text-[#7F5539]">
+                              {direction === 'out'
+                                ? `${formatRelationLabel(edge.relation)} →`
+                                : `← ${formatRelationLabel(edge.relation)}`}
                             </span>
                             <span className="text-[11px] font-semibold text-[#2C4A3E] group-hover:text-[#1F2421] inline-flex items-center gap-1">
                               {neighbor.label}
@@ -327,7 +328,7 @@ export function KnowledgeInspector({
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1F2421]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                      Hồ sơ hiện vật VME
+                      Hồ sơ hiện vật
                     </button>
                   ) : (
                     <button
@@ -336,7 +337,7 @@ export function KnowledgeInspector({
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1F2421]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
                     >
                       <MapPin className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                      Xem vị trí phòng trưng bày
+                      Xem phòng trưng bày
                     </button>
                   )}
 
@@ -346,7 +347,7 @@ export function KnowledgeInspector({
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F2421] px-3 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <MessageSquare className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                    Mở trong Trợ lý AI
+                    Mở trong Trợ lý Bảo tàng
                   </button>
                 </div>
               </div>
@@ -363,13 +364,13 @@ export function KnowledgeInspector({
 
         {activeTab === 'reasoning' && (
           <div className="space-y-4">
-            {/* Ask GraphRAG Input */}
+            {/* Ask Graph Input */}
             <form onSubmit={handlePromptSubmit} className="space-y-2">
               <label
                 htmlFor="kg-ask-input"
                 className="block text-[11px] font-mono uppercase tracking-wider font-semibold text-[#1F2421]/70"
               >
-                Truy vấn suy luận GraphRAG trên đồ thị
+                Đặt câu hỏi về mối liên kết di sản
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -380,14 +381,14 @@ export function KnowledgeInspector({
                   placeholder={
                     selectedNode
                       ? `Hỏi về ${selectedNode.label}...`
-                      : 'Ví dụ: Ấn vàng gắn với sự kiện nào?'
+                      : 'Ví dụ: Những hiện vật nào ở Tòa Cánh Diều?'
                   }
                   className="flex-1 rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#1F2421]/45 focus:border-[#C59B27] focus:bg-white focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={isQueryingApi || !questionInput.trim()}
-                  aria-label="Chạy truy vấn GraphRAG"
+                  aria-label="Gửi câu hỏi tra cứu liên kết"
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1F2421] text-white hover:opacity-90 disabled:opacity-45 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
@@ -395,15 +396,12 @@ export function KnowledgeInspector({
               </div>
             </form>
 
-            {/* Reasoning Header & Engine Badge */}
+            {/* Reasoning Header */}
             <div className="rounded-xl border border-[#C59B27]/45 bg-[#FEF9E7]/70 p-4 space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78350F]">
                   <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
                   {reasoning.engineLabel}
-                </span>
-                <span className="rounded-md bg-white px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2C4A3E] border border-[#2C4A3E]/20">
-                  {reasoning.latencyMs} ms
                 </span>
               </div>
 
@@ -422,22 +420,21 @@ export function KnowledgeInspector({
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#78350F] hover:text-[#1F2421] cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                {isSpeaking ? 'Dừng đọc' : 'Đọc giải trình (TTS)'}
+                {isSpeaking ? 'Dừng đọc' : 'Nghe đọc'}
               </button>
             </div>
 
-            {/* Knowledge Triples Provenance List */}
+            {/* Knowledge Provenance List */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1F2421]/75">
-                  Bộ ba Tri thức dẫn nguồn ({reasoning.triples.length} Triples)
+                  Nguồn liên kết kiểm chứng ({reasoning.triples.length})
                 </h4>
-                <span className="text-[10px] font-mono text-[#1F2421]/55">0% Hallucination</span>
               </div>
 
               {reasoning.triples.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#1F2421]/20 bg-[#F9F8F6] p-4 text-xs text-[#1F2421]/65">
-                  Chưa có bộ ba tri thức nào cho lựa chọn này. Hãy chọn 2 thực thể có kết nối hoặc bấm trực tiếp vào một hiện vật trên đồ thị.
+                  Chưa có liên kết nào cho lựa chọn này. Hãy chọn 2 thực thể có kết nối hoặc bấm trực tiếp vào một hiện vật trên đồ thị.
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -448,18 +445,18 @@ export function KnowledgeInspector({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="text-xs font-semibold text-[#1F2421] leading-snug">
-                          <span>[{triple.source}]</span>{' '}
+                          <span>{triple.source}</span>{' '}
                           <span className="font-mono text-[10px] font-bold text-[#7F5539] px-1">
-                            —({triple.relation})→
+                            · {formatRelationLabel(triple.relation)} →
                           </span>{' '}
-                          <span>[{triple.target}]</span>
+                          <span>{triple.target}</span>
                         </div>
                         <span
                           className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-white ${
                             triple.hop === 1 ? 'bg-[#C59B27]' : 'bg-[#2C4A3E]'
                           }`}
                         >
-                          Hop {triple.hop}
+                          Bước {triple.hop}
                         </span>
                       </div>
                       <p className="text-[11px] text-[#1F2421]/75 leading-relaxed">{triple.fact}</p>
@@ -477,7 +474,7 @@ export function KnowledgeInspector({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1F2421]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
               >
                 <MapPin className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                Xem vị trí phòng trưng bày
+                Xem phòng trưng bày
               </button>
 
               <button
@@ -486,7 +483,7 @@ export function KnowledgeInspector({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F2421] px-3 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                Mở trong Trợ lý AI
+                Mở trong Trợ lý Bảo tàng
               </button>
             </div>
           </div>

@@ -78,6 +78,18 @@ export function KnowledgeGraphPage({
     runLocalNodeReasoning(resolvedInitialId, INITIAL_KG_NODES, INITIAL_KG_EDGES)
   );
 
+  // Đồng bộ khi URL query ?node=... thay đổi (ví dụ chuyển từ trang chi tiết hiện vật)
+  useEffect(() => {
+    if (!initialNodeParam) return;
+    const hit = resolveNodeIdParam(initialNodeParam);
+    if (hit) {
+      setSelectedNodeId(hit);
+      setPathActive(false);
+      setReasoning(runLocalNodeReasoning(hit, nodes, edges));
+      setFocusRequest((prev) => ({ nodeId: hit, seq: (prev?.seq ?? 0) + 1 }));
+    }
+  }, [initialNodeParam, nodes, edges]);
+
   // Tải thêm đồ thị từ FastAPI nếu có (tự động fallback về dữ liệu cục bộ nếu offline)
   useEffect(() => {
     let active = true;
@@ -174,7 +186,7 @@ export function KnowledgeGraphPage({
 
       setReasoning({
         mode: 'api',
-        engineLabel: apiRes.engine_mode || 'FastAPI GraphRAG 2-hop',
+        engineLabel: apiRes.engine_mode || 'Mạng lưới Liên kết Tri thức',
         latencyMs:
           apiRes.latency_ms ?? Number(Math.max(1, performance.now() - t0).toFixed(2)),
         title: question,
@@ -198,25 +210,46 @@ export function KnowledgeGraphPage({
       return;
     }
 
-    // Offline fallback: tìm thực thể khớp trong câu hỏi rồi chạy suy luận 2-hop cục bộ
+    // Fallback cục bộ thông minh: khớp 2 nút -> tìm cầu nối; khớp 1 nút -> xem liên kết; 0 nút -> thông báo rõ
     const normQ = normalizeViText(question);
-    const matchedNode =
-      nodes.find(
-        (n) =>
-          normQ.includes(normalizeViText(n.label)) ||
-          n.aliases?.some((a) => normQ.includes(normalizeViText(a)))
-      ) ??
-      nodes.find((n) => n.id === selectedNodeId) ??
-      nodes[0];
+    const matchedNodes = nodes.filter(
+      (n) =>
+        normQ.includes(normalizeViText(n.label)) ||
+        n.aliases?.some((a) => normalizeViText(a).length >= 4 && normQ.includes(normalizeViText(a)))
+    );
 
-    const localRes = runLocalNodeReasoning(matchedNode.id, nodes, edges);
-    setSelectedNodeId(matchedNode.id);
-    setPathActive(false);
-    setReasoning({
-      ...localRes,
-      title: question,
-    });
-    setFocusRequest((prev) => ({ nodeId: matchedNode.id, seq: (prev?.seq ?? 0) + 1 }));
+    if (matchedNodes.length >= 2) {
+      const pathRes = runLocalTwoHopPathReasoning(
+        matchedNodes[0].id,
+        matchedNodes[1].id,
+        nodes,
+        edges
+      );
+      setSelectedNodeId(matchedNodes[0].id);
+      setPathActive(true);
+      setReasoning({ ...pathRes, title: question });
+      setFocusRequest((prev) => ({ nodeId: matchedNodes[0].id, seq: (prev?.seq ?? 0) + 1 }));
+    } else if (matchedNodes.length === 1) {
+      const localRes = runLocalNodeReasoning(matchedNodes[0].id, nodes, edges);
+      setSelectedNodeId(matchedNodes[0].id);
+      setPathActive(false);
+      setReasoning({ ...localRes, title: question });
+      setFocusRequest((prev) => ({ nodeId: matchedNodes[0].id, seq: (prev?.seq ?? 0) + 1 }));
+    } else {
+      setPathActive(false);
+      setReasoning({
+        mode: 'local',
+        engineLabel: 'Mạng lưới Liên kết Tri thức',
+        latencyMs: Number(Math.max(0.3, performance.now() - t0).toFixed(2)),
+        title: question,
+        answer: `Chưa tìm thấy thực thể khớp trực tiếp với câu hỏi “${question}” trên Đồ thị Tri thức. Quý khách hãy thử nhập tên hiện vật (Trống Paranưng, Sách lá buông, Tranh Đông Hồ, Tượng Phật Myanmar), Tòa Trống Đồng, Tòa Cánh Diều hoặc Vườn Kiến trúc.`,
+        triples: [],
+        highlightedNodeIds: [],
+        hop1NodeIds: [],
+        hop2NodeIds: [],
+        highlightedEdgeIds: [],
+      });
+    }
     setIsQueryingApi(false);
   };
 
@@ -267,14 +300,14 @@ export function KnowledgeGraphPage({
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#78350F]">
               <Network className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-              <span>Module 4 · Knowledge Graph &amp; GraphRAG 2-Hop</span>
+              <span>Mạng lưới Di sản &amp; Liên kết Văn hóa</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F2421]">
               Đồ thị Tri thức Di sản &amp; Bảo vật
             </h1>
             <p className="text-sm text-[#1F2421]/75 leading-relaxed">
-              Khám phá mạng lưới liên kết giữa hiện vật Bảo tàng Dân tộc học Việt Nam, bảo vật quốc gia,
-              triều đại, dân tộc – ngữ hệ và sự kiện lịch sử thông qua suy luận 2 bước minh bạch nguồn gốc.
+              Khám phá mạng lưới liên kết giữa 17 hiện vật Bảo tàng Dân tộc học Việt Nam, Tòa Cánh Diều, bảo vật quốc gia,
+              triều đại, dân tộc – ngữ hệ và sự kiện lịch sử.
             </p>
           </div>
 
@@ -294,7 +327,7 @@ export function KnowledgeGraphPage({
                   backendConnected ? 'bg-emerald-600' : 'bg-[#C59B27]'
                 }`}
               />
-              {backendConnected ? 'FastAPI /api/graph Live' : 'Đồ thị Cục bộ (Offline-Ready)'}
+              {backendConnected ? 'Đồ thị Trực tuyến' : 'Dữ liệu Đồ thị Sẵn sàng'}
             </span>
           </div>
         </section>
@@ -365,12 +398,12 @@ export function KnowledgeGraphPage({
               )}
             </div>
 
-            {/* Path Finder (2-Hop) */}
+            {/* Khám phá Cầu nối Di sản */}
             <div className="xl:col-span-7 space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1F2421]/70">
                   <GitCommitHorizontal className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                  Tìm đường đi 2-Hop (Path Finder)
+                  Khám phá Cầu nối Di sản
                 </span>
                 {pathActive && (
                   <button
@@ -378,7 +411,7 @@ export function KnowledgeGraphPage({
                     onClick={handleClearPath}
                     className="text-[11px] font-semibold text-[#9E2A2B] hover:underline cursor-pointer"
                   >
-                    Thoát chế độ Path Finder
+                    Xóa cầu nối
                   </button>
                 )}
               </div>
@@ -386,7 +419,7 @@ export function KnowledgeGraphPage({
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                 <div className="sm:col-span-4">
                   <select
-                    aria-label="Điểm bắt đầu Node A"
+                    aria-label="Điểm bắt đầu"
                     value={pathStartId}
                     onChange={(e) => setPathStartId(e.target.value)}
                     className="w-full rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2.5 text-xs font-medium text-[#1F2421] focus:border-[#C59B27] focus:bg-white focus:outline-none"
@@ -401,7 +434,7 @@ export function KnowledgeGraphPage({
 
                 <div className="sm:col-span-4">
                   <select
-                    aria-label="Điểm đích Node B"
+                    aria-label="Điểm đích"
                     value={pathEndId}
                     onChange={(e) => setPathEndId(e.target.value)}
                     className="w-full rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2.5 text-xs font-medium text-[#1F2421] focus:border-[#C59B27] focus:bg-white focus:outline-none"
@@ -421,7 +454,7 @@ export function KnowledgeGraphPage({
                     className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F2421] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1F2421]/90 transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                    Mô phỏng suy luận 2-hop
+                    Tìm liên kết
                   </button>
                 </div>
               </div>
