@@ -1,4 +1,3 @@
-import * as ort from 'onnxruntime-web/wasm';
 import type { HeatmapHotspot } from './adminMockData';
 
 export interface NormalizedPoint {
@@ -53,47 +52,113 @@ export const DEFAULT_SAFE_ZONE_ROI: SafeZoneRoi = {
 };
 
 export interface LoadedYoloDetector {
-  session: ort.InferenceSession;
-  inputName: string;
-  outputName: string;
   runtimeLabel: string;
   loadTimeMs: number;
+  inferBuffer: (
+    tensorBuffer: ArrayBuffer,
+    srcW: number,
+    srcH: number,
+    scale: number,
+    padX: number,
+    padY: number,
+    minScore: number
+  ) => Promise<DetectedPersonBox[]>;
+  dispose: () => void;
 }
 
-const YOLO_INPUT_SIZE = 640;
-const YOLO_MODEL_URL = '/models/yolo/yolov8n.onnx';
-const ORT_WASM_PREFIX = '/models/ort/';
+const YOLO_INPUT_SIZE = 416;
 
-// Pre-allocated buffers to avoid per-frame GC stalls during live Webcam / CCTV inference
 let prepCanvas: HTMLCanvasElement | null = null;
 let prepCtx: CanvasRenderingContext2D | null = null;
-const inputBuffer = new Float32Array(3 * YOLO_INPUT_SIZE * YOLO_INPUT_SIZE);
-
 let sahiCanvas: HTMLCanvasElement | null = null;
 let sahiCtx: CanvasRenderingContext2D | null = null;
 
 export async function createYoloPersonDetector(): Promise<LoadedYoloDetector> {
-  const t0 = performance.now();
-
-  ort.env.wasm.wasmPaths = ORT_WASM_PREFIX;
-  // Single-threaded SIMD runs cleanly on Cloudflare Pages without requiring COOP/COEP headers
-  ort.env.wasm.numThreads = 1;
-  ort.env.wasm.proxy = false;
-
-  const session = await ort.InferenceSession.create(YOLO_MODEL_URL, {
-    executionProviders: ['wasm'],
-    graphOptimizationLevel: 'all',
+  const worker = new Worker(new URL('./yoloWorker.ts', import.meta.url), {
+    type: 'module',
   });
 
-  const inputName = session.inputNames[0] ?? 'images';
-  const outputName = session.outputNames[0] ?? 'output0';
+  let nextReqId = 1;
+  const pending = new Map<
+    number,
+    { resolve: (val: unknown) => void; reject: (err: Error) => void }
+  >();
+
+  worker.onmessage = (event: MessageEvent) => {
+    const data = event.data as {
+      type: string;
+      reqId: number;
+      loadTimeMs?: number;
+      runtimeLabel?: string;
+      boxes?: DetectedPersonBox[];
+      error?: string;
+    };
+    const entry = pending.get(data.reqId);
+    if (!entry) return;
+    pending.delete(data.reqId);
+
+    if (data.type === 'error') {
+      entry.reject(new Error(data.error || 'YOLOv8 Worker error'));
+    } else if (data.type === 'init_ok') {
+      entry.resolve({
+        loadTimeMs: data.loadTimeMs ?? 0,
+        runtimeLabel: data.runtimeLabel ?? 'ONNX Web Worker (WASM SIMD)',
+      });
+    } else if (data.type === 'infer_ok') {
+      entry.resolve(data.boxes ?? []);
+    }
+  };
+
+  worker.onerror = (err) => {
+    for (const entry of pending.values()) {
+      entry.reject(new Error(err.message || 'YOLOv8 Web Worker crashed'));
+    }
+    pending.clear();
+  };
+
+  const initRes = await new Promise<{ loadTimeMs: number; runtimeLabel: string }>(
+    (resolve, reject) => {
+      const reqId = nextReqId++;
+      pending.set(reqId, {
+        resolve: (v) => resolve(v as { loadTimeMs: number; runtimeLabel: string }),
+        reject,
+      });
+      worker.postMessage({ type: 'init', reqId });
+    }
+  );
 
   return {
-    session,
-    inputName,
-    outputName,
-    runtimeLabel: 'ONNX Runtime WASM SIMD',
-    loadTimeMs: Math.round(performance.now() - t0),
+    runtimeLabel: initRes.runtimeLabel,
+    loadTimeMs: initRes.loadTimeMs,
+    inferBuffer: (tensorBuffer, srcW, srcH, scale, padX, padY, minScore) =>
+      new Promise<DetectedPersonBox[]>((resolve, reject) => {
+        const reqId = nextReqId++;
+        pending.set(reqId, {
+          resolve: (v) => resolve(v as DetectedPersonBox[]),
+          reject,
+        });
+        worker.postMessage(
+          {
+            type: 'infer',
+            reqId,
+            tensorBuffer,
+            srcW,
+            srcH,
+            scale,
+            padX,
+            padY,
+            minScore,
+          },
+          [tensorBuffer]
+        );
+      }),
+    dispose: () => {
+      for (const entry of pending.values()) {
+        entry.reject(new Error('YOLOv8 worker disposed'));
+      }
+      pending.clear();
+      worker.terminate();
+    },
   };
 }
 
@@ -136,7 +201,7 @@ export function applyPersonNms(
 }
 
 /**
- * Runs a single YOLOv8n 640x640 letterboxed forward pass and decodes ONLY COCO class 0 (person).
+ * Runs a single YOLOv8n 416x416 letterboxed pass off the main thread in yoloWorker.ts.
  */
 async function runYoloPass(
   yolo: LoadedYoloDetector,
@@ -155,7 +220,6 @@ async function runYoloPass(
   }
   if (!prepCtx || !prepCanvas) return [];
 
-  // Letterbox resize preserving exact aspect ratio (critical for 16:9 CCTV)
   const scale = Math.min(YOLO_INPUT_SIZE / srcW, YOLO_INPUT_SIZE / srcH);
   const newW = Math.round(srcW * scale);
   const newH = Math.round(srcH * scale);
@@ -168,70 +232,17 @@ async function runYoloPass(
 
   const rgba = prepCtx.getImageData(0, 0, YOLO_INPUT_SIZE, YOLO_INPUT_SIZE).data;
   const area = YOLO_INPUT_SIZE * YOLO_INPUT_SIZE;
+  const tensorData = new Float32Array(3 * area);
   const inv255 = 1 / 255;
 
   for (let i = 0; i < area; i += 1) {
     const p = i * 4;
-    inputBuffer[i] = rgba[p] * inv255;
-    inputBuffer[i + area] = rgba[p + 1] * inv255;
-    inputBuffer[i + area * 2] = rgba[p + 2] * inv255;
+    tensorData[i] = rgba[p] * inv255;
+    tensorData[i + area] = rgba[p + 1] * inv255;
+    tensorData[i + area * 2] = rgba[p + 2] * inv255;
   }
 
-  const inputTensor = new ort.Tensor('float32', inputBuffer, [
-    1,
-    3,
-    YOLO_INPUT_SIZE,
-    YOLO_INPUT_SIZE,
-  ]);
-  const outputs = await yolo.session.run({ [yolo.inputName]: inputTensor });
-  const outTensor = outputs[yolo.outputName];
-  if (!outTensor) return [];
-
-  const data = outTensor.data as Float32Array;
-  const dims = outTensor.dims; // [1, 84, 8400]
-  const numAnchors = dims[2] ?? 8400;
-
-  // Row 0..3 = cx, cy, w, h; Row 4 = COCO class 0 (person) confidence
-  const row0 = 0;
-  const row1 = numAnchors;
-  const row2 = numAnchors * 2;
-  const row3 = numAnchors * 3;
-  const rowPerson = numAnchors * 4;
-
-  const rawBoxes: DetectedPersonBox[] = [];
-
-  for (let i = 0; i < numAnchors; i += 1) {
-    const score = data[rowPerson + i];
-    if (score < minScore) continue;
-
-    const cx = data[row0 + i];
-    const cy = data[row1 + i];
-    const bw = data[row2 + i];
-    const bh = data[row3 + i];
-
-    const x1 = Math.max(0, (cx - bw * 0.5 - padX) / scale);
-    const y1 = Math.max(0, (cy - bh * 0.5 - padY) / scale);
-    const x2 = Math.min(srcW, (cx + bw * 0.5 - padX) / scale);
-    const y2 = Math.min(srcH, (cy + bh * 0.5 - padY) / scale);
-    const width = x2 - x1;
-    const height = y2 - y1;
-    if (width < 6 || height < 10) continue;
-
-    const anchorNx = Math.min(0.99, Math.max(0.01, (x1 + width * 0.5) / srcW));
-    const anchorNy = Math.min(0.99, Math.max(0.01, (y1 + height * 0.85) / srcH));
-
-    rawBoxes.push({
-      x: x1,
-      y: y1,
-      width,
-      height,
-      score,
-      anchorNx,
-      anchorNy,
-    });
-  }
-
-  return applyPersonNms(rawBoxes, 0.45);
+  return yolo.inferBuffer(tensorData.buffer, srcW, srcH, scale, padX, padY, minScore);
 }
 
 /**

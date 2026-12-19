@@ -251,7 +251,7 @@ export function WebcamCrowdAnalyzer({
         streamRef.current = null;
       }
       if (yoloRef.current) {
-        void yoloRef.current.session.release();
+        yoloRef.current.dispose();
         yoloRef.current = null;
       }
       if (videoFileUrlRef.current) {
@@ -772,7 +772,7 @@ export function WebcamCrowdAnalyzer({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#22C55E]">
               <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-              MÔ HÌNH HỌC SÂU TRỰC TIẾP · YOLOv8n (640×640 ONNX)
+              MÔ HÌNH HỌC SÂU TRỰC TIẾP · YOLOv8n (416×416 ONNX Web Worker)
             </span>
             {modelStatus === 'ready' && (
               <span className="font-mono text-[11px] text-[#38BDF8]">
@@ -785,7 +785,7 @@ export function WebcamCrowdAnalyzer({
             Phân tích Lưu lượng Khách &amp; Bản đồ Nhiệt Gaussian KDE bằng YOLOv8
           </h2>
           <p className="text-xs text-[#94A3B8]">
-            Phát hiện đa đối tượng trực tiếp trên trình duyệt (Letterbox 640×640 giữ nguyên tỉ lệ CCTV), theo dõi thời gian lưu chân, quỹ đạo di chuyển và đồng bộ tức thì vào khu vực trưng bày.
+            Phát hiện đa đối tượng chạy nền bằng Web Worker (Letterbox 416×416 giữ nguyên tỉ lệ CCTV, không giật giao diện), theo dõi thời gian lưu chân, quỹ đạo di chuyển và đồng bộ tức thì vào khu vực trưng bày.
           </p>
         </div>
 
@@ -948,7 +948,7 @@ export function WebcamCrowdAnalyzer({
                   <div className="space-y-3">
                     <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-[#334155] border-t-[#22C55E]" />
                     <div className="text-sm font-semibold text-[#F8FAFC]">
-                      Đang nạp mô hình YOLOv8n ONNX (12,2 MB · 640×640)...
+                      Đang nạp mô hình YOLOv8n ONNX (12,1 MB · 416×416 Web Worker)...
                     </div>
                     <p className="text-xs text-[#94A3B8]">
                       Khởi tạo ONNX Runtime WebAssembly SIMD cục bộ trên trình duyệt
