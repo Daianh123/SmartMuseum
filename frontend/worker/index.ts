@@ -2426,6 +2426,258 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
   });
 }
 
+interface CameraTelemetryInput {
+  camera_id: string;
+  zone_id: string;
+  zone_name: string;
+  current_visitors: number;
+  capacity: number;
+  occupancy_pct: number;
+  active_guides: number;
+  avg_stay_minutes: number;
+  is_live_yolo?: boolean;
+  safe_zone_intrusions?: number;
+  hotspots?: Array<{ label: string; count: number }>;
+}
+
+interface CameraMonitorReportItem {
+  camera_id: string;
+  zone_id: string;
+  zone_name: string;
+  occupancy_pct: number;
+  current_visitors: number;
+  capacity: number;
+  is_live_yolo: boolean;
+  safe_zone_intrusions: number;
+  severity: 'SAFE' | 'WARNING' | 'CRITICAL';
+  should_alert: boolean;
+  headline: string;
+  analysis: string;
+  action: string;
+}
+
+async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promise<Response> {
+  const t0 = Date.now();
+  let body: {
+    alert_threshold_pct?: number;
+    time_slot?: string;
+    cameras?: CameraTelemetryInput[];
+  };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+
+  const cameras = Array.isArray(body.cameras) ? body.cameras.slice(0, 12) : [];
+  if (cameras.length === 0) {
+    return jsonResponse({ detail: 'Missing cameras telemetry array.' }, 400);
+  }
+
+  const alertThreshold = Math.min(95, Math.max(40, Number(body.alert_threshold_pct ?? 75)));
+  const warnThreshold = Math.max(30, alertThreshold - 15);
+  const timeSlot = String(body.time_slot ?? 'LIVE');
+
+  const leastCrowded = [...cameras].sort((a, b) => a.occupancy_pct - b.occupancy_pct)[0];
+  const reliefHint =
+    leastCrowded && leastCrowded.occupancy_pct < alertThreshold - 10
+      ? `${leastCrowded.zone_name} (${leastCrowded.occupancy_pct}%)`
+      : 'khu vực còn trống';
+
+  // Deterministic baseline reports (guaranteed accurate fallback & schema guard)
+  const fallbackReports: CameraMonitorReportItem[] = cameras.map((cam) => {
+    const intrusions = Number(cam.safe_zone_intrusions ?? 0);
+    const isCritical = intrusions > 0 || cam.occupancy_pct >= alertThreshold;
+    const isWarning = !isCritical && cam.occupancy_pct >= warnThreshold;
+    const severity: 'SAFE' | 'WARNING' | 'CRITICAL' = isCritical
+      ? 'CRITICAL'
+      : isWarning
+        ? 'WARNING'
+        : 'SAFE';
+    const topSpot = (cam.hotspots ?? []).slice().sort((a, b) => b.count - a.count)[0];
+    const spotNote = topSpot && topSpot.count > 0 ? ` Tập trung đông nhất tại ${topSpot.label} (${topSpot.count} khách).` : '';
+    const liveTag = cam.is_live_yolo ? ' [YOLOv8 trực tiếp]' : '';
+
+    let headline = `${cam.camera_id}: Lưu lượng ổn định (${cam.occupancy_pct}%)`;
+    let analysis = `Hiện có ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}%), ${cam.active_guides} HDV trực.${spotNote}`;
+    let action = 'Duy trì quan sát định kỳ, chưa cần phân luồng bổ sung.';
+
+    if (intrusions > 0) {
+      headline = `Cảnh báo khẩn ${cam.camera_id}${liveTag}: Xâm phạm vùng bảo vệ 80 cm`;
+      analysis = `Phát hiện ${intrusions} khách bước sát tủ hiện vật trong khi khu vực có ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}%).`;
+      action = 'Nhắc nhở trực tiếp qua loa khu vực và cử bảo vệ hỗ trợ giữ khoảng cách an toàn.';
+    } else if (isCritical) {
+      headline = `Cảnh báo đông đúc ${cam.camera_id}${liveTag}: ${cam.zone_name} (${cam.occupancy_pct}%)`;
+      analysis = `Mật độ đạt ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}% ≥ ngưỡng ${alertThreshold}%), thời gian lưu TB ${cam.avg_stay_minutes} phút.${spotNote}`;
+      action = `Điều động thêm +1 HDV tại chỗ và phân luồng đoàn tiếp theo sang ${reliefHint}.`;
+    } else if (isWarning) {
+      headline = `Theo dõi tăng tải ${cam.camera_id}${liveTag}: ${cam.occupancy_pct}%`;
+      analysis = `Lượng khách đang tăng (${cam.current_visitors}/${cam.capacity} khách, ${cam.occupancy_pct}%).${spotNote}`;
+      action = `Chuẩn bị phương án giãn khách sang ${reliefHint} nếu tiếp tục tăng.`;
+    }
+
+    return {
+      camera_id: cam.camera_id,
+      zone_id: cam.zone_id,
+      zone_name: cam.zone_name,
+      occupancy_pct: cam.occupancy_pct,
+      current_visitors: cam.current_visitors,
+      capacity: cam.capacity,
+      is_live_yolo: Boolean(cam.is_live_yolo),
+      safe_zone_intrusions: intrusions,
+      severity,
+      should_alert: isCritical,
+      headline,
+      analysis,
+      action,
+    };
+  });
+
+  const criticalCount = fallbackReports.filter((r) => r.severity === 'CRITICAL').length;
+  const warningCount = fallbackReports.filter((r) => r.severity === 'WARNING').length;
+  let overallStatus: 'NORMAL' | 'BUSY' | 'CRITICAL' =
+    criticalCount > 0 ? 'CRITICAL' : warningCount > 0 ? 'BUSY' : 'NORMAL';
+  let overallSummary =
+    criticalCount > 0
+      ? `Phát hiện ${criticalCount} camera đang đông đúc/quá tải (≥${alertThreshold}%). Nên ưu tiên điều phối hướng dẫn viên và chuyển bớt luồng khách sang ${reliefHint}.`
+      : warningCount > 0
+        ? `Toàn bảo tàng đang đông vừa (${warningCount} khu vực trên ${warnThreshold}%). Các luồng di chuyển vẫn trong tầm kiểm soát.`
+        : `Tất cả ${cameras.length} camera đều ở mức thông thoáng, chưa có điểm ùn tắc.`;
+
+  let finalReports = fallbackReports;
+  let usedModel = 'Deterministic Supervisor';
+
+  if (env.AI) {
+    try {
+      const telemetryLines = cameras
+        .map((c) => {
+          const spots = (c.hotspots ?? [])
+            .map((h) => `${h.label}:${h.count}`)
+            .join(', ');
+          return `- ${c.camera_id} | zone_id=${c.zone_id} | ${c.zone_name} | khách=${c.current_visitors}/${c.capacity} (${c.occupancy_pct}%) | HDV=${c.active_guides} | lưuTB=${c.avg_stay_minutes}p | live_yolo=${Boolean(c.is_live_yolo)} | xam_pham_ROI=${c.safe_zone_intrusions ?? 0} | diem_nong=[${spots}]`;
+        })
+        .join('\n');
+
+      const systemPrompt = `Bạn là Trợ lý LLM Giám sát Vận hành Camera của Bảo tàng Dân tộc học Việt Nam.
+Nhiệm vụ: Đọc chính xác chỉ số của TỪNG camera và trả về DUY NHẤT 1 đối tượng JSON hợp lệ (không giải thích ngoài JSON, không bọc markdown).
+Quy tắc đánh giá:
+- Nếu occupancy_pct >= ${alertThreshold} HOẶC xam_pham_ROI > 0: severity="CRITICAL", should_alert=true.
+- Nếu occupancy_pct >= ${warnThreshold} và < ${alertThreshold}: severity="WARNING", should_alert=false.
+- Nếu occupancy_pct < ${warnThreshold}: severity="SAFE", should_alert=false.
+- TUYỆT ĐỐI giữ đúng các con số khách/sức chứa/% từ dữ liệu đầu vào, không bịa số.
+- Khi cảnh báo đông đúc, luôn đề xuất cụ thể hướng điều phối (điều +1 HDV hoặc giãn luồng sang khu thông thoáng nhất là ${reliefHint}).
+Cấu trúc JSON bắt buộc:
+{
+  "overall_status": "NORMAL" | "BUSY" | "CRITICAL",
+  "overall_summary": "1-2 câu tiếng Việt súc tích tổng quan toàn bảo tàng",
+  "camera_reports": [
+    {
+      "camera_id": "CAM-...",
+      "headline": "Tiêu đề ngắn gọn <= 75 ký tự",
+      "analysis": "1-2 câu đọc chỉ số và điểm nóng của camera này",
+      "action": "1 câu hành động điều phối cụ thể"
+    }
+  ]
+}`;
+
+      const aiResp = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
+        messages: [
+          { role: 'system', content: systemPrompt },
+          {
+            role: 'user',
+            content: `Khung giờ: ${timeSlot} | Ngưỡng cảnh báo đông đúc: ${alertThreshold}%\nDữ liệu ${cameras.length} camera:\n${telemetryLines}`,
+          },
+        ],
+        temperature: 0.2,
+        max_tokens: 900,
+      });
+
+      const rawText = extractAiText(aiResp);
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]) as {
+          overall_status?: string;
+          overall_summary?: string;
+          camera_reports?: Array<{
+            camera_id?: string;
+            headline?: string;
+            analysis?: string;
+            action?: string;
+          }>;
+        };
+
+        if (typeof parsed.overall_summary === 'string' && parsed.overall_summary.trim()) {
+          overallSummary = parsed.overall_summary.trim();
+        }
+        if (
+          parsed.overall_status === 'NORMAL' ||
+          parsed.overall_status === 'BUSY' ||
+          parsed.overall_status === 'CRITICAL'
+        ) {
+          // Never downgrade a deterministic CRITICAL alert
+          if (criticalCount === 0) {
+            overallStatus = parsed.overall_status;
+          }
+        }
+
+        const aiByCam = new Map<
+          string,
+          { headline?: string; analysis?: string; action?: string }
+        >();
+        for (const item of parsed.camera_reports ?? []) {
+          if (item?.camera_id) {
+            aiByCam.set(String(item.camera_id).trim(), item);
+          }
+        }
+
+        finalReports = fallbackReports.map((base) => {
+          const aiItem = aiByCam.get(base.camera_id);
+          if (!aiItem) return base;
+          return {
+            ...base,
+            headline:
+              typeof aiItem.headline === 'string' && aiItem.headline.trim()
+                ? aiItem.headline.trim()
+                : base.headline,
+            analysis:
+              typeof aiItem.analysis === 'string' && aiItem.analysis.trim()
+                ? aiItem.analysis.trim()
+                : base.analysis,
+            action:
+              typeof aiItem.action === 'string' && aiItem.action.trim()
+                ? aiItem.action.trim()
+                : base.action,
+          };
+        });
+        usedModel = 'Llama-3.3-70B (Cloudflare Workers AI)';
+      }
+    } catch (err) {
+      console.error(JSON.stringify({ event: 'camera_monitor_llm_error', message: String(err) }));
+    }
+  }
+
+  const urgentAlerts = finalReports
+    .filter((r) => r.should_alert)
+    .sort((a, b) => {
+      if (b.safe_zone_intrusions !== a.safe_zone_intrusions) {
+        return b.safe_zone_intrusions - a.safe_zone_intrusions;
+      }
+      return b.occupancy_pct - a.occupancy_pct;
+    });
+
+  return jsonResponse({
+    model: usedModel,
+    latency_ms: Math.max(1, Date.now() - t0),
+    checked_at: new Date().toISOString(),
+    time_slot: timeSlot,
+    alert_threshold_pct: alertThreshold,
+    overall_status: overallStatus,
+    overall_summary: overallSummary,
+    camera_reports: finalReports,
+    urgent_alerts: urgentAlerts,
+  });
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv): Promise<Response> {
     const url = new URL(request.url);
@@ -2456,6 +2708,10 @@ export default {
 
     if (url.pathname === '/api/graphrag/query' && request.method === 'POST') {
       return handleGraphRagQuery(env, request);
+    }
+
+    if (url.pathname === '/api/admin/camera-monitor' && request.method === 'POST') {
+      return handleAdminCameraMonitor(env, request);
     }
 
     if (url.pathname === '/api/tickets' && request.method === 'GET') {

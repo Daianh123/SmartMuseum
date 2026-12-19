@@ -63,6 +63,7 @@ import {
 } from '../ticketApi';
 import { renderHotspotKdeToCanvas } from './crowdAnalyticsEngine';
 import { FloorplanFlowMap } from './FloorplanFlowMap';
+import { LlmCameraSupervisor } from './LlmCameraSupervisor';
 import { WebcamCrowdAnalyzer, type LiveWebcamZoneSync } from './WebcamCrowdAnalyzer';
 
 function ZoneKdeCanvas({ hotspots }: { hotspots: HeatmapHotspot[] }) {
@@ -915,7 +916,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 </div>
               </div>
 
-              {/* REAL-TIME WEBCAM MACHINE LEARNING ANALYZER (EfficientDet-Lite0 INT8 + Gaussian KDE) */}
+              {/* REAL-TIME WEBCAM / CCTV YOLOv8n ANALYZER + GAUSSIAN KDE */}
               <WebcamCrowdAnalyzer
                 zones={effectiveZones}
                 defaultZoneId={selectedZone.id}
@@ -925,6 +926,15 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                     setSelectedZoneId(sync.zoneId);
                   }
                 }}
+              />
+
+              {/* LLM CAMERA SUPERVISOR (Llama-3.3-70B readings per camera + floating crowd alerts) */}
+              <LlmCameraSupervisor
+                zones={effectiveZones}
+                liveWebcamSync={liveWebcamSync}
+                timeSlotLabel={HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour ?? 'LIVE'}
+                onSelectZone={(zoneId) => setSelectedZoneId(zoneId)}
+                onDispatchGuide={handleDispatchGuide}
               />
 
               {/* 5-Zone Camera KDE Grid OR 2D Floorplan Flow Map + Time-Lapse Scrubber */}
