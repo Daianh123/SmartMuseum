@@ -6,9 +6,9 @@ import {
   detectPeopleYolo,
   drawStaticYoloDetections,
   drawWebcamAnalysisOverlay,
+  evaluateSkeletonRoiTouch,
   GaussianHeatmapGrid,
   getSharedYoloDetector,
-  isPointInSafeZone,
   VisitorCentroidTracker,
   type DetectedPersonBox,
   type SafeZoneRoi,
@@ -180,7 +180,7 @@ export function ZoneYoloCameraFeed({
         );
         const intrusions = visualOptsRef.current.showSafeZone
           ? boxes.filter((b) =>
-              isPointInSafeZone(b.anchorNx, b.anchorNy, visualOptsRef.current.safeZone)
+              evaluateSkeletonRoiTouch(b.keypoints, visualOptsRef.current.safeZone).touched
             ).length
           : 0;
         if (canvasRef.current) {
@@ -517,10 +517,10 @@ export function ZoneYoloCameraFeed({
               }`}
             />
             {isWebcamBound
-              ? `${zone.cameraId} · WEBCAM YOLOv8`
+              ? `${zone.cameraId} · WEBCAM POSE`
               : feedMode === 'video'
-                ? `${zone.cameraId} · VIDEO YOLOv8`
-                : `${zone.cameraId} · YOLOv8`}
+                ? `${zone.cameraId} · VIDEO POSE`
+                : `${zone.cameraId} · YOLOv8-pose`}
           </span>
 
           <span
@@ -540,10 +540,10 @@ export function ZoneYoloCameraFeed({
         <div className="pointer-events-none absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 text-[10px] font-mono">
           <span className="rounded bg-[#0F172A]/85 border border-white/10 px-1.5 py-0.5 text-[#CBD5E1] truncate max-w-[65%]">
             {isScanning
-              ? 'YOLOv8 đang quét...'
+              ? 'YOLOv8-pose đang quét...'
               : feedMode === 'video' && videoName
                 ? videoName
-                : `${localBoxes.length} người · YOLOv8n`}
+                : `${localBoxes.length} người · YOLOv8-pose`}
           </span>
           {localInfMs !== null && (
             <span className="rounded bg-[#0F172A]/85 border border-white/10 px-1.5 py-0.5 text-[#38BDF8] shrink-0">

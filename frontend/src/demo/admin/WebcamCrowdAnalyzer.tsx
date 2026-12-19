@@ -34,8 +34,8 @@ import {
   DEFAULT_SAFE_ZONE_ROI,
   detectPeopleYolo,
   drawWebcamAnalysisOverlay,
+  evaluateSkeletonRoiTouch,
   GaussianHeatmapGrid,
-  isPointInSafeZone,
   VisitorCentroidTracker,
   type CrowdFrameMetrics,
   type LoadedYoloDetector,
@@ -114,6 +114,7 @@ export function WebcamCrowdAnalyzer({
   // Layer & behavior toggles
   const [showHeatmap, setShowHeatmap] = useState(true);
   const [showBoxes, setShowBoxes] = useState(true);
+  const [showSkeleton, setShowSkeleton] = useState(true);
   const [showTrails, setShowTrails] = useState(true);
   const [showSafeZone, setShowSafeZone] = useState(false);
   const [localRoi, setLocalRoi] = useState<SafeZoneRoi>(DEFAULT_SAFE_ZONE_ROI);
@@ -151,6 +152,7 @@ export function WebcamCrowdAnalyzer({
     maxDwellSeconds: 0,
     subzoneCounts: [0, 0, 0],
     safeZoneIntrusions: 0,
+    intrusionPartsSummary: [],
     tracks: [],
   });
   const [fps, setFps] = useState(0);
@@ -181,6 +183,7 @@ export function WebcamCrowdAnalyzer({
   const optsRef = useRef({
     showHeatmap,
     showBoxes,
+    showSkeleton,
     showTrails,
     showSafeZone,
     safeZone: activeRoi,
@@ -195,6 +198,7 @@ export function WebcamCrowdAnalyzer({
   optsRef.current = {
     showHeatmap,
     showBoxes,
+    showSkeleton,
     showTrails,
     showSafeZone,
     safeZone: activeRoi,
@@ -293,6 +297,7 @@ export function WebcamCrowdAnalyzer({
       maxDwellSeconds: 0,
       subzoneCounts: [0, 0, 0],
       safeZoneIntrusions: 0,
+      intrusionPartsSummary: [],
       tracks: [],
     });
     const canvas = overlayCanvasRef.current;
@@ -374,6 +379,7 @@ export function WebcamCrowdAnalyzer({
                 mirrored: isLiveWebcam && curOpts.mirrored,
                 showHeatmap: curOpts.showHeatmap,
                 showBoxes: curOpts.showBoxes,
+                showSkeleton: curOpts.showSkeleton,
                 showTrails: curOpts.showTrails,
                 showSafeZone: curOpts.showSafeZone,
                 drawSafeZoneRect: false,
@@ -564,6 +570,7 @@ export function WebcamCrowdAnalyzer({
               mirrored: false,
               showHeatmap: opts.showHeatmap,
               showBoxes: opts.showBoxes,
+              showSkeleton: opts.showSkeleton,
               showTrails: false,
               showSafeZone: opts.showSafeZone,
               drawSafeZoneRect: false,
@@ -629,17 +636,30 @@ export function WebcamCrowdAnalyzer({
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const updatedTracks = metrics.tracks.map((tr) => ({
-      ...tr,
-      inSafeZone: showSafeZone
-        ? isPointInSafeZone(tr.box.anchorNx, tr.box.anchorNy, activeRoi)
-        : false,
-    }));
+    const partSet = new Set<string>();
+    const updatedTracks = metrics.tracks.map((tr) => {
+      const col = showSafeZone
+        ? evaluateSkeletonRoiTouch(tr.box.keypoints, activeRoi)
+        : { touched: false, touchedKeypoints: [], touchedEdges: [], touchedBodyPartsVi: [] };
+      if (col.touched) {
+        for (const p of col.touchedBodyPartsVi) partSet.add(p);
+      }
+      return {
+        ...tr,
+        inSafeZone: col.touched,
+        touchedBodyParts: col.touchedBodyPartsVi,
+        touchedKeypoints: col.touchedKeypoints,
+        touchedEdges: col.touchedEdges,
+      };
+    });
     const newIntrusions = updatedTracks.filter((tr) => tr.inSafeZone).length;
-    if (newIntrusions !== metrics.safeZoneIntrusions) {
+    const newParts = Array.from(partSet).slice(0, 4);
+    const partsChanged = newParts.join(',') !== metrics.intrusionPartsSummary.join(',');
+    if (newIntrusions !== metrics.safeZoneIntrusions || partsChanged) {
       setMetrics((prev) => ({
         ...prev,
         safeZoneIntrusions: newIntrusions,
+        intrusionPartsSummary: newParts,
         tracks: updatedTracks,
       }));
       onSyncRef.current({
@@ -658,7 +678,7 @@ export function WebcamCrowdAnalyzer({
         inferenceMs,
         safeZoneIntrusions: newIntrusions,
         subzoneCounts: metrics.subzoneCounts,
-        delegate: 'YOLOv8n ONNX',
+        delegate: 'YOLOv8n-pose ONNX',
         updatedAt: formatClockTime(new Date()),
       });
     }
@@ -673,6 +693,7 @@ export function WebcamCrowdAnalyzer({
       mirrored: false,
       showHeatmap,
       showBoxes,
+      showSkeleton,
       showTrails: false,
       showSafeZone,
       drawSafeZoneRect: false,
@@ -689,6 +710,7 @@ export function WebcamCrowdAnalyzer({
     inferenceMs,
     metrics.avgDwellSeconds,
     metrics.currentCount,
+    metrics.intrusionPartsSummary,
     metrics.peakCount,
     metrics.safeZoneIntrusions,
     metrics.subzoneCounts,
@@ -697,6 +719,7 @@ export function WebcamCrowdAnalyzer({
     showBoxes,
     showHeatmap,
     showSafeZone,
+    showSkeleton,
     sourceMode,
     zoneCapacity,
   ]);
@@ -841,7 +864,7 @@ export function WebcamCrowdAnalyzer({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#22C55E]">
               <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-              MÔ HÌNH HỌC SÂU TRỰC TIẾP · YOLOv8n (416×416 ONNX Web Worker)
+              MÔ HÌNH HỌC SÂU TRỰC TIẾP · YOLOv8n-pose (416×416 · 17 Khớp xương)
             </span>
             {modelStatus === 'ready' && (
               <span className="font-mono text-[11px] text-[#38BDF8]">
@@ -854,7 +877,7 @@ export function WebcamCrowdAnalyzer({
             Phân tích Lưu lượng Khách &amp; Bản đồ Nhiệt Gaussian KDE bằng YOLOv8
           </h2>
           <p className="text-xs text-[#94A3B8]">
-            Phát hiện đa đối tượng chạy nền bằng Web Worker (Letterbox 416×416 giữ nguyên tỉ lệ CCTV, không giật giao diện), theo dõi thời gian lưu chân, quỹ đạo di chuyển và đồng bộ tức thì vào khu vực trưng bày.
+            Nhận diện đa đối tượng + 17 điểm khớp xương cơ thể trong Web Worker; chỉ báo xâm phạm khi khớp hoặc đoạn xương khách hàng chạm thực sự vào vùng ROI kéo thả.
           </p>
         </div>
 
@@ -1030,7 +1053,7 @@ export function WebcamCrowdAnalyzer({
                   <div className="space-y-3">
                     <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-[#334155] border-t-[#22C55E]" />
                     <div className="text-sm font-semibold text-[#F8FAFC]">
-                      Đang nạp mô hình YOLOv8n ONNX (12,1 MB · 416×416 Web Worker)...
+                      Đang nạp mô hình YOLOv8n-pose ONNX (12,7 MB · 17 khớp xương)...
                     </div>
                     <p className="text-xs text-[#94A3B8]">
                       Khởi tạo ONNX Runtime WebAssembly SIMD cục bộ trên trình duyệt
@@ -1127,6 +1150,20 @@ export function WebcamCrowdAnalyzer({
               >
                 <Users className="w-3.5 h-3.5" aria-hidden="true" />
                 Khung người
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setShowSkeleton((v) => !v)}
+                aria-pressed={showSkeleton}
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                  showSkeleton
+                    ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-300'
+                    : 'border-[#334155] bg-[#1B2336] text-[#94A3B8]'
+                }`}
+              >
+                <Activity className="w-3.5 h-3.5" aria-hidden="true" />
+                Khung xương
               </button>
 
               <button
@@ -1318,7 +1355,11 @@ export function WebcamCrowdAnalyzer({
               <div className="rounded-lg border border-[#EF4444]/60 bg-[#EF4444]/15 px-3 py-2 text-xs text-red-200 flex items-center gap-2">
                 <ShieldAlert className="w-4 h-4 text-[#EF4444] shrink-0" aria-hidden="true" />
                 <span>
-                  Phát hiện <strong>{metrics.safeZoneIntrusions}</strong> khách bước vào vùng bảo vệ hiện vật (80 cm)!
+                  Cảnh báo Pose: Khung xương của <strong>{metrics.safeZoneIntrusions}</strong> khách chạm vùng ROI
+                  {metrics.intrusionPartsSummary.length > 0
+                    ? ` (${metrics.intrusionPartsSummary.join(', ')})`
+                    : ''}
+                  !
                 </span>
               </div>
             )}

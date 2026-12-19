@@ -65,7 +65,7 @@ import {
 import {
   DEFAULT_SAFE_ZONE_ROI,
   drawStaticYoloDetections,
-  isPointInSafeZone,
+  evaluateSkeletonRoiTouch,
   renderHotspotKdeToCanvas,
   type SafeZoneRoi,
 } from './crowdAnalyticsEngine';
@@ -280,7 +280,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     });
   }, []);
 
-  // Recompute real-time ROI intrusions across all 5 cameras whenever ROI or YOLOv8 boxes change
+  // Recompute real-time SKELETON-to-ROI intrusions across all 5 cameras whenever ROI or YOLOv8-pose boxes change
   const zoneRoiIntrusions = useMemo(() => {
     const out: Record<string, number> = {};
     for (const zone of ZONE_CROWD_DATA) {
@@ -295,7 +295,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
       const yoloCam = zoneYoloMap[zone.id];
       const roi = roiByZoneId[zone.id] ?? DEFAULT_SAFE_ZONE_ROI;
       out[zone.id] = yoloCam
-        ? yoloCam.boxes.filter((b) => isPointInSafeZone(b.anchorNx, b.anchorNy, roi)).length
+        ? yoloCam.boxes.filter((b) => evaluateSkeletonRoiTouch(b.keypoints, roi).touched).length
         : 0;
     }
     return out;
@@ -1102,11 +1102,11 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         <MapIcon className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
                       )}
                       {zoneViewMode === 'cameras'
-                        ? '5 Luồng Camera Phân Khu — Nhận diện YOLOv8n & Bản đồ nhiệt KDE'
+                        ? '5 Luồng Camera Phân Khu — YOLOv8n-pose (17 Khớp xương) & Bản đồ nhiệt KDE'
                         : 'Bản đồ Mặt bằng 2D Khuôn viên VME & Luồng Di chuyển'}
                     </h2>
                     <p className="text-xs text-[#94A3B8]">
-                      Cả 5 camera đều chạy trực tiếp mô hình học sâu YOLOv8n (416×416 ONNX). Bạn có thể bấm "Gắn Video" hoặc "Gắn Ảnh" riêng cho từng camera để kiểm thử đồng thời.
+                      Cả 5 camera đều chạy trực tiếp YOLOv8n-pose (17 khớp xương); chỉ cảnh báo khi khớp hoặc đoạn xương của khách chạm vào vùng ROI kéo thả.
                     </p>
                   </div>
 
@@ -1373,7 +1373,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                       )}
                       {(zoneRoiIntrusions[selectedZone.id] ?? 0) > 0 && (
                         <span className="rounded-md bg-[#EF4444] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
-                          Xâm phạm ROI: {zoneRoiIntrusions[selectedZone.id]} khách
+                          Khung xương chạm ROI: {zoneRoiIntrusions[selectedZone.id]} khách
                         </span>
                       )}
                     </div>

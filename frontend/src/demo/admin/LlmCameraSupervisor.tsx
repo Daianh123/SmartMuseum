@@ -96,6 +96,7 @@ function playGentleAlertChime(): void {
 function buildLocalFallbackResponse(
   zones: ZoneCrowdItem[],
   liveWebcamSync: LiveWebcamZoneSync | null,
+  zoneRoiIntrusions: Record<string, number>,
   alertThreshold: number,
   timeSlotLabel: string
 ): CameraMonitorApiResponse {
@@ -107,7 +108,9 @@ function buildLocalFallbackResponse(
 
   const reports: CameraMonitorReportItem[] = zones.map((z) => {
     const isLive = Boolean(liveWebcamSync?.active && liveWebcamSync.zoneId === z.id);
-    const intrusions = isLive ? liveWebcamSync?.safeZoneIntrusions ?? 0 : 0;
+    const intrusions = isLive
+      ? liveWebcamSync?.safeZoneIntrusions ?? 0
+      : zoneRoiIntrusions[z.id] ?? 0;
     const isCritical = intrusions > 0 || z.occupancyPct >= alertThreshold;
     const isWarning = !isCritical && z.occupancyPct >= warnThreshold;
     const severity: 'SAFE' | 'WARNING' | 'CRITICAL' = isCritical
@@ -118,7 +121,7 @@ function buildLocalFallbackResponse(
 
     const headline =
       intrusions > 0
-        ? `Cảnh báo khẩn ${z.cameraId}: Xâm phạm vùng bảo vệ 80 cm`
+        ? `Cảnh báo khẩn ${z.cameraId}: Khung xương chạm vùng ROI`
         : isCritical
           ? `Cảnh báo đông đúc ${z.cameraId}: ${z.name} (${z.occupancyPct}%)`
           : isWarning
@@ -127,7 +130,7 @@ function buildLocalFallbackResponse(
 
     const analysis =
       intrusions > 0
-        ? `Phát hiện ${intrusions} khách tiến sát tủ hiện vật; mật độ hiện tại ${z.currentVisitors}/${z.capacity} khách.`
+        ? `YOLOv8-pose phát hiện khung xương của ${intrusions} khách chạm vào vùng bảo vệ ROI; mật độ hiện tại ${z.currentVisitors}/${z.capacity} khách.`
         : `Hiện có ${z.currentVisitors}/${z.capacity} khách (${z.occupancyPct}%), ${z.activeGuides} HDV trực.`;
 
     const action = isCritical
@@ -276,7 +279,13 @@ export function LlmCameraSupervisor({
         }
         result = (await resp.json()) as CameraMonitorApiResponse;
       } catch {
-        result = buildLocalFallbackResponse(curZones, curLive, alertThreshold, timeSlotLabel);
+        result = buildLocalFallbackResponse(
+          curZones,
+          curLive,
+          roiIntrusionsRef.current,
+          alertThreshold,
+          timeSlotLabel
+        );
       } finally {
         inFlightRef.current = false;
         setIsScanning(false);

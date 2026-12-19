@@ -2496,16 +2496,16 @@ async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promi
         : 'SAFE';
     const topSpot = (cam.hotspots ?? []).slice().sort((a, b) => b.count - a.count)[0];
     const spotNote = topSpot && topSpot.count > 0 ? ` Tập trung đông nhất tại ${topSpot.label} (${topSpot.count} khách).` : '';
-    const liveTag = cam.is_live_yolo ? ' [YOLOv8 trực tiếp]' : '';
+    const liveTag = cam.is_live_yolo ? ' [YOLOv8-pose]' : '';
 
     let headline = `${cam.camera_id}: Lưu lượng ổn định (${cam.occupancy_pct}%)`;
     let analysis = `Hiện có ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}%), ${cam.active_guides} HDV trực.${spotNote}`;
     let action = 'Duy trì quan sát định kỳ, chưa cần phân luồng bổ sung.';
 
     if (intrusions > 0) {
-      headline = `Cảnh báo khẩn ${cam.camera_id}${liveTag}: Xâm phạm vùng bảo vệ 80 cm`;
-      analysis = `Phát hiện ${intrusions} khách bước sát tủ hiện vật trong khi khu vực có ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}%).`;
-      action = 'Nhắc nhở trực tiếp qua loa khu vực và cử bảo vệ hỗ trợ giữ khoảng cách an toàn.';
+      headline = `Cảnh báo khẩn ${cam.camera_id}${liveTag}: Khung xương chạm vùng ROI`;
+      analysis = `YOLOv8-pose phát hiện khung xương của ${intrusions} khách chạm vào vùng bảo vệ ROI trong khi khu vực có ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}%).`;
+      action = 'Nhắc nhở trực tiếp qua loa khu vực và cử bảo vệ hỗ trợ giữ khoảng cách an toàn với tủ hiện vật.';
     } else if (isCritical) {
       headline = `Cảnh báo đông đúc ${cam.camera_id}${liveTag}: ${cam.zone_name} (${cam.occupancy_pct}%)`;
       analysis = `Mật độ đạt ${cam.current_visitors}/${cam.capacity} khách (${cam.occupancy_pct}% ≥ ngưỡng ${alertThreshold}%), thời gian lưu TB ${cam.avg_stay_minutes} phút.${spotNote}`;
@@ -2554,14 +2554,15 @@ async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promi
           const spots = (c.hotspots ?? [])
             .map((h) => `${h.label}:${h.count}`)
             .join(', ');
-          return `- ${c.camera_id} | zone_id=${c.zone_id} | ${c.zone_name} | khách=${c.current_visitors}/${c.capacity} (${c.occupancy_pct}%) | HDV=${c.active_guides} | lưuTB=${c.avg_stay_minutes}p | live_yolo=${Boolean(c.is_live_yolo)} | xam_pham_ROI=${c.safe_zone_intrusions ?? 0} | diem_nong=[${spots}]`;
+          return `- ${c.camera_id} | zone_id=${c.zone_id} | ${c.zone_name} | khách=${c.current_visitors}/${c.capacity} (${c.occupancy_pct}%) | HDV=${c.active_guides} | lưuTB=${c.avg_stay_minutes}p | live_yolo_pose=${Boolean(c.is_live_yolo)} | khung_xuong_cham_ROI=${c.safe_zone_intrusions ?? 0} | diem_nong=[${spots}]`;
         })
         .join('\n');
 
-      const systemPrompt = `Bạn là Trợ lý LLM Giám sát Vận hành Camera của Bảo tàng Dân tộc học Việt Nam.
+      const systemPrompt = `Bạn là Trợ lý LLM Giám sát Vận hành Camera (YOLOv8n-pose) của Bảo tàng Dân tộc học Việt Nam.
 Nhiệm vụ: Đọc chính xác chỉ số của TỪNG camera và trả về DUY NHẤT 1 đối tượng JSON hợp lệ (không giải thích ngoài JSON, không bọc markdown).
 Quy tắc đánh giá:
-- Nếu occupancy_pct >= ${alertThreshold} HOẶC xam_pham_ROI > 0: severity="CRITICAL", should_alert=true.
+- Nếu occupancy_pct >= ${alertThreshold} HOẶC khung_xuong_cham_ROI > 0: severity="CRITICAL", should_alert=true.
+- Nếu khung_xuong_cham_ROI > 0: cảnh báo rõ rằng khung xương/cơ thể của khách đã chạm vào vùng bảo vệ ROI hiện vật.
 - Nếu occupancy_pct >= ${warnThreshold} và < ${alertThreshold}: severity="WARNING", should_alert=false.
 - Nếu occupancy_pct < ${warnThreshold}: severity="SAFE", should_alert=false.
 - TUYỆT ĐỐI giữ đúng các con số khách/sức chứa/% từ dữ liệu đầu vào, không bịa số.

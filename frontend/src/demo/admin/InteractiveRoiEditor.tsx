@@ -306,7 +306,7 @@ export function InteractiveRoiEditor({
               <Move className="w-3 h-3 shrink-0" aria-hidden="true" />
               <span>
                 {hasIntrusion
-                  ? `CẢNH BÁO XÂM PHẠM ROI (${intrusionCount} khách)`
+                  ? `KHUNG XƯƠNG CHẠM ROI (${intrusionCount} khách)`
                   : `${label} · ${widthPct}%×${heightPct}%`}
               </span>
             </div>
