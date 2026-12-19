@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ObjectDetector } from '@mediapipe/tasks-vision';
 import {
   Activity,
   AlertTriangle,
@@ -12,6 +11,7 @@ import {
   Image as ImageIcon,
   Layers,
   RotateCcw,
+  ScanSearch,
   ShieldAlert,
   Sparkles,
   Upload,
@@ -30,13 +30,14 @@ import {
 } from 'recharts';
 import type { ZoneCrowdItem } from './adminMockData';
 import {
-  createPersonObjectDetector,
+  createYoloPersonDetector,
   DEFAULT_SAFE_ZONE_ROI,
+  detectPeopleYolo,
   drawWebcamAnalysisOverlay,
-  extractPersonBoxes,
   GaussianHeatmapGrid,
   VisitorCentroidTracker,
   type CrowdFrameMetrics,
+  type LoadedYoloDetector,
 } from './crowdAnalyticsEngine';
 
 export interface LiveWebcamZoneSync {
@@ -52,7 +53,7 @@ export interface LiveWebcamZoneSync {
   inferenceMs: number;
   safeZoneIntrusions: number;
   subzoneCounts: [number, number, number];
-  delegate: 'GPU' | 'CPU';
+  delegate: string;
   updatedAt: string;
 }
 
@@ -101,7 +102,7 @@ export function WebcamCrowdAnalyzer({
   const [sourceMode, setSourceMode] = useState<InputSourceMode>('webcam');
   const [boundZoneId, setBoundZoneId] = useState<string>(defaultZoneId);
   const [zoneCapacity, setZoneCapacity] = useState<number>(6);
-  const [scoreThreshold, setScoreThreshold] = useState<number>(0.35);
+  const [scoreThreshold, setScoreThreshold] = useState<number>(0.25);
 
   // Layer & behavior toggles
   const [showHeatmap, setShowHeatmap] = useState(true);
@@ -110,11 +111,12 @@ export function WebcamCrowdAnalyzer({
   const [showSafeZone, setShowSafeZone] = useState(false);
   const [mirrored, setMirrored] = useState(true);
   const [cumulativeHeat, setCumulativeHeat] = useState(false);
+  const [enableSahi, setEnableSahi] = useState(false);
 
   // Runtime state
   const [modelStatus, setModelStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [modelError, setModelError] = useState<string | null>(null);
-  const [delegateUsed, setDelegateUsed] = useState<'GPU' | 'CPU'>('GPU');
+  const [runtimeLabel, setRuntimeLabel] = useState<string>('ONNX WASM SIMD');
   const [modelLoadMs, setModelLoadMs] = useState<number | null>(null);
   const [cameraRunning, setCameraRunning] = useState(false);
   const [videoPaused, setVideoPaused] = useState(false);
@@ -137,29 +139,27 @@ export function WebcamCrowdAnalyzer({
   const [inferenceMs, setInferenceMs] = useState(0);
   const [rollingSeries, setRollingSeries] = useState<RollingPoint[]>([]);
 
-  // Refs for real-time animation loop (avoids stale closures & accidental unmount cleanup)
+  // Refs for non-blocking async detection loop (no accidental cleanup on parent re-renders)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const videoFileUrlRef = useRef<string | null>(null);
   const rafRef = useRef<number | null>(null);
-  const detectorRef = useRef<ObjectDetector | null>(null);
-  const detectorModeRef = useRef<'VIDEO' | 'IMAGE'>('VIDEO');
-  const delegateRef = useRef<'GPU' | 'CPU'>('GPU');
+  const loopActiveRef = useRef<boolean>(false);
+  const isInferencingRef = useRef<boolean>(false);
+  const yoloRef = useRef<LoadedYoloDetector | null>(null);
   const onSyncRef = useRef(onSyncZoneMetrics);
   onSyncRef.current = onSyncZoneMetrics;
   const trackerRef = useRef<VisitorCentroidTracker>(new VisitorCentroidTracker());
   const heatmapRef = useRef<GaussianHeatmapGrid>(new GaussianHeatmapGrid(80, 45));
   const lastVideoTimeRef = useRef<number>(-1);
-  const lastDetectTimestampRef = useRef<number>(0);
   const lastTelemetryFlushRef = useRef<number>(0);
   const lastChartTickRef = useRef<number>(0);
   const fpsWindowRef = useRef<{ frames: number; startMs: number }>({ frames: 0, startMs: 0 });
   const uploadImageInputRef = useRef<HTMLInputElement | null>(null);
   const uploadVideoInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Sync toggle refs for rAF loop
   const optsRef = useRef({
     showHeatmap,
     showBoxes,
@@ -171,6 +171,7 @@ export function WebcamCrowdAnalyzer({
     zoneCapacity,
     boundZoneId,
     sourceMode,
+    enableSahi,
   });
   optsRef.current = {
     showHeatmap,
@@ -183,55 +184,37 @@ export function WebcamCrowdAnalyzer({
     zoneCapacity,
     boundZoneId,
     sourceMode,
+    enableSahi,
   };
 
-  const ensureDetector = useCallback(
-    async (neededMode: 'VIDEO' | 'IMAGE'): Promise<ObjectDetector> => {
-      if (detectorRef.current) {
-        if (detectorModeRef.current !== neededMode) {
-          await detectorRef.current.setOptions({
-            runningMode: neededMode,
-            scoreThreshold: optsRef.current.scoreThreshold,
-          });
-          detectorModeRef.current = neededMode;
-        }
-        return detectorRef.current;
-      }
+  const ensureYolo = useCallback(async (): Promise<LoadedYoloDetector> => {
+    if (yoloRef.current) {
+      return yoloRef.current;
+    }
 
-      setModelStatus('loading');
-      setModelError(null);
-      try {
-        const loaded = await createPersonObjectDetector(neededMode, optsRef.current.scoreThreshold);
-        detectorRef.current = loaded.detector;
-        detectorModeRef.current = neededMode;
-        delegateRef.current = loaded.delegate;
-        setDelegateUsed(loaded.delegate);
-        setModelLoadMs(loaded.loadTimeMs);
-        setModelStatus('ready');
-        return loaded.detector;
-      } catch (err) {
-        const msg =
-          err instanceof Error
-            ? err.message
-            : 'Không thể khởi tạo mô hình EfficientDet-Lite0.';
-        setModelStatus('error');
-        setModelError(msg);
-        throw err;
-      }
-    },
-    []
-  );
-
-  // Live update confidence threshold on existing detector
-  useEffect(() => {
-    const det = detectorRef.current;
-    if (!det) return;
-    void det.setOptions({ scoreThreshold }).catch(() => {
-      // Ignore transient option update error while frame is processing
-    });
-  }, [scoreThreshold]);
+    setModelStatus('loading');
+    setModelError(null);
+    try {
+      const loaded = await createYoloPersonDetector();
+      yoloRef.current = loaded;
+      setRuntimeLabel(loaded.runtimeLabel);
+      setModelLoadMs(loaded.loadTimeMs);
+      setModelStatus('ready');
+      return loaded;
+    } catch (err) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Không thể khởi tạo mô hình YOLOv8n ONNX Runtime.';
+      setModelStatus('error');
+      setModelError(msg);
+      throw err;
+    }
+  }, []);
 
   const stopMediaLoop = useCallback((clearSync = true) => {
+    loopActiveRef.current = false;
+    isInferencingRef.current = false;
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
@@ -255,9 +238,10 @@ export function WebcamCrowdAnalyzer({
     }
   }, []);
 
-  // Cleanup ONLY when component actually unmounts (empty deps!)
+  // Cleanup ONLY on unmount (empty dependency array!)
   useEffect(() => {
     return () => {
+      loopActiveRef.current = false;
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -266,9 +250,9 @@ export function WebcamCrowdAnalyzer({
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       }
-      if (detectorRef.current) {
-        detectorRef.current.close();
-        detectorRef.current = null;
+      if (yoloRef.current) {
+        void yoloRef.current.session.release();
+        yoloRef.current = null;
       }
       if (videoFileUrlRef.current) {
         URL.revokeObjectURL(videoFileUrlRef.current);
@@ -298,155 +282,163 @@ export function WebcamCrowdAnalyzer({
     }
   }, []);
 
-  const runVideoDetectionLoop = useCallback(
-    (detector: ObjectDetector, isLiveWebcam: boolean) => {
-      fpsWindowRef.current = { frames: 0, startMs: performance.now() };
-      lastVideoTimeRef.current = -1;
+  const runVideoDetectionLoop = useCallback((yolo: LoadedYoloDetector, isLiveWebcam: boolean) => {
+    loopActiveRef.current = true;
+    isInferencingRef.current = false;
+    fpsWindowRef.current = { frames: 0, startMs: performance.now() };
+    lastVideoTimeRef.current = -1;
 
-      const tick = () => {
-        const video = videoRef.current;
-        const canvas = overlayCanvasRef.current;
-        if (!video || !canvas) return;
+    const tick = () => {
+      if (!loopActiveRef.current) return;
 
-        if (video.readyState >= 2 && !video.paused && !video.ended) {
-          const vw = video.videoWidth || 640;
-          const vh = video.videoHeight || 360;
-          if (canvas.width !== vw || canvas.height !== vh) {
-            canvas.width = vw;
-            canvas.height = vh;
-          }
+      const video = videoRef.current;
+      const canvas = overlayCanvasRef.current;
+      if (!video || !canvas) return;
 
-          if (video.currentTime !== lastVideoTimeRef.current) {
-            lastVideoTimeRef.current = video.currentTime;
-            const nowMs = performance.now();
-            // MediaPipe VIDEO mode requires strictly increasing integer millisecond timestamps
-            const detectTs = Math.max(Math.floor(nowMs), lastDetectTimestampRef.current + 1);
-            lastDetectTimestampRef.current = detectTs;
-            const tInf0 = nowMs;
+      if (
+        !isInferencingRef.current &&
+        video.readyState >= 2 &&
+        !video.paused &&
+        !video.ended &&
+        video.currentTime !== lastVideoTimeRef.current
+      ) {
+        lastVideoTimeRef.current = video.currentTime;
+        isInferencingRef.current = true;
 
-            try {
-              const result = detector.detectForVideo(video, detectTs);
-              const infDuration = performance.now() - tInf0;
-
-              const opts = optsRef.current;
-              const boxes = extractPersonBoxes(
-                result.detections ?? [],
-                vw,
-                vh,
-                opts.scoreThreshold
-              );
-
-              const frameMetrics = trackerRef.current.update(
-                boxes,
-                nowMs,
-                opts.showSafeZone ? DEFAULT_SAFE_ZONE_ROI : null
-              );
-
-              // Update Gaussian KDE heatmap grid
-              heatmapRef.current.decay(opts.cumulativeHeat ? 0.998 : 0.965);
-              for (const tr of frameMetrics.tracks) {
-                heatmapRef.current.addPoint(tr.box.anchorNx, tr.box.anchorNy, 0.36, 4.6);
-              }
-
-              const occPct = Math.min(
-                100,
-                Math.round((frameMetrics.currentCount / Math.max(1, opts.zoneCapacity)) * 100)
-              );
-
-              const ctx = canvas.getContext('2d');
-              if (ctx) {
-                drawWebcamAnalysisOverlay(ctx, vw, vh, {
-                  sourceWidth: vw,
-                  sourceHeight: vh,
-                  mirrored: isLiveWebcam && opts.mirrored,
-                  showHeatmap: opts.showHeatmap,
-                  showBoxes: opts.showBoxes,
-                  showTrails: opts.showTrails,
-                  showSafeZone: opts.showSafeZone,
-                  safeZone: DEFAULT_SAFE_ZONE_ROI,
-                  heatmap: heatmapRef.current,
-                  tracks: frameMetrics.tracks,
-                  occupancyPct: occPct,
-                });
-              }
-
-              // Track FPS
-              fpsWindowRef.current.frames += 1;
-              const elapsed = nowMs - fpsWindowRef.current.startMs;
-              let currentFps = 0;
-              if (elapsed >= 600) {
-                currentFps = Math.round((fpsWindowRef.current.frames * 1000) / elapsed);
-                fpsWindowRef.current = { frames: 0, startMs: nowMs };
-                setFps(currentFps);
-              }
-
-              // Throttle React state updates to ~5 Hz for smooth UI
-              if (nowMs - lastTelemetryFlushRef.current >= 220) {
-                lastTelemetryFlushRef.current = nowMs;
-                const roundedInf = Math.round(infDuration * 10) / 10;
-                setInferenceMs(roundedInf);
-                setMetrics(frameMetrics);
-
-                onSyncRef.current({
-                  zoneId: opts.boundZoneId,
-                  active: true,
-                  currentVisitors: frameMetrics.currentCount,
-                  capacity: opts.zoneCapacity,
-                  occupancyPct: occPct,
-                  avgDwellSeconds: frameMetrics.avgDwellSeconds,
-                  uniqueTotal: frameMetrics.uniqueTotal,
-                  peakCount: frameMetrics.peakCount,
-                  fps: currentFps || 24,
-                  inferenceMs: roundedInf,
-                  safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
-                  subzoneCounts: frameMetrics.subzoneCounts,
-                  delegate: delegateRef.current,
-                  updatedAt: formatClockTime(new Date()),
-                });
-              }
-
-              // Append to rolling 1-second time-series chart
-              if (nowMs - lastChartTickRef.current >= 1000) {
-                lastChartTickRef.current = nowMs;
-                const threshold80 = Math.max(1, Math.round(opts.zoneCapacity * 0.8));
-                setRollingSeries((prev) => [
-                  ...prev.slice(-29),
-                  {
-                    time: formatClockTime(new Date()),
-                    count: frameMetrics.currentCount,
-                    threshold: threshold80,
-                  },
-                ]);
-              }
-            } catch {
-              // Skip isolated frame decode glitches gracefully
-            }
-          }
+        const vw = video.videoWidth || 640;
+        const vh = video.videoHeight || 360;
+        if (canvas.width !== vw || canvas.height !== vh) {
+          canvas.width = vw;
+          canvas.height = vh;
         }
 
-        rafRef.current = window.requestAnimationFrame(tick);
-      };
+        const opts = optsRef.current;
+        const tInf0 = performance.now();
+
+        void detectPeopleYolo({
+          yolo,
+          source: video,
+          sourceWidth: vw,
+          sourceHeight: vh,
+          minScore: opts.scoreThreshold,
+          enableSahi: opts.enableSahi,
+        })
+          .then((boxes) => {
+            if (!loopActiveRef.current) return;
+            const nowMs = performance.now();
+            const infDuration = nowMs - tInf0;
+
+            const curOpts = optsRef.current;
+            const frameMetrics = trackerRef.current.update(
+              boxes,
+              nowMs,
+              curOpts.showSafeZone ? DEFAULT_SAFE_ZONE_ROI : null
+            );
+
+            heatmapRef.current.decay(curOpts.cumulativeHeat ? 0.998 : 0.96);
+            for (const tr of frameMetrics.tracks) {
+              heatmapRef.current.addPoint(tr.box.anchorNx, tr.box.anchorNy, 0.42, 4.6);
+            }
+
+            const occPct = Math.min(
+              100,
+              Math.round((frameMetrics.currentCount / Math.max(1, curOpts.zoneCapacity)) * 100)
+            );
+
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              drawWebcamAnalysisOverlay(ctx, vw, vh, {
+                sourceWidth: vw,
+                sourceHeight: vh,
+                mirrored: isLiveWebcam && curOpts.mirrored,
+                showHeatmap: curOpts.showHeatmap,
+                showBoxes: curOpts.showBoxes,
+                showTrails: curOpts.showTrails,
+                showSafeZone: curOpts.showSafeZone,
+                safeZone: DEFAULT_SAFE_ZONE_ROI,
+                heatmap: heatmapRef.current,
+                tracks: frameMetrics.tracks,
+                occupancyPct: occPct,
+              });
+            }
+
+            // Track FPS
+            fpsWindowRef.current.frames += 1;
+            const elapsed = nowMs - fpsWindowRef.current.startMs;
+            let measuredFps = 0;
+            if (elapsed >= 700) {
+              measuredFps = Math.round((fpsWindowRef.current.frames * 1000) / elapsed);
+              fpsWindowRef.current = { frames: 0, startMs: nowMs };
+              setFps(measuredFps);
+            }
+
+            if (nowMs - lastTelemetryFlushRef.current >= 200) {
+              lastTelemetryFlushRef.current = nowMs;
+              const roundedInf = Math.round(infDuration * 10) / 10;
+              setInferenceMs(roundedInf);
+              setMetrics(frameMetrics);
+
+              onSyncRef.current({
+                zoneId: curOpts.boundZoneId,
+                active: true,
+                currentVisitors: frameMetrics.currentCount,
+                capacity: curOpts.zoneCapacity,
+                occupancyPct: occPct,
+                avgDwellSeconds: frameMetrics.avgDwellSeconds,
+                uniqueTotal: frameMetrics.uniqueTotal,
+                peakCount: frameMetrics.peakCount,
+                fps: measuredFps || Math.max(1, Math.round(1000 / Math.max(1, infDuration))),
+                inferenceMs: roundedInf,
+                safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
+                subzoneCounts: frameMetrics.subzoneCounts,
+                delegate: 'YOLOv8n ONNX',
+                updatedAt: formatClockTime(new Date()),
+              });
+            }
+
+            if (nowMs - lastChartTickRef.current >= 1000) {
+              lastChartTickRef.current = nowMs;
+              const threshold80 = Math.max(1, Math.round(curOpts.zoneCapacity * 0.8));
+              setRollingSeries((prev) => [
+                ...prev.slice(-29),
+                {
+                  time: formatClockTime(new Date()),
+                  count: frameMetrics.currentCount,
+                  threshold: threshold80,
+                },
+              ]);
+            }
+          })
+          .catch(() => {
+            // Skip isolated frame decode error gracefully
+          })
+          .finally(() => {
+            isInferencingRef.current = false;
+          });
+      }
 
       rafRef.current = window.requestAnimationFrame(tick);
-    },
-    []
-  );
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+  }, []);
 
   const handleStartWebcam = useCallback(async () => {
     setCameraError(null);
     stopMediaLoop(false);
     setSourceMode('webcam');
+    setImagePreviewUrl(null);
     handleResetSession();
 
     if (!navigator.mediaDevices?.getUserMedia) {
       setCameraError(
-        'Trình duyệt hiện tại không hỗ trợ API Webcam (yêu cầu HTTPS hoặc localhost). Bạn có thể chuyển sang tab "Ảnh mẫu / Tải ảnh" để chạy thử mô hình học sâu.'
+        'Trình duyệt hiện tại không hỗ trợ API Webcam (yêu cầu HTTPS hoặc localhost). Bạn có thể chuyển sang "Tải ảnh kiểm thử" hoặc "Tải Video CCTV".'
       );
       return;
     }
 
     try {
-      const detector = await ensureDetector('VIDEO');
+      const yolo = await ensureYolo();
       const stream = await navigator.mediaDevices.getUserMedia({
         video: {
           width: { ideal: 1280 },
@@ -465,20 +457,20 @@ export function WebcamCrowdAnalyzer({
       video.srcObject = stream;
       await video.play();
       setCameraRunning(true);
-      runVideoDetectionLoop(detector, true);
+      runVideoDetectionLoop(yolo, true);
     } catch (err) {
       const message =
         err instanceof Error && err.name === 'NotAllowedError'
-          ? 'Bạn chưa cấp quyền truy cập Webcam cho trình duyệt. Vui lòng cho phép quyền Camera trên thanh địa chỉ hoặc chuyển sang chế độ "Ảnh mẫu / Tải ảnh".'
+          ? 'Bạn chưa cấp quyền truy cập Webcam cho trình duyệt. Vui lòng cho phép quyền Camera trên thanh địa chỉ hoặc dùng chế độ "Tải Video CCTV" / "Tải ảnh kiểm thử".'
           : err instanceof Error && err.name === 'NotFoundError'
-            ? 'Không tìm thấy thiết bị Webcam trên máy. Bạn có thể chuyển sang tab "Ảnh mẫu / Tải ảnh" hoặc "Video CCTV" để chạy kiểm thử mô hình.'
+            ? 'Không tìm thấy thiết bị Webcam trên máy. Bạn có thể bấm "Tải Video CCTV" hoặc chọn ảnh mẫu để kiểm thử YOLOv8n.'
             : err instanceof Error
               ? err.message
               : 'Không thể khởi động luồng Webcam.';
       setCameraError(message);
       setCameraRunning(false);
     }
-  }, [ensureDetector, handleResetSession, runVideoDetectionLoop, stopMediaLoop]);
+  }, [ensureYolo, handleResetSession, runVideoDetectionLoop, stopMediaLoop]);
 
   const runImageInference = useCallback(
     async (imgUrl: string, targetZoneId?: string) => {
@@ -492,117 +484,118 @@ export function WebcamCrowdAnalyzer({
       handleResetSession();
 
       try {
-        const detector = await ensureDetector('IMAGE');
+        const yolo = await ensureYolo();
 
-        await new Promise<void>((resolve, reject) => {
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          img.onload = () => {
-            // Wait one frame for React imageRef to settle
-            window.requestAnimationFrame(() => {
-              const canvas = overlayCanvasRef.current;
-              const nw = img.naturalWidth || 960;
-              const nh = img.naturalHeight || 540;
-              if (canvas) {
-                canvas.width = nw;
-                canvas.height = nh;
-              }
+        const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const el = new Image();
+          el.crossOrigin = 'anonymous';
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Không thể đọc ảnh đầu vào.'));
+          el.src = imgUrl;
+        });
 
-              const t0 = performance.now();
-              const result = detector.detect(img);
-              const infMs = Math.round((performance.now() - t0) * 10) / 10;
+        const nw = img.naturalWidth || 960;
+        const nh = img.naturalHeight || 540;
+        const canvas = overlayCanvasRef.current;
+        if (canvas) {
+          canvas.width = nw;
+          canvas.height = nh;
+        }
 
-              const opts = optsRef.current;
-              const boxes = extractPersonBoxes(
-                result.detections ?? [],
-                nw,
-                nh,
-                opts.scoreThreshold
-              );
+        const opts = optsRef.current;
+        const t0 = performance.now();
+        const boxes = await detectPeopleYolo({
+          yolo,
+          source: img,
+          sourceWidth: nw,
+          sourceHeight: nh,
+          minScore: opts.scoreThreshold,
+          enableSahi: opts.enableSahi,
+        });
+        const infMs = Math.round((performance.now() - t0) * 10) / 10;
 
-              const nowMs = performance.now();
-              const frameMetrics = trackerRef.current.update(
-                boxes,
-                nowMs,
-                opts.showSafeZone ? DEFAULT_SAFE_ZONE_ROI : null
-              );
+        const nowMs = performance.now();
+        const frameMetrics = trackerRef.current.update(
+          boxes,
+          nowMs,
+          opts.showSafeZone ? DEFAULT_SAFE_ZONE_ROI : null
+        );
 
-              heatmapRef.current.reset();
-              for (const tr of frameMetrics.tracks) {
-                heatmapRef.current.addPoint(tr.box.anchorNx, tr.box.anchorNy, 2.2, 5.2);
-              }
+        heatmapRef.current.reset();
+        for (const tr of frameMetrics.tracks) {
+          heatmapRef.current.addPoint(tr.box.anchorNx, tr.box.anchorNy, 2.4, 5.2);
+        }
 
-              const activeZone = targetZoneId ?? opts.boundZoneId;
-              const occPct = Math.min(
-                100,
-                Math.round((frameMetrics.currentCount / Math.max(1, opts.zoneCapacity)) * 100)
-              );
+        const activeZone = targetZoneId ?? opts.boundZoneId;
+        const occPct = Math.min(
+          100,
+          Math.round((frameMetrics.currentCount / Math.max(1, opts.zoneCapacity)) * 100)
+        );
 
-              if (canvas) {
-                const ctx = canvas.getContext('2d');
-                if (ctx) {
-                  drawWebcamAnalysisOverlay(ctx, nw, nh, {
-                    sourceWidth: nw,
-                    sourceHeight: nh,
-                    mirrored: false,
-                    showHeatmap: opts.showHeatmap,
-                    showBoxes: opts.showBoxes,
-                    showTrails: false,
-                    showSafeZone: opts.showSafeZone,
-                    safeZone: DEFAULT_SAFE_ZONE_ROI,
-                    heatmap: heatmapRef.current,
-                    tracks: frameMetrics.tracks,
-                    occupancyPct: occPct,
-                  });
-                }
-              }
-
-              setInferenceMs(infMs);
-              setFps(infMs > 0 ? Math.min(60, Math.round(1000 / infMs)) : 0);
-              setMetrics(frameMetrics);
-              setRollingSeries((prev) => [
-                ...prev.slice(-14),
-                {
-                  time: formatClockTime(new Date()),
-                  count: frameMetrics.currentCount,
-                  threshold: Math.max(1, Math.round(opts.zoneCapacity * 0.8)),
-                },
-              ]);
-
-              onSyncRef.current({
-                zoneId: activeZone,
-                active: true,
-                currentVisitors: frameMetrics.currentCount,
-                capacity: opts.zoneCapacity,
-                occupancyPct: occPct,
-                avgDwellSeconds: frameMetrics.avgDwellSeconds,
-                uniqueTotal: frameMetrics.uniqueTotal,
-                peakCount: frameMetrics.peakCount,
-                fps: infMs > 0 ? Math.min(60, Math.round(1000 / infMs)) : 0,
-                inferenceMs: infMs,
-                safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
-                subzoneCounts: frameMetrics.subzoneCounts,
-                delegate: delegateRef.current,
-                updatedAt: formatClockTime(new Date()),
-              });
-              resolve();
+        if (canvas) {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            drawWebcamAnalysisOverlay(ctx, nw, nh, {
+              sourceWidth: nw,
+              sourceHeight: nh,
+              mirrored: false,
+              showHeatmap: opts.showHeatmap,
+              showBoxes: opts.showBoxes,
+              showTrails: false,
+              showSafeZone: opts.showSafeZone,
+              safeZone: DEFAULT_SAFE_ZONE_ROI,
+              heatmap: heatmapRef.current,
+              tracks: frameMetrics.tracks,
+              occupancyPct: occPct,
             });
-          };
-          img.onerror = () => reject(new Error('Không thể đọc ảnh đầu vào.'));
-          img.src = imgUrl;
+          }
+        }
+
+        setInferenceMs(infMs);
+        setFps(infMs > 0 ? Math.min(60, Math.round(1000 / infMs)) : 0);
+        setMetrics(frameMetrics);
+        setRollingSeries((prev) => [
+          ...prev.slice(-14),
+          {
+            time: formatClockTime(new Date()),
+            count: frameMetrics.currentCount,
+            threshold: Math.max(1, Math.round(opts.zoneCapacity * 0.8)),
+          },
+        ]);
+
+        onSyncRef.current({
+          zoneId: activeZone,
+          active: true,
+          currentVisitors: frameMetrics.currentCount,
+          capacity: opts.zoneCapacity,
+          occupancyPct: occPct,
+          avgDwellSeconds: frameMetrics.avgDwellSeconds,
+          uniqueTotal: frameMetrics.uniqueTotal,
+          peakCount: frameMetrics.peakCount,
+          fps: infMs > 0 ? Math.min(60, Math.round(1000 / infMs)) : 0,
+          inferenceMs: infMs,
+          safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
+          subzoneCounts: frameMetrics.subzoneCounts,
+          delegate: 'YOLOv8n ONNX',
+          updatedAt: formatClockTime(new Date()),
         });
       } catch (err) {
         setCameraError(
-          err instanceof Error ? err.message : 'Lỗi khi chạy mô hình nhận diện trên ảnh.'
+          err instanceof Error ? err.message : 'Lỗi khi chạy mô hình YOLOv8n trên ảnh.'
         );
       }
     },
-    [ensureDetector, handleResetSession, stopMediaLoop]
+    [ensureYolo, handleResetSession, stopMediaLoop]
   );
 
-  // Re-draw static image overlay cleanly when layer toggles change in image mode
+  // Re-draw static image overlay cleanly when layer toggles change
   useEffect(() => {
-    if (sourceMode !== 'image' || !imagePreviewUrl || !overlayCanvasRef.current || !imageRef.current) {
+    if (
+      sourceMode !== 'image' ||
+      !imagePreviewUrl ||
+      !overlayCanvasRef.current ||
+      !imageRef.current
+    ) {
       return;
     }
     const canvas = overlayCanvasRef.current;
@@ -611,7 +604,10 @@ export function WebcamCrowdAnalyzer({
     if (nw <= 0 || nh <= 0) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    const occPct = Math.min(100, Math.round((metrics.currentCount / Math.max(1, zoneCapacity)) * 100));
+    const occPct = Math.min(
+      100,
+      Math.round((metrics.currentCount / Math.max(1, zoneCapacity)) * 100)
+    );
     drawWebcamAnalysisOverlay(ctx, canvas.width, canvas.height, {
       sourceWidth: nw,
       sourceHeight: nh,
@@ -663,7 +659,7 @@ export function WebcamCrowdAnalyzer({
     videoFileUrlRef.current = objectUrl;
 
     try {
-      const detector = await ensureDetector('VIDEO');
+      const yolo = await ensureYolo();
       const video = videoRef.current;
       if (!video) return;
 
@@ -702,7 +698,7 @@ export function WebcamCrowdAnalyzer({
       await video.play();
       setVideoPaused(false);
       setCameraRunning(true);
-      runVideoDetectionLoop(detector, false);
+      runVideoDetectionLoop(yolo, false);
     } catch (err) {
       setCameraRunning(false);
       setCameraError(
@@ -750,7 +746,7 @@ export function WebcamCrowdAnalyzer({
 
     ctx.drawImage(overlay, 0, 0);
     const link = document.createElement('a');
-    link.download = `vme-heatmap-${boundZoneId}-${Date.now()}.png`;
+    link.download = `vme-yolov8-heatmap-${boundZoneId}-${Date.now()}.png`;
     link.href = out.toDataURL('image/png');
     link.click();
   };
@@ -776,20 +772,20 @@ export function WebcamCrowdAnalyzer({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22C55E]/40 bg-[#22C55E]/15 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#22C55E]">
               <Cpu className="w-3.5 h-3.5" aria-hidden="true" />
-              MÔ HÌNH HỌC SÂU TRỰC TIẾP · EfficientDet-Lite0 (INT8)
+              MÔ HÌNH HỌC SÂU TRỰC TIẾP · YOLOv8n (640×640 ONNX)
             </span>
             {modelStatus === 'ready' && (
               <span className="font-mono text-[11px] text-[#38BDF8]">
-                {delegateUsed === 'GPU' ? 'WebGL GPU' : 'WASM SIMD CPU'}
+                {runtimeLabel}
                 {modelLoadMs !== null ? ` · Nạp ${modelLoadMs} ms` : ''}
               </span>
             )}
           </div>
           <h2 className="text-base sm:text-lg font-semibold text-[#F8FAFC]">
-            Phân tích Lưu lượng Khách &amp; Bản đồ Nhiệt Gaussian KDE qua Webcam
+            Phân tích Lưu lượng Khách &amp; Bản đồ Nhiệt Gaussian KDE bằng YOLOv8
           </h2>
           <p className="text-xs text-[#94A3B8]">
-            Phát hiện người trực tiếp trên trình duyệt (không gửi video ra máy chủ), theo dõi thời gian lưu chân, quỹ đạo di chuyển và đồng bộ tức thì vào khu vực trưng bày.
+            Phát hiện đa đối tượng trực tiếp trên trình duyệt (Letterbox 640×640 giữ nguyên tỉ lệ CCTV), theo dõi thời gian lưu chân, quỹ đạo di chuyển và đồng bộ tức thì vào khu vực trưng bày.
           </p>
         </div>
 
@@ -886,7 +882,6 @@ export function WebcamCrowdAnalyzer({
         {/* Left: Live ML Canvas Stage */}
         <div className="lg:col-span-8 space-y-3">
           <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#334155] bg-[#0B1120]">
-            {/* Underlying video stream (Webcam or uploaded CCTV video) */}
             <video
               ref={videoRef}
               playsInline
@@ -896,17 +891,15 @@ export function WebcamCrowdAnalyzer({
               } ${sourceMode === 'webcam' && mirrored ? '-scale-x-100' : ''}`}
             />
 
-            {/* Underlying test image when in IMAGE mode */}
             {sourceMode === 'image' && imagePreviewUrl && (
               <img
                 ref={imageRef}
                 src={imagePreviewUrl}
-                alt="Khung hình kiểm thử AI đếm người"
+                alt="Khung hình kiểm thử YOLOv8n đếm người"
                 className="h-full w-full object-contain bg-[#0B1120]"
               />
             )}
 
-            {/* Real-time ML Bounding Box + Gaussian KDE Heatmap Canvas */}
             <canvas
               ref={overlayCanvasRef}
               className="pointer-events-none absolute inset-0 h-full w-full object-contain"
@@ -927,10 +920,10 @@ export function WebcamCrowdAnalyzer({
                 <span>
                   {cameraRunning
                     ? sourceMode === 'webcam'
-                      ? 'WEBCAM LIVE'
-                      : `VIDEO CCTV${uploadedVideoName ? ` · ${uploadedVideoName.slice(0, 24)}` : ''}`
+                      ? 'YOLOv8 WEBCAM'
+                      : `YOLOv8 CCTV${uploadedVideoName ? ` · ${uploadedVideoName.slice(0, 22)}` : ''}`
                     : sourceMode === 'image' && imagePreviewUrl
-                      ? 'PHÂN TÍCH ẢNH'
+                      ? 'YOLOv8 ẢNH'
                       : 'SẴN SÀNG KHỞI CHẠY'}
                 </span>
                 <span className="text-[#94A3B8]">·</span>
@@ -955,10 +948,10 @@ export function WebcamCrowdAnalyzer({
                   <div className="space-y-3">
                     <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-[#334155] border-t-[#22C55E]" />
                     <div className="text-sm font-semibold text-[#F8FAFC]">
-                      Đang nạp mô hình EfficientDet-Lite0 INT8 (4,6 MB)...
+                      Đang nạp mô hình YOLOv8n ONNX (12,2 MB · 640×640)...
                     </div>
                     <p className="text-xs text-[#94A3B8]">
-                      Khởi tạo bộ thực thi MediaPipe WASM / WebGL cục bộ trên trình duyệt
+                      Khởi tạo ONNX Runtime WebAssembly SIMD cục bộ trên trình duyệt
                     </p>
                   </div>
                 ) : (
@@ -968,10 +961,10 @@ export function WebcamCrowdAnalyzer({
                     </div>
                     <div className="space-y-1.5">
                       <h3 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
-                        Bật Webcam để nhận diện khách &amp; sinh Bản đồ nhiệt KDE theo thời gian thực
+                        Bật Webcam hoặc tải Video CCTV để chạy YOLOv8n &amp; Bản đồ nhiệt KDE
                       </h3>
                       <p className="text-xs text-[#94A3B8] leading-relaxed">
-                        Hoặc bấm chọn nhanh 1 ảnh chụp thực tế tại Bảo tàng Dân tộc học Việt Nam bên dưới để kiểm chứng mô hình học sâu ngay cả khi không gắn Webcam.
+                        Hoặc bấm chọn nhanh 1 ảnh thực tế tại Bảo tàng Dân tộc học Việt Nam bên dưới để kiểm chứng mô hình YOLOv8n ngay trên trình duyệt.
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -1016,7 +1009,6 @@ export function WebcamCrowdAnalyzer({
             )}
           </div>
 
-          {/* Error Notice */}
           {(cameraError || modelError) && (
             <div className="rounded-xl border border-[#EF4444]/40 bg-[#EF4444]/10 px-3.5 py-2.5 text-xs text-red-200 flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" aria-hidden="true" />
@@ -1085,6 +1077,21 @@ export function WebcamCrowdAnalyzer({
 
               <button
                 type="button"
+                onClick={() => setEnableSahi((v) => !v)}
+                aria-pressed={enableSahi}
+                title="Cắt thêm 2 vùng Trái/Phải giúp phóng đại người đứng rất xa trong hành lang rộng"
+                className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
+                  enableSahi
+                    ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-300'
+                    : 'border-[#334155] bg-[#1B2336] text-[#94A3B8]'
+                }`}
+              >
+                <ScanSearch className="w-3.5 h-3.5" aria-hidden="true" />
+                SAHI góc rộng
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setCumulativeHeat((v) => !v)}
                 aria-pressed={cumulativeHeat}
                 className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium border transition-colors cursor-pointer ${
@@ -1149,11 +1156,10 @@ export function WebcamCrowdAnalyzer({
 
         {/* Right: Live ML Telemetry, Binding & Rolling Trend */}
         <aside className="lg:col-span-4 space-y-4">
-          {/* Status + KPI Grid */}
           <div className="rounded-xl border border-[#334155] bg-[#0F172A] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <span className="font-mono text-[11px] uppercase tracking-wider text-[#94A3B8]">
-                Đo đạc AI Thời gian thực
+                Đo đạc YOLOv8 Thời gian thực
               </span>
               <span
                 className={`rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${statusBadge.cls}`}
@@ -1198,7 +1204,6 @@ export function WebcamCrowdAnalyzer({
               </div>
             </div>
 
-            {/* 3 Spatial Sub-zones Breakdown */}
             <div className="space-y-1.5 pt-1">
               <div className="text-[11px] text-[#94A3B8]">Phân bố mật độ theo 3 vùng khung hình</div>
               <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
@@ -1226,11 +1231,10 @@ export function WebcamCrowdAnalyzer({
             )}
           </div>
 
-          {/* Zone Binding & Calibration Sliders */}
           <div className="rounded-xl border border-[#334155] bg-[#0F172A] p-4 space-y-3 text-xs">
             <div className="space-y-1.5">
               <label htmlFor="webcam-zone-select" className="block font-medium text-[#CBD5E1]">
-                Gán Camera AI vào phân khu VME
+                Gán Camera YOLOv8 vào phân khu VME
               </label>
               <select
                 id="webcam-zone-select"
@@ -1263,14 +1267,14 @@ export function WebcamCrowdAnalyzer({
 
             <div className="space-y-1">
               <div className="flex items-center justify-between text-[11px]">
-                <span className="text-[#94A3B8]">Ngưỡng tin cậy AI (Confidence)</span>
+                <span className="text-[#94A3B8]">Ngưỡng tin cậy YOLOv8 (Confidence)</span>
                 <span className="font-mono font-semibold text-[#38BDF8]">
                   {Math.round(scoreThreshold * 100)}%
                 </span>
               </div>
               <input
                 type="range"
-                min={20}
+                min={15}
                 max={75}
                 step={5}
                 value={Math.round(scoreThreshold * 100)}
@@ -1280,11 +1284,12 @@ export function WebcamCrowdAnalyzer({
             </div>
           </div>
 
-          {/* Rolling Live Chart */}
           <div className="rounded-xl border border-[#334155] bg-[#0F172A] p-3.5 space-y-2">
             <div className="flex items-center justify-between text-[11px]">
               <span className="font-semibold text-[#F8FAFC]">Biến thiên số khách trực tiếp</span>
-              <span className="font-mono text-[#94A3B8]">Ngưỡng đỏ: {Math.max(1, Math.round(zoneCapacity * 0.8))}</span>
+              <span className="font-mono text-[#94A3B8]">
+                Ngưỡng đỏ: {Math.max(1, Math.round(zoneCapacity * 0.8))}
+              </span>
             </div>
             <div className="h-32 w-full min-w-0">
               {rollingSeries.length > 0 ? (
@@ -1332,7 +1337,7 @@ export function WebcamCrowdAnalyzer({
                 </ResponsiveContainer>
               ) : (
                 <div className="h-full flex items-center justify-center text-[11px] text-[#64748B]">
-                  Biểu đồ thời gian thực sẽ tự chạy khi bật Webcam hoặc phân tích ảnh
+                  Biểu đồ thời gian thực sẽ tự chạy khi bật Webcam hoặc phân tích ảnh/video
                 </div>
               )}
             </div>

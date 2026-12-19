@@ -1,4 +1,4 @@
-import { FilesetResolver, ObjectDetector, type Detection } from '@mediapipe/tasks-vision';
+import * as ort from 'onnxruntime-web/wasm';
 import type { HeatmapHotspot } from './adminMockData';
 
 export interface NormalizedPoint {
@@ -52,78 +52,177 @@ export const DEFAULT_SAFE_ZONE_ROI: SafeZoneRoi = {
   y2: 0.94,
 };
 
-export interface LoadedDetectorResult {
-  detector: ObjectDetector;
-  delegate: 'GPU' | 'CPU';
+export interface LoadedYoloDetector {
+  session: ort.InferenceSession;
+  inputName: string;
+  outputName: string;
+  runtimeLabel: string;
   loadTimeMs: number;
 }
 
-const WASM_BASE_PATH = '/models/mediapipe/wasm';
-const MODEL_ASSET_PATH = '/models/mediapipe/efficientdet_lite0.tflite';
+const YOLO_INPUT_SIZE = 640;
+const YOLO_MODEL_URL = '/models/yolo/yolov8n.onnx';
+const ORT_WASM_PREFIX = '/models/ort/';
 
-export async function createPersonObjectDetector(
-  runningMode: 'VIDEO' | 'IMAGE',
-  scoreThreshold: number
-): Promise<LoadedDetectorResult> {
+// Pre-allocated buffers to avoid per-frame GC stalls during live Webcam / CCTV inference
+let prepCanvas: HTMLCanvasElement | null = null;
+let prepCtx: CanvasRenderingContext2D | null = null;
+const inputBuffer = new Float32Array(3 * YOLO_INPUT_SIZE * YOLO_INPUT_SIZE);
+
+let sahiCanvas: HTMLCanvasElement | null = null;
+let sahiCtx: CanvasRenderingContext2D | null = null;
+
+export async function createYoloPersonDetector(): Promise<LoadedYoloDetector> {
   const t0 = performance.now();
-  const vision = await FilesetResolver.forVisionTasks(WASM_BASE_PATH);
 
-  const buildOptions = (delegate: 'GPU' | 'CPU') => ({
-    baseOptions: {
-      modelAssetPath: MODEL_ASSET_PATH,
-      delegate,
-    },
-    runningMode,
-    scoreThreshold,
-    maxResults: 30,
-    categoryAllowlist: ['person'],
+  ort.env.wasm.wasmPaths = ORT_WASM_PREFIX;
+  // Single-threaded SIMD runs cleanly on Cloudflare Pages without requiring COOP/COEP headers
+  ort.env.wasm.numThreads = 1;
+  ort.env.wasm.proxy = false;
+
+  const session = await ort.InferenceSession.create(YOLO_MODEL_URL, {
+    executionProviders: ['wasm'],
+    graphOptimizationLevel: 'all',
   });
 
-  try {
-    const detector = await ObjectDetector.createFromOptions(vision, buildOptions('GPU'));
-    return {
-      detector,
-      delegate: 'GPU',
-      loadTimeMs: Math.round(performance.now() - t0),
-    };
-  } catch {
-    const detector = await ObjectDetector.createFromOptions(vision, buildOptions('CPU'));
-    return {
-      detector,
-      delegate: 'CPU',
-      loadTimeMs: Math.round(performance.now() - t0),
-    };
-  }
+  const inputName = session.inputNames[0] ?? 'images';
+  const outputName = session.outputNames[0] ?? 'output0';
+
+  return {
+    session,
+    inputName,
+    outputName,
+    runtimeLabel: 'ONNX Runtime WASM SIMD',
+    loadTimeMs: Math.round(performance.now() - t0),
+  };
 }
 
-export function extractPersonBoxes(
-  detections: Detection[],
-  sourceWidth: number,
-  sourceHeight: number,
-  minScore: number
-): DetectedPersonBox[] {
-  if (sourceWidth <= 0 || sourceHeight <= 0) return [];
-  const boxes: DetectedPersonBox[] = [];
+function boxIoU(a: DetectedPersonBox, b: DetectedPersonBox): number {
+  const x1 = Math.max(a.x, b.x);
+  const y1 = Math.max(a.y, b.y);
+  const x2 = Math.min(a.x + a.width, b.x + b.width);
+  const y2 = Math.min(a.y + a.height, b.y + b.height);
+  const interW = Math.max(0, x2 - x1);
+  const interH = Math.max(0, y2 - y1);
+  const interArea = interW * interH;
+  if (interArea <= 0) return 0;
 
-  for (const det of detections) {
-    const bb = det.boundingBox;
-    const topCat = det.categories?.[0];
-    if (!bb || !topCat) continue;
-    const score = topCat.score ?? 0;
+  const areaA = Math.max(1, a.width * a.height);
+  const areaB = Math.max(1, b.width * b.height);
+  return interArea / Math.max(1, areaA + areaB - interArea);
+}
+
+export function applyPersonNms(
+  boxes: DetectedPersonBox[],
+  iouThreshold = 0.45
+): DetectedPersonBox[] {
+  if (boxes.length <= 1) return boxes;
+  const sorted = [...boxes].sort((a, b) => b.score - a.score);
+  const kept: DetectedPersonBox[] = [];
+
+  for (const cand of sorted) {
+    let suppressed = false;
+    for (const existing of kept) {
+      if (boxIoU(cand, existing) >= iouThreshold) {
+        suppressed = true;
+        break;
+      }
+    }
+    if (!suppressed) {
+      kept.push(cand);
+    }
+  }
+  return kept;
+}
+
+/**
+ * Runs a single YOLOv8n 640x640 letterboxed forward pass and decodes ONLY COCO class 0 (person).
+ */
+async function runYoloPass(
+  yolo: LoadedYoloDetector,
+  source: HTMLVideoElement | HTMLImageElement | HTMLCanvasElement,
+  srcW: number,
+  srcH: number,
+  minScore: number
+): Promise<DetectedPersonBox[]> {
+  if (srcW <= 0 || srcH <= 0 || typeof document === 'undefined') return [];
+
+  if (!prepCanvas) {
+    prepCanvas = document.createElement('canvas');
+    prepCanvas.width = YOLO_INPUT_SIZE;
+    prepCanvas.height = YOLO_INPUT_SIZE;
+    prepCtx = prepCanvas.getContext('2d', { willReadFrequently: true });
+  }
+  if (!prepCtx || !prepCanvas) return [];
+
+  // Letterbox resize preserving exact aspect ratio (critical for 16:9 CCTV)
+  const scale = Math.min(YOLO_INPUT_SIZE / srcW, YOLO_INPUT_SIZE / srcH);
+  const newW = Math.round(srcW * scale);
+  const newH = Math.round(srcH * scale);
+  const padX = Math.floor((YOLO_INPUT_SIZE - newW) / 2);
+  const padY = Math.floor((YOLO_INPUT_SIZE - newH) / 2);
+
+  prepCtx.fillStyle = 'rgb(114, 114, 114)';
+  prepCtx.fillRect(0, 0, YOLO_INPUT_SIZE, YOLO_INPUT_SIZE);
+  prepCtx.drawImage(source, 0, 0, srcW, srcH, padX, padY, newW, newH);
+
+  const rgba = prepCtx.getImageData(0, 0, YOLO_INPUT_SIZE, YOLO_INPUT_SIZE).data;
+  const area = YOLO_INPUT_SIZE * YOLO_INPUT_SIZE;
+  const inv255 = 1 / 255;
+
+  for (let i = 0; i < area; i += 1) {
+    const p = i * 4;
+    inputBuffer[i] = rgba[p] * inv255;
+    inputBuffer[i + area] = rgba[p + 1] * inv255;
+    inputBuffer[i + area * 2] = rgba[p + 2] * inv255;
+  }
+
+  const inputTensor = new ort.Tensor('float32', inputBuffer, [
+    1,
+    3,
+    YOLO_INPUT_SIZE,
+    YOLO_INPUT_SIZE,
+  ]);
+  const outputs = await yolo.session.run({ [yolo.inputName]: inputTensor });
+  const outTensor = outputs[yolo.outputName];
+  if (!outTensor) return [];
+
+  const data = outTensor.data as Float32Array;
+  const dims = outTensor.dims; // [1, 84, 8400]
+  const numAnchors = dims[2] ?? 8400;
+
+  // Row 0..3 = cx, cy, w, h; Row 4 = COCO class 0 (person) confidence
+  const row0 = 0;
+  const row1 = numAnchors;
+  const row2 = numAnchors * 2;
+  const row3 = numAnchors * 3;
+  const rowPerson = numAnchors * 4;
+
+  const rawBoxes: DetectedPersonBox[] = [];
+
+  for (let i = 0; i < numAnchors; i += 1) {
+    const score = data[rowPerson + i];
     if (score < minScore) continue;
 
-    const x = Math.max(0, bb.originX);
-    const y = Math.max(0, bb.originY);
-    const width = Math.max(1, Math.min(sourceWidth - x, bb.width));
-    const height = Math.max(1, Math.min(sourceHeight - y, bb.height));
+    const cx = data[row0 + i];
+    const cy = data[row1 + i];
+    const bw = data[row2 + i];
+    const bh = data[row3 + i];
 
-    // Anchor at lower-center (standing foot / torso base) for realistic floor heatmap
-    const anchorNx = Math.min(0.99, Math.max(0.01, (x + width * 0.5) / sourceWidth));
-    const anchorNy = Math.min(0.99, Math.max(0.01, (y + height * 0.82) / sourceHeight));
+    const x1 = Math.max(0, (cx - bw * 0.5 - padX) / scale);
+    const y1 = Math.max(0, (cy - bh * 0.5 - padY) / scale);
+    const x2 = Math.min(srcW, (cx + bw * 0.5 - padX) / scale);
+    const y2 = Math.min(srcH, (cy + bh * 0.5 - padY) / scale);
+    const width = x2 - x1;
+    const height = y2 - y1;
+    if (width < 6 || height < 10) continue;
 
-    boxes.push({
-      x,
-      y,
+    const anchorNx = Math.min(0.99, Math.max(0.01, (x1 + width * 0.5) / srcW));
+    const anchorNy = Math.min(0.99, Math.max(0.01, (y1 + height * 0.85) / srcH));
+
+    rawBoxes.push({
+      x: x1,
+      y: y1,
       width,
       height,
       score,
@@ -132,7 +231,69 @@ export function extractPersonBoxes(
     });
   }
 
-  return boxes;
+  return applyPersonNms(rawBoxes, 0.45);
+}
+
+/**
+ * Detects people via YOLOv8n (640x640 letterbox).
+ * Optionally enables SAHI 2-tile left/right overlapping scan for ultra-distant CCTV crowds.
+ */
+export async function detectPeopleYolo(params: {
+  yolo: LoadedYoloDetector;
+  source: HTMLVideoElement | HTMLImageElement;
+  sourceWidth: number;
+  sourceHeight: number;
+  minScore: number;
+  enableSahi: boolean;
+}): Promise<DetectedPersonBox[]> {
+  const { yolo, source, sourceWidth, sourceHeight, minScore, enableSahi } = params;
+  if (sourceWidth <= 0 || sourceHeight <= 0) return [];
+
+  const fullBoxes = await runYoloPass(yolo, source, sourceWidth, sourceHeight, minScore);
+  const aspect = sourceWidth / Math.max(1, sourceHeight);
+
+  if (!enableSahi || aspect < 1.25 || typeof document === 'undefined') {
+    return fullBoxes;
+  }
+
+  const allBoxes = [...fullBoxes];
+  const tileW = Math.max(128, Math.round(sourceWidth * 0.58));
+  const tileH = sourceHeight;
+
+  if (!sahiCanvas) {
+    sahiCanvas = document.createElement('canvas');
+    sahiCtx = sahiCanvas.getContext('2d');
+  }
+  if (!sahiCanvas || !sahiCtx) return fullBoxes;
+
+  if (sahiCanvas.width !== tileW || sahiCanvas.height !== tileH) {
+    sahiCanvas.width = tileW;
+    sahiCanvas.height = tileH;
+  }
+
+  for (const offsetX of [0, Math.max(0, sourceWidth - tileW)]) {
+    sahiCtx.clearRect(0, 0, tileW, tileH);
+    sahiCtx.drawImage(source, offsetX, 0, tileW, tileH, 0, 0, tileW, tileH);
+    const tileBoxes = await runYoloPass(yolo, sahiCanvas, tileW, tileH, minScore);
+
+    for (const tb of tileBoxes) {
+      const gx = Math.min(sourceWidth - 1, Math.max(0, tb.x + offsetX));
+      const gy = tb.y;
+      const gw = Math.max(1, Math.min(sourceWidth - gx, tb.width));
+      const gh = Math.max(1, Math.min(sourceHeight - gy, tb.height));
+      allBoxes.push({
+        x: gx,
+        y: gy,
+        width: gw,
+        height: gh,
+        score: tb.score,
+        anchorNx: Math.min(0.99, Math.max(0.01, (gx + gw * 0.5) / sourceWidth)),
+        anchorNy: Math.min(0.99, Math.max(0.01, (gy + gh * 0.85) / sourceHeight)),
+      });
+    }
+  }
+
+  return applyPersonNms(allBoxes, 0.45);
 }
 
 /**
@@ -162,14 +323,13 @@ export class VisitorCentroidTracker {
     const matchedTrackIds = new Set<number>();
     const unmatchedBoxIndices = new Set<number>(boxes.map((_, idx) => idx));
 
-    // Greedy nearest-neighbor matching on normalized foot-anchor coordinates
     const pairs: Array<{ trackId: number; boxIdx: number; dist: number }> = [];
     for (const [trackId, track] of this.activeTracks.entries()) {
       for (let i = 0; i < boxes.length; i += 1) {
         const dx = track.box.anchorNx - boxes[i].anchorNx;
         const dy = track.box.anchorNy - boxes[i].anchorNy;
         const dist = Math.hypot(dx, dy);
-        if (dist <= 0.18) {
+        if (dist <= 0.16) {
           pairs.push({ trackId, boxIdx: i, dist });
         }
       }
@@ -200,7 +360,6 @@ export class VisitorCentroidTracker {
       }
     }
 
-    // Spawn new tracks for unmatched detections
     for (const idx of unmatchedBoxIndices) {
       const box = boxes[idx];
       const id = this.nextId++;
@@ -217,9 +376,8 @@ export class VisitorCentroidTracker {
       });
     }
 
-    // Expire tracks missing for > 1.4 seconds
     for (const [trackId, track] of this.activeTracks.entries()) {
-      if (!matchedTrackIds.has(trackId) && nowMs - track.lastSeenMs > 1400) {
+      if (!matchedTrackIds.has(trackId) && nowMs - track.lastSeenMs > 1500) {
         this.completedDwellsSec.push(track.dwellSeconds);
         if (this.completedDwellsSec.length > 200) {
           this.completedDwellsSec.shift();
@@ -229,7 +387,7 @@ export class VisitorCentroidTracker {
     }
 
     const visibleTracks = Array.from(this.activeTracks.values()).filter(
-      (t) => nowMs - t.lastSeenMs <= 350
+      (t) => nowMs - t.lastSeenMs <= 420
     );
     const currentCount = visibleTracks.length;
     if (currentCount > this.peakCount) {
@@ -278,12 +436,12 @@ const THERMAL_LUT = (() => {
   const lut = new Uint8ClampedArray(256 * 4);
   const stops: Array<[number, number, number, number]> = [
     [0.0, 0, 0, 0],
-    [0.12, 37, 99, 235], // Blue
-    [0.32, 6, 182, 212], // Cyan
-    [0.52, 34, 197, 94], // Green
-    [0.72, 250, 204, 21], // Yellow
-    [0.88, 249, 115, 22], // Orange
-    [1.0, 239, 68, 68], // Red
+    [0.12, 37, 99, 235],
+    [0.32, 6, 182, 212],
+    [0.52, 34, 197, 94],
+    [0.72, 250, 204, 21],
+    [0.88, 249, 115, 22],
+    [1.0, 239, 68, 68],
   ];
 
   for (let i = 0; i < 256; i += 1) {
@@ -389,7 +547,6 @@ export class GaussianHeatmapGrid {
     }
     if (!this.offCtx || !this.imgData || !this.offscreen) return;
 
-    // Adaptive ceiling so a single visitor displays green/amber while dense clusters hit red
     const normMax = Math.max(2.6, maxVal);
     const pixels = this.imgData.data;
 
@@ -548,16 +705,13 @@ export function drawWebcamAnalysisOverlay(
     ctx.save();
     const crowded = opts.occupancyPct >= 80;
     for (const tr of opts.tracks) {
-      const bx = opts.mirrored
-        ? mapX(tr.box.x + tr.box.width)
-        : mapX(tr.box.x);
+      const bx = opts.mirrored ? mapX(tr.box.x + tr.box.width) : mapX(tr.box.x);
       const by = tr.box.y * scaleY;
       const bw = tr.box.width * scaleX;
       const bh = tr.box.height * scaleY;
 
       const color = tr.inSafeZone ? '#EF4444' : crowded ? '#F59E0B' : '#22C55E';
 
-      // Subtle translucent box fill
       ctx.fillStyle = tr.inSafeZone
         ? 'rgba(239, 68, 68, 0.14)'
         : crowded
@@ -565,39 +719,32 @@ export function drawWebcamAnalysisOverlay(
           : 'rgba(34, 197, 94, 0.08)';
       ctx.fillRect(bx, by, bw, bh);
 
-      // Clean outline + bold corner brackets
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.6;
       ctx.strokeRect(bx, by, bw, bh);
 
       const corner = Math.min(16, bw * 0.25, bh * 0.25);
       ctx.lineWidth = 3;
-      // Top-left
       ctx.beginPath();
       ctx.moveTo(bx, by + corner);
       ctx.lineTo(bx, by);
       ctx.lineTo(bx + corner, by);
-      // Top-right
       ctx.moveTo(bx + bw - corner, by);
       ctx.lineTo(bx + bw, by);
       ctx.lineTo(bx + bw, by + corner);
-      // Bottom-left
       ctx.moveTo(bx, by + bh - corner);
       ctx.lineTo(bx, by + bh);
       ctx.lineTo(bx + corner, by + bh);
-      // Bottom-right
       ctx.moveTo(bx + bw - corner, by + bh);
       ctx.lineTo(bx + bw, by + bh);
       ctx.lineTo(bx + bw, by + bh - corner);
       ctx.stroke();
 
-      // Foot anchor dot
       ctx.beginPath();
       ctx.fillStyle = color;
       ctx.arc(mapNx(tr.box.anchorNx), tr.box.anchorNy * canvasHeight, 3.5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Label pill
       const dwellText = `${Math.round(tr.dwellSeconds)}s`;
       const pctText = `${Math.round(tr.score * 100)}%`;
       const label = `Khách #${tr.id} · ${pctText} · ${dwellText}`;
