@@ -5,12 +5,14 @@ import {
   ArrowUpRight,
   BarChart3,
   Bell,
+  Bot,
   Camera,
   CheckCheck,
   CheckCircle2,
   Clock,
   Download,
   ExternalLink,
+  Eye,
   Flame,
   Landmark,
   Layers,
@@ -75,7 +77,14 @@ import {
   loadSavedRois,
   saveRoisToStorage,
 } from './InteractiveRoiEditor';
-import { LlmCameraSupervisor } from './LlmCameraSupervisor';
+import {
+  formatCooldownRemaining,
+  LLM_ZONE_ACK_COOLDOWN_MS,
+  LlmCameraSupervisor,
+  loadLlmZoneCooldowns,
+  saveLlmZoneCooldowns,
+  type CameraMonitorReportItem,
+} from './LlmCameraSupervisor';
 import { WebcamCrowdAnalyzer, type LiveWebcamZoneSync } from './WebcamCrowdAnalyzer';
 import { ZoneYoloCameraFeed, type ZoneYoloTelemetry } from './ZoneYoloCameraFeed';
 
@@ -206,6 +215,16 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const [ticketStatusFilter, setTicketStatusFilter] = useState<'Tất cả' | TicketCheckinStatus>('Tất cả');
   const [notificationMenuOpen, setNotificationMenuOpen] = useState(false);
 
+  // Dedicated LLM Traffic & ROI Notification Center (beside Booking Bell) + 5-min per-zone cooldown
+  const [llmMenuOpen, setLlmMenuOpen] = useState(false);
+  const [llmUrgentAlerts, setLlmUrgentAlerts] = useState<CameraMonitorReportItem[]>([]);
+  const [llmLastCheckedAt, setLlmLastCheckedAt] = useState<string>('');
+  const [llmAckUntilByZone, setLlmAckUntilByZone] = useState<Record<string, number>>(
+    loadLlmZoneCooldowns
+  );
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const headerNotificationsRef = useRef<HTMLDivElement | null>(null);
+
   // Security alert acknowledgement state
   const [alerts, setAlerts] = useState<ConservationAlertLog[]>(INITIAL_CONSERVATION_ALERTS);
 
@@ -247,6 +266,122 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     () => liveTickets.filter((t) => !t.isRead),
     [liveTickets]
   );
+
+  // Close header notification popovers on outside click or Escape key
+  useEffect(() => {
+    if (!notificationMenuOpen && !llmMenuOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (
+        headerNotificationsRef.current &&
+        !headerNotificationsRef.current.contains(event.target as Node)
+      ) {
+        setNotificationMenuOpen(false);
+        setLlmMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setNotificationMenuOpen(false);
+        setLlmMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [llmMenuOpen, notificationMenuOpen]);
+
+  // Tick timer while any 5-min zone cooldown is active or LLM popover is open
+  const hasActiveCooldown = useMemo(
+    () => Object.values(llmAckUntilByZone).some((until) => until > nowMs),
+    [llmAckUntilByZone, nowMs]
+  );
+
+  useEffect(() => {
+    if (!llmMenuOpen && !hasActiveCooldown) return;
+    const intervalMs = llmMenuOpen ? 1000 : 5000;
+    const id = window.setInterval(() => {
+      const ts = Date.now();
+      setNowMs(ts);
+      setLlmAckUntilByZone((prev) => {
+        let changed = false;
+        const next: Record<string, number> = {};
+        for (const [zoneId, until] of Object.entries(prev)) {
+          if (until > ts) {
+            next[zoneId] = until;
+          } else {
+            changed = true;
+          }
+        }
+        if (changed) {
+          saveLlmZoneCooldowns(next);
+          return next;
+        }
+        return prev;
+      });
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [hasActiveCooldown, llmMenuOpen]);
+
+  const handleLlmAlertsUpdated = useCallback(
+    (nextAlerts: CameraMonitorReportItem[], checkedAt: string) => {
+      setLlmUrgentAlerts(nextAlerts);
+      setLlmLastCheckedAt(checkedAt);
+      setNowMs(Date.now());
+    },
+    []
+  );
+
+  const handleAcknowledgeLlmZone = useCallback((zoneId: string) => {
+    const ts = Date.now();
+    const until = ts + LLM_ZONE_ACK_COOLDOWN_MS;
+    setNowMs(ts);
+    setLlmAckUntilByZone((prev) => {
+      const next = { ...prev, [zoneId]: until };
+      saveLlmZoneCooldowns(next);
+      return next;
+    });
+  }, []);
+
+  const activeLlmAlerts = useMemo(
+    () => llmUrgentAlerts.filter((a) => nowMs >= (llmAckUntilByZone[a.zone_id] ?? 0)),
+    [llmAckUntilByZone, llmUrgentAlerts, nowMs]
+  );
+
+  const cooldownLlmZones = useMemo(() => {
+    const alertByZone = new Map(llmUrgentAlerts.map((a) => [a.zone_id, a]));
+    return Object.entries(llmAckUntilByZone)
+      .filter(([, until]) => until > nowMs)
+      .map(([zoneId, until]) => {
+        const alert = alertByZone.get(zoneId);
+        const zone = ZONE_CROWD_DATA.find((z) => z.id === zoneId);
+        return {
+          zoneId,
+          cameraId: alert?.camera_id ?? zone?.cameraId ?? zoneId,
+          zoneName: alert?.zone_name ?? zone?.name ?? zoneId,
+          remainingMs: until - nowMs,
+          stillCritical: Boolean(alert),
+          occupancyPct: alert?.occupancy_pct,
+        };
+      })
+      .sort((a, b) => a.remainingMs - b.remainingMs);
+  }, [llmAckUntilByZone, llmUrgentAlerts, nowMs]);
+
+  const handleAcknowledgeAllLlmZones = useCallback(() => {
+    const ts = Date.now();
+    const until = ts + LLM_ZONE_ACK_COOLDOWN_MS;
+    setNowMs(ts);
+    setLlmAckUntilByZone((prev) => {
+      const next = { ...prev };
+      for (const a of activeLlmAlerts) {
+        next[a.zone_id] = until;
+      }
+      saveLlmZoneCooldowns(next);
+      return next;
+    });
+  }, [activeLlmAlerts]);
 
   // Auto-advance timeline scrubber when Play mode is active
   useEffect(() => {
@@ -823,11 +958,225 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div ref={headerNotificationsRef} className="flex items-center gap-2.5 shrink-0">
+            {/* Dedicated LLM Traffic & Skeleton ROI Notification Center (beside Ticket Booking Bell) */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setNotificationMenuOpen((v) => !v)}
+                data-testid="llm-alert-bell"
+                onClick={() => {
+                  setLlmMenuOpen((v) => !v);
+                  setNotificationMenuOpen(false);
+                }}
+                aria-expanded={llmMenuOpen}
+                aria-label={`Thông báo lưu lượng LLM (${activeLlmAlerts.length} cảnh báo chưa tiếp nhận)`}
+                title="Thông báo lưu lượng & khung xương ROI (LLM)"
+                className={`relative inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 transition-colors cursor-pointer ${
+                  activeLlmAlerts.length > 0
+                    ? 'border-[#EF4444]/60 bg-[#EF4444]/15 text-red-100 hover:bg-[#EF4444]/25'
+                    : 'border-[#334155] bg-[#1B2336] text-[#F8FAFC] hover:bg-[#1E293B]'
+                }`}
+              >
+                <Bot
+                  className={`w-4 h-4 ${
+                    activeLlmAlerts.length > 0 ? 'text-[#EF4444]' : 'text-[#38BDF8]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="hidden md:inline text-xs font-medium whitespace-nowrap">
+                  Lưu lượng LLM
+                </span>
+                {activeLlmAlerts.length > 0 && (
+                  <span
+                    data-testid="llm-alert-badge"
+                    className="absolute -top-1.5 -right-1.5 inline-flex min-w-5 h-5 items-center justify-center rounded-full bg-[#EF4444] px-1 font-mono text-[10px] font-bold text-white shadow"
+                  >
+                    {activeLlmAlerts.length}
+                  </span>
+                )}
+              </button>
+
+              {llmMenuOpen && (
+                <div
+                  data-testid="llm-alert-popover"
+                  className="absolute right-0 mt-2 w-[min(92vw,420px)] rounded-2xl border border-[#334155] bg-[#11192C] shadow-2xl z-50 overflow-hidden"
+                >
+                  <div className="flex items-start justify-between gap-2 border-b border-[#334155] px-4 py-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F8FAFC]">
+                        <Bot className="w-3.5 h-3.5 text-[#38BDF8] shrink-0" aria-hidden="true" />
+                        <span>Thông báo Lưu lượng &amp; ROI (LLM)</span>
+                      </div>
+                      <div className="text-[11px] text-[#94A3B8] mt-0.5">
+                        {activeLlmAlerts.length > 0
+                          ? `${activeLlmAlerts.length} khu vực cần xử lý · mỗi khu chỉ báo lại sau 5 phút`
+                          : 'Không có cảnh báo mới · mỗi khu báo tối đa 1 lần / 5 phút'}
+                      </div>
+                      {llmLastCheckedAt && (
+                        <div className="font-mono text-[10px] text-[#64748B] mt-0.5">
+                          Cập nhật: {new Date(llmLastCheckedAt).toLocaleTimeString('vi-VN')}
+                        </div>
+                      )}
+                    </div>
+                    {activeLlmAlerts.length > 1 && (
+                      <button
+                        type="button"
+                        data-testid="llm-ack-all-btn"
+                        onClick={handleAcknowledgeAllLlmZones}
+                        className="shrink-0 inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#1E293B] px-2.5 py-1 text-[11px] font-medium text-[#38BDF8] hover:bg-[#334155] cursor-pointer"
+                      >
+                        <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                        Tiếp nhận tất cả
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="max-h-[420px] overflow-y-auto divide-y divide-[#334155]/70">
+                    {activeLlmAlerts.length === 0 ? (
+                      <div className="p-5 text-center space-y-1.5">
+                        <CheckCircle2
+                          className="w-6 h-6 text-[#22C55E] mx-auto"
+                          aria-hidden="true"
+                        />
+                        <div className="text-xs font-medium text-[#E2E8F0]">
+                          Không có cảnh báo lưu lượng mới
+                        </div>
+                        <p className="text-[11px] text-[#94A3B8]">
+                          Tất cả khu vực đang trong ngưỡng an toàn hoặc đã được tiếp nhận trong 5 phút qua.
+                        </p>
+                      </div>
+                    ) : (
+                      activeLlmAlerts.map((alert) => (
+                        <div
+                          key={alert.zone_id}
+                          data-testid={`llm-alert-item-${alert.zone_id}`}
+                          className="p-3.5 bg-[#EF4444]/8 space-y-2"
+                        >
+                          <div className="flex items-start gap-2.5">
+                            <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#EF4444]/20 text-[#EF4444]">
+                              {alert.safe_zone_intrusions > 0 ? (
+                                <ShieldAlert className="w-4 h-4" aria-hidden="true" />
+                              ) : (
+                                <AlertTriangle className="w-4 h-4" aria-hidden="true" />
+                              )}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-mono text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#EF4444] text-white">
+                                  {alert.camera_id} · {alert.occupancy_pct}%
+                                </span>
+                                {alert.safe_zone_intrusions > 0 && (
+                                  <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">
+                                    Chạm ROI: {alert.safe_zone_intrusions}
+                                  </span>
+                                )}
+                                <span className="font-mono text-[10px] text-[#94A3B8]">
+                                  {alert.current_visitors}/{alert.capacity} khách
+                                </span>
+                              </div>
+                              <div className="text-xs font-semibold text-[#F8FAFC] mt-1 leading-snug">
+                                {alert.headline}
+                              </div>
+                            </div>
+                          </div>
+
+                          <p className="text-[11px] text-[#CBD5E1] leading-relaxed">
+                            {alert.analysis}
+                          </p>
+
+                          <div className="rounded-lg border border-amber-400/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-200 leading-relaxed">
+                            <strong className="text-amber-300">Đề xuất LLM:</strong> {alert.action}
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                            <button
+                              type="button"
+                              data-testid={`llm-ack-btn-${alert.zone_id}`}
+                              onClick={() => handleAcknowledgeLlmZone(alert.zone_id)}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#38BDF8] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:bg-sky-300 transition-colors cursor-pointer"
+                            >
+                              <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                              Đã tiếp nhận (ẩn 5p)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const zone = effectiveZones.find((z) => z.id === alert.zone_id);
+                                if (zone) {
+                                  handleDispatchGuide(zone);
+                                  setSelectedZoneId(zone.id);
+                                  setActiveTab('traffic');
+                                }
+                                handleAcknowledgeLlmZone(alert.zone_id);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#22C55E] px-2.5 py-1.5 text-[11px] font-semibold text-[#0F172A] hover:bg-emerald-400 transition-colors cursor-pointer"
+                            >
+                              <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                              +1 HDV
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveTab('traffic');
+                                setSelectedZoneId(alert.zone_id);
+                                setLlmMenuOpen(false);
+                              }}
+                              className="ml-auto inline-flex items-center gap-1 rounded-lg border border-[#334155] bg-[#1B2336] px-2.5 py-1.5 text-[11px] font-medium text-[#E2E8F0] hover:border-[#38BDF8] transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5 text-[#38BDF8]" aria-hidden="true" />
+                              Xem Cam
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+
+                    {/* Cooldown section: zones already acknowledged (silenced for 5 minutes) */}
+                    {cooldownLlmZones.length > 0 && (
+                      <div
+                        data-testid="llm-cooldown-section"
+                        className="p-3.5 bg-[#0B1222]/80 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[10px] font-mono uppercase tracking-wider text-[#94A3B8]">
+                          <span className="inline-flex items-center gap-1">
+                            <Clock className="w-3 h-3 text-[#38BDF8]" aria-hidden="true" />
+                            Đã tiếp nhận · tạm ẩn 5 phút ({cooldownLlmZones.length})
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {cooldownLlmZones.map((item) => (
+                            <div
+                              key={item.zoneId}
+                              data-testid={`llm-cooldown-item-${item.zoneId}`}
+                              className="flex items-center justify-between gap-2 rounded-lg border border-[#334155]/80 bg-[#11192C] px-2.5 py-1.5 text-[11px]"
+                            >
+                              <div className="min-w-0">
+                                <span className="font-mono font-semibold text-[#CBD5E1]">
+                                  {item.cameraId}
+                                </span>
+                                <span className="text-[#94A3B8]"> · {item.zoneName}</span>
+                              </div>
+                              <span className="shrink-0 rounded-full border border-[#38BDF8]/35 bg-[#38BDF8]/10 px-2 py-0.5 font-mono text-[10px] text-[#38BDF8]">
+                                Báo lại sau {formatCooldownRemaining(item.remainingMs)}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Ticket Booking Notification Bell */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => {
+                  setNotificationMenuOpen((v) => !v);
+                  setLlmMenuOpen(false);
+                }}
                 aria-label={`Thông báo đặt vé (${unreadBookings.length} chưa đọc)`}
                 className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#334155] bg-[#1B2336] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer"
               >
@@ -1076,7 +1425,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 }}
               />
 
-              {/* LLM CAMERA SUPERVISOR (Llama-3.3-70B readings per camera + floating crowd/ROI alerts) */}
+              {/* LLM CAMERA SUPERVISOR (Llama-3.3-70B readings -> header LLM Notification Center) */}
               <LlmCameraSupervisor
                 zones={effectiveZones}
                 liveWebcamSync={liveWebcamSync}
@@ -1085,8 +1434,16 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 timeSlotLabel={
                   useTimelineSimulation
                     ? HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour ?? 'LIVE'
-                    : 'YOLOv8 5-CAM LIVE'
+                    : 'YOLOv8-pose 5-CAM LIVE'
                 }
+                acknowledgedUntilByZone={llmAckUntilByZone}
+                nowMs={nowMs}
+                onAlertsUpdated={handleLlmAlertsUpdated}
+                onAcknowledgeZone={handleAcknowledgeLlmZone}
+                onOpenNotificationCenter={() => {
+                  setLlmMenuOpen(true);
+                  setNotificationMenuOpen(false);
+                }}
                 onSelectZone={(zoneId) => setSelectedZoneId(zoneId)}
                 onDispatchGuide={handleDispatchGuide}
               />
