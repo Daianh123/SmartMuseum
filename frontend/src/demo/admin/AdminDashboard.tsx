@@ -33,8 +33,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -566,34 +564,6 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
         effectiveZones[0]
       ),
     [effectiveZones]
-  );
-
-  const effectiveHourlyData = useMemo(() => {
-    const extraBooked = liveTickets.reduce((sum, t) => sum + (t.quantity || 0), 0);
-    return HOURLY_TRAFFIC_DATA.map((pt, idx) => {
-      const bonus = idx === timeSlotIdx ? extraBooked : 0;
-      const visitors = pt.visitors + bonus;
-      const checkIns = pt.checkIns + (idx === timeSlotIdx ? liveCheckedInVisitors : 0);
-      // Simple AI forecast combining historical pattern + booked QR surge
-      const forecast = Math.round(
-        pt.visitors * (idx >= 4 && idx <= 6 ? 1.06 : 0.98) + extraBooked * 0.65
-      );
-      return {
-        ...pt,
-        visitors,
-        checkIns,
-        forecast,
-      };
-    });
-  }, [liveCheckedInVisitors, liveTickets, timeSlotIdx]);
-
-  const peakHourPoint = useMemo(
-    () =>
-      effectiveHourlyData.reduce(
-        (best, cur) => (cur.visitors > best.visitors ? cur : best),
-        effectiveHourlyData[0]
-      ),
-    [effectiveHourlyData]
   );
 
   const handleDispatchGuide = (zone: ZoneCrowdItem) => {
@@ -1835,116 +1805,47 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 </aside>
               </div>
 
-              {/* Hourly Traffic & AI Forecast AreaChart + Dwell Time Ranking */}
-              <div className="grid lg:grid-cols-12 gap-6">
-                <div className="lg:col-span-8 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
-                        Lưu lượng Thực tế, Check-in QR &amp; Dự báo AI (08:30 – 17:30)
-                      </h2>
-                      <p className="text-xs text-[#94A3B8]">
-                        Đồng bộ tự động số vé đặt trực tuyến ({liveTickets.length} đơn live) vào mô hình dự báo tải
-                      </p>
-                    </div>
-                    <span className="font-mono text-xs text-[#22C55E]">
-                      Cao điểm {peakHourPoint.hour} · {peakHourPoint.visitors} khách
-                    </span>
-                  </div>
-
-                  <div className="h-72 w-full min-w-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={effectiveHourlyData}>
-                        <defs>
-                          <linearGradient id="visitorFlowGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35} />
-                            <stop offset="95%" stopColor="#22C55E" stopOpacity={0.02} />
-                          </linearGradient>
-                        </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis dataKey="hour" stroke="#94A3B8" fontSize={12} />
-                        <YAxis stroke="#94A3B8" fontSize={12} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#0F172A',
-                            borderColor: '#475569',
-                            borderRadius: '10px',
-                            color: '#F8FAFC',
-                            fontSize: '12px',
-                          }}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="visitors"
-                          name="Khách hiện diện"
-                          stroke="#22C55E"
-                          strokeWidth={2}
-                          fill="url(#visitorFlowGrad)"
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="forecast"
-                          name="Dự báo AI"
-                          stroke="#F59E0B"
-                          strokeWidth={2}
-                          strokeDasharray="5 4"
-                          fillOpacity={0}
-                        />
-                        <Area
-                          type="monotone"
-                          dataKey="checkIns"
-                          name="Lượt Check-in QR"
-                          stroke="#38BDF8"
-                          strokeWidth={2}
-                          fillOpacity={0}
-                        />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </div>
+              {/* Dwell Time Comparison by Zone */}
+              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                <div>
+                  <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                    Thời gian Lưu chân TB (Dwell Time)
+                  </h2>
+                  <p className="text-xs text-[#94A3B8]">
+                    Đơn vị: phút/lượt tham quan theo 5 phân khu
+                  </p>
                 </div>
 
-                {/* Dwell Time Comparison by Zone */}
-                <div className="lg:col-span-4 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
-                  <div>
-                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
-                      Thời gian Lưu chân TB (Dwell Time)
-                    </h2>
-                    <p className="text-xs text-[#94A3B8]">
-                      Đơn vị: phút/lượt tham quan theo 5 phân khu
-                    </p>
-                  </div>
-
-                  <div className="h-72 w-full min-w-0">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart
-                        data={effectiveZones.map((z) => ({
-                          name: z.cameraId,
-                          dwell: z.avgStayMinutes,
-                        }))}
-                        layout="vertical"
-                        margin={{ left: 8, right: 16 }}
-                      >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                        <XAxis type="number" stroke="#94A3B8" fontSize={11} />
-                        <YAxis dataKey="name" type="category" stroke="#CBD5E1" fontSize={11} width={76} />
-                        <Tooltip
-                          contentStyle={{
-                            backgroundColor: '#0F172A',
-                            borderColor: '#475569',
-                            borderRadius: '8px',
-                            color: '#F8FAFC',
-                            fontSize: '12px',
-                          }}
-                        />
-                        <Bar
-                          dataKey="dwell"
-                          name="Thời gian lưu (phút)"
-                          fill="#38BDF8"
-                          radius={[0, 6, 6, 0]}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
+                <div className="h-64 w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={effectiveZones.map((z) => ({
+                        name: z.cameraId,
+                        dwell: z.avgStayMinutes,
+                      }))}
+                      layout="vertical"
+                      margin={{ left: 8, right: 16 }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                      <XAxis type="number" stroke="#94A3B8" fontSize={11} />
+                      <YAxis dataKey="name" type="category" stroke="#CBD5E1" fontSize={11} width={76} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: '#0F172A',
+                          borderColor: '#475569',
+                          borderRadius: '8px',
+                          color: '#F8FAFC',
+                          fontSize: '12px',
+                        }}
+                      />
+                      <Bar
+                        dataKey="dwell"
+                        name="Thời gian lưu (phút)"
+                        fill="#38BDF8"
+                        radius={[0, 6, 6, 0]}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
                 </div>
               </div>
             </>
