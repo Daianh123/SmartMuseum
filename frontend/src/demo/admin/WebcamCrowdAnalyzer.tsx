@@ -117,9 +117,10 @@ export function WebcamCrowdAnalyzer({
   const [delegateUsed, setDelegateUsed] = useState<'GPU' | 'CPU'>('GPU');
   const [modelLoadMs, setModelLoadMs] = useState<number | null>(null);
   const [cameraRunning, setCameraRunning] = useState(false);
+  const [videoPaused, setVideoPaused] = useState(false);
+  const [uploadedVideoName, setUploadedVideoName] = useState<string | null>(null);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [imagePreviewUrl, setImagePreviewUrl] = useState<string | null>(null);
-  const [videoFileUrl, setVideoFileUrl] = useState<string | null>(null);
 
   // Live telemetry state
   const [metrics, setMetrics] = useState<CrowdFrameMetrics>({
@@ -136,17 +137,22 @@ export function WebcamCrowdAnalyzer({
   const [inferenceMs, setInferenceMs] = useState(0);
   const [rollingSeries, setRollingSeries] = useState<RollingPoint[]>([]);
 
-  // Refs for real-time animation loop (avoids stale closures)
+  // Refs for real-time animation loop (avoids stale closures & accidental unmount cleanup)
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const overlayCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const videoFileUrlRef = useRef<string | null>(null);
   const rafRef = useRef<number | null>(null);
   const detectorRef = useRef<ObjectDetector | null>(null);
   const detectorModeRef = useRef<'VIDEO' | 'IMAGE'>('VIDEO');
+  const delegateRef = useRef<'GPU' | 'CPU'>('GPU');
+  const onSyncRef = useRef(onSyncZoneMetrics);
+  onSyncRef.current = onSyncZoneMetrics;
   const trackerRef = useRef<VisitorCentroidTracker>(new VisitorCentroidTracker());
   const heatmapRef = useRef<GaussianHeatmapGrid>(new GaussianHeatmapGrid(80, 45));
   const lastVideoTimeRef = useRef<number>(-1);
+  const lastDetectTimestampRef = useRef<number>(0);
   const lastTelemetryFlushRef = useRef<number>(0);
   const lastChartTickRef = useRef<number>(0);
   const fpsWindowRef = useRef<{ frames: number; startMs: number }>({ frames: 0, startMs: 0 });
@@ -198,6 +204,7 @@ export function WebcamCrowdAnalyzer({
         const loaded = await createPersonObjectDetector(neededMode, optsRef.current.scoreThreshold);
         detectorRef.current = loaded.detector;
         detectorModeRef.current = neededMode;
+        delegateRef.current = loaded.delegate;
         setDelegateUsed(loaded.delegate);
         setModelLoadMs(loaded.loadTimeMs);
         setModelStatus('ready');
@@ -224,8 +231,33 @@ export function WebcamCrowdAnalyzer({
     });
   }, [scoreThreshold]);
 
-  const stopMediaLoop = useCallback(
-    (clearSync = true) => {
+  const stopMediaLoop = useCallback((clearSync = true) => {
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.srcObject = null;
+      videoRef.current.removeAttribute('src');
+      videoRef.current.load();
+    }
+    setCameraRunning(false);
+    setVideoPaused(false);
+    setFps(0);
+    if (clearSync) {
+      setUploadedVideoName(null);
+      onSyncRef.current(null);
+    }
+  }, []);
+
+  // Cleanup ONLY when component actually unmounts (empty deps!)
+  useEffect(() => {
+    return () => {
       if (rafRef.current !== null) {
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
@@ -234,32 +266,16 @@ export function WebcamCrowdAnalyzer({
         streamRef.current.getTracks().forEach((t) => t.stop());
         streamRef.current = null;
       }
-      if (videoRef.current) {
-        videoRef.current.pause();
-        videoRef.current.srcObject = null;
-      }
-      setCameraRunning(false);
-      setFps(0);
-      if (clearSync) {
-        onSyncZoneMetrics(null);
-      }
-    },
-    [onSyncZoneMetrics]
-  );
-
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      stopMediaLoop(false);
       if (detectorRef.current) {
         detectorRef.current.close();
         detectorRef.current = null;
       }
-      if (videoFileUrl) {
-        URL.revokeObjectURL(videoFileUrl);
+      if (videoFileUrlRef.current) {
+        URL.revokeObjectURL(videoFileUrlRef.current);
+        videoFileUrlRef.current = null;
       }
     };
-  }, [stopMediaLoop, videoFileUrl]);
+  }, []);
 
   const handleResetSession = useCallback(() => {
     trackerRef.current.reset();
@@ -303,10 +319,13 @@ export function WebcamCrowdAnalyzer({
           if (video.currentTime !== lastVideoTimeRef.current) {
             lastVideoTimeRef.current = video.currentTime;
             const nowMs = performance.now();
+            // MediaPipe VIDEO mode requires strictly increasing integer millisecond timestamps
+            const detectTs = Math.max(Math.floor(nowMs), lastDetectTimestampRef.current + 1);
+            lastDetectTimestampRef.current = detectTs;
             const tInf0 = nowMs;
 
             try {
-              const result = detector.detectForVideo(video, nowMs);
+              const result = detector.detectForVideo(video, detectTs);
               const infDuration = performance.now() - tInf0;
 
               const opts = optsRef.current;
@@ -368,7 +387,7 @@ export function WebcamCrowdAnalyzer({
                 setInferenceMs(roundedInf);
                 setMetrics(frameMetrics);
 
-                onSyncZoneMetrics({
+                onSyncRef.current({
                   zoneId: opts.boundZoneId,
                   active: true,
                   currentVisitors: frameMetrics.currentCount,
@@ -381,7 +400,7 @@ export function WebcamCrowdAnalyzer({
                   inferenceMs: roundedInf,
                   safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
                   subzoneCounts: frameMetrics.subzoneCounts,
-                  delegate: delegateUsed,
+                  delegate: delegateRef.current,
                   updatedAt: formatClockTime(new Date()),
                 });
               }
@@ -410,7 +429,7 @@ export function WebcamCrowdAnalyzer({
 
       rafRef.current = window.requestAnimationFrame(tick);
     },
-    [delegateUsed, onSyncZoneMetrics]
+    []
   );
 
   const handleStartWebcam = useCallback(async () => {
@@ -550,7 +569,7 @@ export function WebcamCrowdAnalyzer({
                 },
               ]);
 
-              onSyncZoneMetrics({
+              onSyncRef.current({
                 zoneId: activeZone,
                 active: true,
                 currentVisitors: frameMetrics.currentCount,
@@ -563,7 +582,7 @@ export function WebcamCrowdAnalyzer({
                 inferenceMs: infMs,
                 safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
                 subzoneCounts: frameMetrics.subzoneCounts,
-                delegate: delegateUsed,
+                delegate: delegateRef.current,
                 updatedAt: formatClockTime(new Date()),
               });
               resolve();
@@ -578,7 +597,7 @@ export function WebcamCrowdAnalyzer({
         );
       }
     },
-    [delegateUsed, ensureDetector, handleResetSession, onSyncZoneMetrics, stopMediaLoop]
+    [ensureDetector, handleResetSession, stopMediaLoop]
   );
 
   // Re-draw static image overlay cleanly when layer toggles change in image mode
@@ -633,28 +652,74 @@ export function WebcamCrowdAnalyzer({
     setCameraError(null);
     stopMediaLoop(false);
     setSourceMode('video');
+    setImagePreviewUrl(null);
+    setUploadedVideoName(file.name);
     handleResetSession();
 
     const objectUrl = URL.createObjectURL(file);
-    setVideoFileUrl((prev) => {
-      if (prev) URL.revokeObjectURL(prev);
-      return objectUrl;
-    });
+    if (videoFileUrlRef.current) {
+      URL.revokeObjectURL(videoFileUrlRef.current);
+    }
+    videoFileUrlRef.current = objectUrl;
 
     try {
       const detector = await ensureDetector('VIDEO');
       const video = videoRef.current;
       if (!video) return;
+
+      video.srcObject = null;
       video.src = objectUrl;
       video.loop = true;
       video.muted = true;
+      video.playsInline = true;
+      video.load();
+
+      await new Promise<void>((resolve, reject) => {
+        const onLoaded = () => {
+          cleanup();
+          resolve();
+        };
+        const onErr = () => {
+          cleanup();
+          reject(
+            new Error(
+              `Trình duyệt không giải mã được định dạng video "${file.name}". Vui lòng dùng tệp MP4 (H.264) hoặc WebM.`
+            )
+          );
+        };
+        const cleanup = () => {
+          video.removeEventListener('loadeddata', onLoaded);
+          video.removeEventListener('error', onErr);
+        };
+        if (video.readyState >= 2) {
+          resolve();
+          return;
+        }
+        video.addEventListener('loadeddata', onLoaded, { once: true });
+        video.addEventListener('error', onErr, { once: true });
+      });
+
       await video.play();
+      setVideoPaused(false);
       setCameraRunning(true);
       runVideoDetectionLoop(detector, false);
     } catch (err) {
+      setCameraRunning(false);
       setCameraError(
         err instanceof Error ? err.message : 'Không thể phát và phân tích tệp video.'
       );
+    }
+  };
+
+  const handleToggleVideoPause = async () => {
+    const video = videoRef.current;
+    if (!video || sourceMode !== 'video') return;
+    if (video.paused) {
+      await video.play();
+      setVideoPaused(false);
+    } else {
+      video.pause();
+      setVideoPaused(true);
     }
   };
 
@@ -783,12 +848,30 @@ export function WebcamCrowdAnalyzer({
             className="inline-flex items-center gap-1.5 rounded-xl border border-[#334155] bg-[#0F172A] px-3 py-2.5 text-xs font-medium text-[#E2E8F0] hover:border-[#38BDF8] transition-colors cursor-pointer"
           >
             <Video className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
-            Video CCTV
+            {sourceMode === 'video' && cameraRunning ? 'Đổi Video CCTV' : 'Tải Video CCTV'}
           </button>
+          {sourceMode === 'video' && cameraRunning && (
+            <>
+              <button
+                type="button"
+                onClick={() => void handleToggleVideoPause()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/50 bg-amber-500/15 px-3 py-2.5 text-xs font-semibold text-amber-200 hover:bg-amber-500/25 transition-colors cursor-pointer"
+              >
+                {videoPaused ? 'Tiếp tục' : 'Tạm dừng'}
+              </button>
+              <button
+                type="button"
+                onClick={() => stopMediaLoop(true)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EF4444] px-3 py-2.5 text-xs font-semibold text-white hover:bg-red-600 transition-colors cursor-pointer"
+              >
+                Dừng Video
+              </button>
+            </>
+          )}
           <input
             ref={uploadVideoInputRef}
             type="file"
-            accept="video/mp4,video/webm,video/quicktime"
+            accept="video/*,.mp4,.webm,.mov,.m4v"
             className="hidden"
             onChange={(e) => {
               void handleUploadVideoFile(e.target.files?.[0]);
@@ -808,7 +891,7 @@ export function WebcamCrowdAnalyzer({
               ref={videoRef}
               playsInline
               muted
-              className={`h-full w-full object-cover ${
+              className={`h-full w-full object-contain bg-[#0B1120] ${
                 sourceMode === 'image' ? 'hidden' : 'block'
               } ${sourceMode === 'webcam' && mirrored ? '-scale-x-100' : ''}`}
             />
@@ -845,7 +928,7 @@ export function WebcamCrowdAnalyzer({
                   {cameraRunning
                     ? sourceMode === 'webcam'
                       ? 'WEBCAM LIVE'
-                      : 'VIDEO CCTV LIVE'
+                      : `VIDEO CCTV${uploadedVideoName ? ` · ${uploadedVideoName.slice(0, 24)}` : ''}`
                     : sourceMode === 'image' && imagePreviewUrl
                       ? 'PHÂN TÍCH ẢNH'
                       : 'SẴN SÀNG KHỞI CHẠY'}
