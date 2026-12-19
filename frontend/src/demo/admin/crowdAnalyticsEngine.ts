@@ -73,93 +73,126 @@ let prepCtx: CanvasRenderingContext2D | null = null;
 let sahiCanvas: HTMLCanvasElement | null = null;
 let sahiCtx: CanvasRenderingContext2D | null = null;
 
-export async function createYoloPersonDetector(): Promise<LoadedYoloDetector> {
-  const worker = new Worker(new URL('./yoloWorker.ts', import.meta.url), {
-    type: 'module',
-  });
+let sharedYoloPromise: Promise<LoadedYoloDetector> | null = null;
 
-  let nextReqId = 1;
-  const pending = new Map<
-    number,
-    { resolve: (val: unknown) => void; reject: (err: Error) => void }
-  >();
+/**
+ * Shared singleton YOLOv8n (416x416 ONNX Web Worker) with FIFO serialized inference queue.
+ * Allows the main Webcam analyzer AND all 5 gallery camera cards to run real YOLOv8n
+ * simultaneously without spawning multiple WASM workers or duplicating memory.
+ */
+export function getSharedYoloDetector(): Promise<LoadedYoloDetector> {
+  if (sharedYoloPromise) return sharedYoloPromise;
 
-  worker.onmessage = (event: MessageEvent) => {
-    const data = event.data as {
-      type: string;
-      reqId: number;
-      loadTimeMs?: number;
-      runtimeLabel?: string;
-      boxes?: DetectedPersonBox[];
-      error?: string;
-    };
-    const entry = pending.get(data.reqId);
-    if (!entry) return;
-    pending.delete(data.reqId);
+  sharedYoloPromise = (async () => {
+    const worker = new Worker(new URL('./yoloWorker.ts', import.meta.url), {
+      type: 'module',
+    });
 
-    if (data.type === 'error') {
-      entry.reject(new Error(data.error || 'YOLOv8 Worker error'));
-    } else if (data.type === 'init_ok') {
-      entry.resolve({
-        loadTimeMs: data.loadTimeMs ?? 0,
-        runtimeLabel: data.runtimeLabel ?? 'ONNX Web Worker (WASM SIMD)',
-      });
-    } else if (data.type === 'infer_ok') {
-      entry.resolve(data.boxes ?? []);
-    }
-  };
+    let nextReqId = 1;
+    let queueTail: Promise<unknown> = Promise.resolve();
+    const pending = new Map<
+      number,
+      { resolve: (val: unknown) => void; reject: (err: Error) => void }
+    >();
 
-  worker.onerror = (err) => {
-    for (const entry of pending.values()) {
-      entry.reject(new Error(err.message || 'YOLOv8 Web Worker crashed'));
-    }
-    pending.clear();
-  };
+    worker.onmessage = (event: MessageEvent) => {
+      const data = event.data as {
+        type: string;
+        reqId: number;
+        loadTimeMs?: number;
+        runtimeLabel?: string;
+        boxes?: DetectedPersonBox[];
+        error?: string;
+      };
+      const entry = pending.get(data.reqId);
+      if (!entry) return;
+      pending.delete(data.reqId);
 
-  const initRes = await new Promise<{ loadTimeMs: number; runtimeLabel: string }>(
-    (resolve, reject) => {
-      const reqId = nextReqId++;
-      pending.set(reqId, {
-        resolve: (v) => resolve(v as { loadTimeMs: number; runtimeLabel: string }),
-        reject,
-      });
-      worker.postMessage({ type: 'init', reqId });
-    }
-  );
-
-  return {
-    runtimeLabel: initRes.runtimeLabel,
-    loadTimeMs: initRes.loadTimeMs,
-    inferBuffer: (tensorBuffer, srcW, srcH, scale, padX, padY, minScore) =>
-      new Promise<DetectedPersonBox[]>((resolve, reject) => {
-        const reqId = nextReqId++;
-        pending.set(reqId, {
-          resolve: (v) => resolve(v as DetectedPersonBox[]),
-          reject,
+      if (data.type === 'error') {
+        entry.reject(new Error(data.error || 'YOLOv8 Worker error'));
+      } else if (data.type === 'init_ok') {
+        entry.resolve({
+          loadTimeMs: data.loadTimeMs ?? 0,
+          runtimeLabel: data.runtimeLabel ?? 'ONNX Web Worker (WASM SIMD)',
         });
-        worker.postMessage(
-          {
-            type: 'infer',
-            reqId,
-            tensorBuffer,
-            srcW,
-            srcH,
-            scale,
-            padX,
-            padY,
-            minScore,
-          },
-          [tensorBuffer]
-        );
-      }),
-    dispose: () => {
+      } else if (data.type === 'infer_ok') {
+        entry.resolve(data.boxes ?? []);
+      }
+    };
+
+    worker.onerror = (err) => {
       for (const entry of pending.values()) {
-        entry.reject(new Error('YOLOv8 worker disposed'));
+        entry.reject(new Error(err.message || 'YOLOv8 Web Worker crashed'));
       }
       pending.clear();
-      worker.terminate();
-    },
-  };
+      sharedYoloPromise = null;
+    };
+
+    const initRes = await new Promise<{ loadTimeMs: number; runtimeLabel: string }>(
+      (resolve, reject) => {
+        const reqId = nextReqId++;
+        pending.set(reqId, {
+          resolve: (v) => resolve(v as { loadTimeMs: number; runtimeLabel: string }),
+          reject,
+        });
+        worker.postMessage({ type: 'init', reqId });
+      }
+    );
+
+    const inferBuffer = (
+      tensorBuffer: ArrayBuffer,
+      srcW: number,
+      srcH: number,
+      scale: number,
+      padX: number,
+      padY: number,
+      minScore: number
+    ): Promise<DetectedPersonBox[]> => {
+      const task = queueTail.then(
+        () =>
+          new Promise<DetectedPersonBox[]>((resolve, reject) => {
+            const reqId = nextReqId++;
+            pending.set(reqId, {
+              resolve: (v) => resolve(v as DetectedPersonBox[]),
+              reject,
+            });
+            worker.postMessage(
+              {
+                type: 'infer',
+                reqId,
+                tensorBuffer,
+                srcW,
+                srcH,
+                scale,
+                padX,
+                padY,
+                minScore,
+              },
+              [tensorBuffer]
+            );
+          })
+      );
+      queueTail = task.catch(() => {});
+      return task;
+    };
+
+    return {
+      runtimeLabel: initRes.runtimeLabel,
+      loadTimeMs: initRes.loadTimeMs,
+      inferBuffer,
+      // Shared singleton stays alive across camera cards & tab switches
+      dispose: () => {},
+    };
+  })().catch((err) => {
+    sharedYoloPromise = null;
+    throw err;
+  });
+
+  return sharedYoloPromise;
+}
+
+export async function createYoloPersonDetector(): Promise<LoadedYoloDetector> {
+  return getSharedYoloDetector();
 }
 
 function boxIoU(a: DetectedPersonBox, b: DetectedPersonBox): number {
@@ -580,6 +613,58 @@ export class GaussianHeatmapGrid {
     ctx.drawImage(this.offscreen, 0, 0, destWidth, destHeight);
     ctx.restore();
   }
+}
+
+export function drawStaticYoloDetections(
+  canvas: HTMLCanvasElement,
+  params: {
+    sourceWidth: number;
+    sourceHeight: number;
+    boxes: DetectedPersonBox[];
+    showHeatmap: boolean;
+    showBoxes: boolean;
+    occupancyPct: number;
+  }
+): void {
+  const { sourceWidth, sourceHeight, boxes, showHeatmap, showBoxes, occupancyPct } = params;
+  if (sourceWidth <= 0 || sourceHeight <= 0) return;
+
+  if (canvas.width !== sourceWidth || canvas.height !== sourceHeight) {
+    canvas.width = sourceWidth;
+    canvas.height = sourceHeight;
+  }
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  const heatmap = new GaussianHeatmapGrid(72, 42);
+  for (const box of boxes) {
+    heatmap.addPoint(box.anchorNx, box.anchorNy, 2.2, 5.0);
+  }
+
+  const fakeTracks: TrackedVisitor[] = boxes.map((box, idx) => ({
+    id: idx + 1,
+    box,
+    score: box.score,
+    firstSeenMs: 0,
+    lastSeenMs: 1000,
+    dwellSeconds: 1,
+    trail: [{ nx: box.anchorNx, ny: box.anchorNy }],
+    inSafeZone: false,
+  }));
+
+  drawWebcamAnalysisOverlay(ctx, sourceWidth, sourceHeight, {
+    sourceWidth,
+    sourceHeight,
+    mirrored: false,
+    showHeatmap,
+    showBoxes,
+    showTrails: false,
+    showSafeZone: false,
+    safeZone: DEFAULT_SAFE_ZONE_ROI,
+    heatmap,
+    tracks: fakeTracks,
+    occupancyPct,
+  });
 }
 
 export function renderHotspotKdeToCanvas(

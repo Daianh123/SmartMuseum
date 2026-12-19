@@ -22,6 +22,7 @@ import {
   Phone,
   Play,
   QrCode,
+  RefreshCw,
   Search,
   ShieldAlert,
   Ticket,
@@ -61,10 +62,11 @@ import {
   markTicketBookingsRead,
   updateTicketBookingStatus,
 } from '../ticketApi';
-import { renderHotspotKdeToCanvas } from './crowdAnalyticsEngine';
+import { drawStaticYoloDetections, renderHotspotKdeToCanvas } from './crowdAnalyticsEngine';
 import { FloorplanFlowMap } from './FloorplanFlowMap';
 import { LlmCameraSupervisor } from './LlmCameraSupervisor';
 import { WebcamCrowdAnalyzer, type LiveWebcamZoneSync } from './WebcamCrowdAnalyzer';
+import { ZoneYoloCameraFeed, type ZoneYoloTelemetry } from './ZoneYoloCameraFeed';
 
 function ZoneKdeCanvas({ hotspots }: { hotspots: HeatmapHotspot[] }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -81,6 +83,39 @@ function ZoneKdeCanvas({ hotspots }: { hotspots: HeatmapHotspot[] }) {
       height={200}
       aria-hidden="true"
       className="absolute inset-0 h-full w-full pointer-events-none"
+    />
+  );
+}
+
+function EnlargedYoloCanvas({
+  telemetry,
+  showHeatmap,
+  showBoxes,
+  occupancyPct,
+}: {
+  telemetry: ZoneYoloTelemetry;
+  showHeatmap: boolean;
+  showBoxes: boolean;
+  occupancyPct: number;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current || telemetry.sourceWidth <= 0) return;
+    drawStaticYoloDetections(canvasRef.current, {
+      sourceWidth: telemetry.sourceWidth,
+      sourceHeight: telemetry.sourceHeight,
+      boxes: telemetry.boxes,
+      showHeatmap,
+      showBoxes,
+      occupancyPct,
+    });
+  }, [occupancyPct, showBoxes, showHeatmap, telemetry]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="pointer-events-none absolute inset-0 h-full w-full object-contain"
     />
   );
 }
@@ -126,14 +161,17 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const [activeTab, setActiveTab] = useState<AdminTab>('traffic');
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  // Traffic & Camera Heatmap state
-  const [selectedZoneId, setSelectedZoneId] = useState<string>(ZONE_CROWD_DATA[1].id);
+  // Traffic & Camera Heatmap state (All 5 zones powered by real YOLOv8n ONNX)
+  const [selectedZoneId, setSelectedZoneId] = useState<string>(ZONE_CROWD_DATA[0].id);
   const [areaFilter, setAreaFilter] = useState<'ALL' | 'Khu A' | 'Khu B' | 'Khu C'>('ALL');
   const [zoneViewMode, setZoneViewMode] = useState<'cameras' | 'floorplan'>('cameras');
   const [showHeatmapLayer, setShowHeatmapLayer] = useState(true);
   const [showHotspotLabels, setShowHotspotLabels] = useState(true);
+  const [yoloScanVersion, setYoloScanVersion] = useState(0);
+  const [zoneYoloMap, setZoneYoloMap] = useState<Record<string, ZoneYoloTelemetry>>({});
   const [liveWebcamSync, setLiveWebcamSync] = useState<LiveWebcamZoneSync | null>(null);
   const [timeSlotIdx, setTimeSlotIdx] = useState<number>(5); // Default 14:30 peak reference
+  const [useTimelineSimulation, setUseTimelineSimulation] = useState(false);
   const [isPlayingTimeline, setIsPlayingTimeline] = useState(false);
   const [extraGuidesByZone, setExtraGuidesByZone] = useState<Record<string, number>>({});
   const [dispatchLog, setDispatchLog] = useState<Array<{ id: string; time: string; text: string }>>(
@@ -207,11 +245,18 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     [liveTickets]
   );
 
+  const handleZoneYoloTelemetry = useCallback((telemetry: ZoneYoloTelemetry) => {
+    setZoneYoloMap((prev) => ({
+      ...prev,
+      [telemetry.zoneId]: telemetry,
+    }));
+  }, []);
+
   const effectiveZones = useMemo<ZoneCrowdItem[]>(() => {
     return ZONE_CROWD_DATA.map((zone, idx) => {
       const addedGuides = extraGuidesByZone[zone.id] ?? 0;
 
-      // Override directly with live Webcam ML detections if bound to this zone
+      // Priority 1: Live main Webcam / CCTV analyzer bound directly to this zone
       if (liveWebcamSync?.active && liveWebcamSync.zoneId === zone.id) {
         const occ = liveWebcamSync.occupancyPct;
         const status: ZoneCrowdItem['status'] =
@@ -231,8 +276,8 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
           liveWebcamSync.safeZoneIntrusions > 0
             ? `CẢNH BÁO AI: Phát hiện ${liveWebcamSync.safeZoneIntrusions} khách tiến sát vùng bảo vệ 80 cm. Cần nhắc nhở trực tiếp ngay!`
             : occ >= 80
-              ? `Camera AI đo mật độ ${occ}% (${liveWebcamSync.currentVisitors}/${liveWebcamSync.capacity} khách · ${liveWebcamSync.inferenceMs} ms). Khuyến nghị điều phối thêm 1 HDV và phân luồng sang khu thông thoáng.`
-              : `Camera AI (${liveWebcamSync.delegate}) đang hoạt động ổn định ở ${liveWebcamSync.fps} FPS. Mật độ trong ngưỡng an toàn.`;
+              ? `YOLOv8n trực tiếp đo mật độ ${occ}% (${liveWebcamSync.currentVisitors}/${liveWebcamSync.capacity} khách · ${liveWebcamSync.inferenceMs} ms). Khuyến nghị điều phối thêm 1 HDV và phân luồng sang khu thông thoáng.`
+              : `YOLOv8n trực tiếp đang hoạt động ổn định (${liveWebcamSync.inferenceMs} ms/khung). Mật độ trong ngưỡng an toàn.`;
 
         return {
           ...zone,
@@ -248,35 +293,69 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
         };
       }
 
-      const factor = TIME_SLOT_ZONE_FACTORS[zone.id]?.[timeSlotIdx] ?? 1.0;
-      const qrBonus = idx === 0 ? liveCheckedInVisitors : 0;
-      const guideRelief = Math.max(0.86, 1 - addedGuides * 0.05);
-      const scaledVisitors = Math.min(
+      // Priority 2: Real per-camera YOLOv8n ONNX detection on each of the 5 camera feeds
+      const yoloCam = zoneYoloMap[zone.id];
+      const baseCount = yoloCam ? yoloCam.detectedCount : zone.currentVisitors;
+      const factor = useTimelineSimulation
+        ? TIME_SLOT_ZONE_FACTORS[zone.id]?.[timeSlotIdx] ?? 1.0
+        : 1.0;
+      const qrBonus = useTimelineSimulation && idx === 0 ? liveCheckedInVisitors : 0;
+      const guideRelief = Math.max(0.84, 1 - addedGuides * 0.06);
+
+      const finalVisitors = Math.min(
         zone.capacity,
-        Math.max(0, Math.round(zone.currentVisitors * factor * guideRelief) + qrBonus)
+        Math.max(0, Math.round(baseCount * factor * guideRelief) + qrBonus)
       );
-      const occ = Math.min(100, Math.round((scaledVisitors / zone.capacity) * 100));
+      const occ = Math.min(100, Math.round((finalVisitors / Math.max(1, zone.capacity)) * 100));
       const status: ZoneCrowdItem['status'] =
         occ >= 80 ? 'Cảnh báo quá tải' : occ >= 60 ? 'Ổn định' : 'Thông thoáng';
-      const ratio = zone.currentVisitors > 0 ? scaledVisitors / zone.currentVisitors : factor;
 
-      const scaledHotspots: HeatmapHotspot[] = zone.hotspots.map((spot) => {
-        const cnt = Math.max(0, Math.round(spot.count * ratio));
-        const level: HeatmapHotspot['level'] =
-          occ >= 80 ? 'high' : occ >= 60 ? 'medium' : 'low';
-        return { ...spot, count: cnt, level };
-      });
+      const subNames = ['Vùng Trái khung cam', 'Trung tâm khung cam', 'Vùng Phải khung cam'];
+      const hotspots: HeatmapHotspot[] = yoloCam
+        ? yoloCam.subzoneCounts.map((cnt, i) => ({
+            id: `${zone.id}-yolo-${i}`,
+            xPct: i === 0 ? 22 : i === 1 ? 50 : 78,
+            yPct: 58,
+            size: cnt >= 3 ? 112 : cnt >= 1 ? 80 : 52,
+            level: cnt >= 3 ? 'high' : cnt >= 1 ? 'medium' : 'low',
+            count: cnt,
+            label: subNames[i],
+          }))
+        : zone.hotspots;
+
+      const recText = yoloCam
+        ? occ >= 80
+          ? `YOLOv8n (${yoloCam.inferenceMs} ms) phát hiện ${finalVisitors}/${zone.capacity} khách (${occ}% — Đông đúc). Khuyến nghị điều động +1 HDV và giãn luồng sang khu thông thoáng.`
+          : occ >= 60
+            ? `YOLOv8n (${yoloCam.inferenceMs} ms) ghi nhận ${finalVisitors}/${zone.capacity} khách (${occ}%). Lưu lượng tăng vừa, tiếp tục giám sát.`
+            : `YOLOv8n (${yoloCam.inferenceMs} ms) ghi nhận ${finalVisitors}/${zone.capacity} khách (${occ}%). Khu vực thông thoáng, sẵn sàng đón khách điều tiết.`
+        : zone.recommendation;
 
       return {
         ...zone,
-        currentVisitors: scaledVisitors,
+        cameraImage:
+          yoloCam && yoloCam.mode === 'image' ? yoloCam.sourceUrl : zone.cameraImage,
+        currentVisitors: finalVisitors,
         occupancyPct: occ,
         status,
+        fps: yoloCam?.fps || zone.fps,
         activeGuides: zone.activeGuides + addedGuides,
-        hotspots: scaledHotspots,
+        avgStayMinutes:
+          yoloCam && yoloCam.mode === 'video'
+            ? Math.max(1, Math.round((yoloCam.avgDwellSeconds / 60) * 10) / 10)
+            : zone.avgStayMinutes,
+        recommendation: recText,
+        hotspots,
       };
     });
-  }, [extraGuidesByZone, liveCheckedInVisitors, liveWebcamSync, timeSlotIdx]);
+  }, [
+    extraGuidesByZone,
+    liveCheckedInVisitors,
+    liveWebcamSync,
+    timeSlotIdx,
+    useTimelineSimulation,
+    zoneYoloMap,
+  ]);
 
   const selectedZone = useMemo(
     () => effectiveZones.find((z) => z.id === selectedZoneId) ?? effectiveZones[0],
@@ -470,67 +549,83 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
 
   const renderCameraOverlay = (zone: ZoneCrowdItem, isLarge = false) => {
     const isWebcamBound = liveWebcamSync?.active && liveWebcamSync.zoneId === zone.id;
+    const yoloCam = zoneYoloMap[zone.id];
+    const hasYoloBoxes = Boolean(yoloCam && yoloCam.sourceWidth > 0);
     return (
       <>
         <img
           src={zone.cameraImage}
           alt={`Camera ${zone.cameraId} — ${zone.name}`}
-          className="h-full w-full object-cover brightness-75 contrast-110"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/20 to-[#0F172A]/55"
+          className={`h-full w-full ${
+            hasYoloBoxes ? 'object-contain bg-[#0B1120]' : 'object-cover brightness-75 contrast-110'
+          }`}
         />
 
-        {showHeatmapLayer && <ZoneKdeCanvas hotspots={zone.hotspots} />}
-
-        {showHotspotLabels && (
-          <div className="absolute inset-0 pointer-events-none">
-            {zone.hotspots.map((spot) => (
-              <div
-                key={`${spot.id}-pin`}
-                style={{
-                  left: `${spot.xPct}%`,
-                  top: `${spot.yPct}%`,
-                  transform: 'translate(-50%, -50%)',
-                }}
-                className="absolute flex items-center gap-1 rounded-full border border-white/25 bg-[#0F172A]/85 px-2 py-0.5 font-mono text-[10px] text-[#F8FAFC] shadow"
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    spot.level === 'high'
-                      ? 'bg-[#EF4444]'
-                      : spot.level === 'medium'
-                        ? 'bg-amber-400'
-                        : 'bg-[#22C55E]'
-                  }`}
-                />
-                <span>{spot.count}</span>
-                {isLarge && (
-                  <span className="hidden sm:inline text-[#CBD5E1] font-sans">· {spot.label}</span>
-                )}
+        {hasYoloBoxes && yoloCam ? (
+          <EnlargedYoloCanvas
+            telemetry={yoloCam}
+            showHeatmap={showHeatmapLayer}
+            showBoxes={showHotspotLabels}
+            occupancyPct={zone.occupancyPct}
+          />
+        ) : (
+          <>
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/20 to-[#0F172A]/55"
+            />
+            {showHeatmapLayer && <ZoneKdeCanvas hotspots={zone.hotspots} />}
+            {showHotspotLabels && (
+              <div className="absolute inset-0 pointer-events-none">
+                {zone.hotspots.map((spot) => (
+                  <div
+                    key={`${spot.id}-pin`}
+                    style={{
+                      left: `${spot.xPct}%`,
+                      top: `${spot.yPct}%`,
+                      transform: 'translate(-50%, -50%)',
+                    }}
+                    className="absolute flex items-center gap-1 rounded-full border border-white/25 bg-[#0F172A]/85 px-2 py-0.5 font-mono text-[10px] text-[#F8FAFC] shadow"
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        spot.level === 'high'
+                          ? 'bg-[#EF4444]'
+                          : spot.level === 'medium'
+                            ? 'bg-amber-400'
+                            : 'bg-[#22C55E]'
+                      }`}
+                    />
+                    <span>{spot.count}</span>
+                    {isLarge && (
+                      <span className="hidden sm:inline text-[#CBD5E1] font-sans">· {spot.label}</span>
+                    )}
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
+            )}
+          </>
         )}
 
         {/* Camera HUD top */}
         <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
           <span
             className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
-              isWebcamBound
+              isWebcamBound || hasYoloBoxes
                 ? 'bg-[#22C55E] text-[#0F172A]'
                 : 'bg-[#0F172A]/85 border border-white/15 text-[#F8FAFC]'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                isWebcamBound ? 'bg-[#0F172A] animate-pulse' : 'bg-[#22C55E]'
+                isWebcamBound || hasYoloBoxes ? 'bg-[#0F172A] animate-pulse' : 'bg-[#22C55E]'
               }`}
             />
             {isWebcamBound
-              ? `WEBCAM AI · ${zone.fps} FPS`
-              : `${zone.cameraId} · ${zone.fps} FPS`}
+              ? `WEBCAM YOLOv8 · ${zone.fps} FPS`
+              : hasYoloBoxes && yoloCam
+                ? `${zone.cameraId} · YOLOv8 (${yoloCam.inferenceMs} ms)`
+                : `${zone.cameraId} · ${zone.fps} FPS`}
           </span>
           <span
             className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
@@ -932,12 +1027,17 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
               <LlmCameraSupervisor
                 zones={effectiveZones}
                 liveWebcamSync={liveWebcamSync}
-                timeSlotLabel={HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour ?? 'LIVE'}
+                yoloActiveZoneIds={Object.keys(zoneYoloMap)}
+                timeSlotLabel={
+                  useTimelineSimulation
+                    ? HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour ?? 'LIVE'
+                    : 'YOLOv8 5-CAM LIVE'
+                }
                 onSelectZone={(zoneId) => setSelectedZoneId(zoneId)}
                 onDispatchGuide={handleDispatchGuide}
               />
 
-              {/* 5-Zone Camera KDE Grid OR 2D Floorplan Flow Map + Time-Lapse Scrubber */}
+              {/* 5-Zone Multi-Camera YOLOv8n KDE Grid OR 2D Floorplan Flow Map */}
               <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-5">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   <div>
@@ -948,11 +1048,11 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         <MapIcon className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
                       )}
                       {zoneViewMode === 'cameras'
-                        ? 'Camera Heat Map KDE Theo Từng Khu Vực (5 Phân Khu)'
+                        ? '5 Luồng Camera Phân Khu — Nhận diện YOLOv8n & Bản đồ nhiệt KDE'
                         : 'Bản đồ Mặt bằng 2D Khuôn viên VME & Luồng Di chuyển'}
                     </h2>
                     <p className="text-xs text-[#94A3B8]">
-                      Nhấn vào từng phân khu để xem chi tiết điều phối hoặc kéo thanh thời gian xem biến thiên mật độ trong ngày
+                      Cả 5 camera đều chạy trực tiếp mô hình học sâu YOLOv8n (416×416 ONNX). Bạn có thể bấm "Gắn Video" hoặc "Gắn Ảnh" riêng cho từng camera để kiểm thử đồng thời.
                     </p>
                   </div>
 
@@ -973,7 +1073,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         }`}
                       >
                         <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                        Camera KDE
+                        5 Cam YOLOv8
                       </button>
                       <button
                         type="button"
@@ -1030,7 +1130,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                           }`}
                         >
                           <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-                          Lớp nhiệt
+                          Lớp nhiệt KDE
                         </button>
 
                         <button
@@ -1044,7 +1144,20 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                           }`}
                         >
                           <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                          Cụm khách
+                          Khung YOLOv8
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUseTimelineSimulation(false);
+                            setIsPlayingTimeline(false);
+                            setYoloScanVersion((v) => v + 1);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#22C55E]/50 bg-[#22C55E]/15 px-2.5 py-1.5 text-xs font-semibold text-[#22C55E] hover:bg-[#22C55E]/25 transition-colors cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
+                          Quét YOLOv8 (5 Cam)
                         </button>
                       </>
                     )}
@@ -1060,12 +1173,15 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                   </div>
                 </div>
 
-                {/* Time-Lapse Control Bar (08:30 -> 17:30) */}
+                {/* Live YOLOv8 vs Time-Lapse Control Bar */}
                 <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#334155] bg-[#0F172A] px-3.5 py-2.5">
                   <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
-                      onClick={() => setIsPlayingTimeline((v) => !v)}
+                      onClick={() => {
+                        setUseTimelineSimulation(true);
+                        setIsPlayingTimeline((v) => !v);
+                      }}
                       className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                         isPlayingTimeline
                           ? 'bg-amber-500 text-[#0F172A]'
@@ -1084,9 +1200,23 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         </>
                       )}
                     </button>
-                    <span className="font-mono text-xs font-semibold text-[#22C55E] min-w-[54px]">
-                      {HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour}
+                    <span className="font-mono text-xs font-semibold text-[#22C55E] min-w-[74px]">
+                      {useTimelineSimulation
+                        ? HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour
+                        : 'YOLOv8 LIVE'}
                     </span>
+                    {useTimelineSimulation && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsPlayingTimeline(false);
+                          setUseTimelineSimulation(false);
+                        }}
+                        className="rounded-md border border-[#22C55E]/40 bg-[#22C55E]/15 px-2 py-1 text-[10px] font-semibold text-[#22C55E] cursor-pointer"
+                      >
+                        Về YOLOv8 thật
+                      </button>
+                    )}
                   </div>
                   <div className="flex-1 flex items-center gap-3">
                     <span className="font-mono text-[10px] text-[#94A3B8]">08:30</span>
@@ -1097,6 +1227,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                       value={timeSlotIdx}
                       onChange={(e) => {
                         setIsPlayingTimeline(false);
+                        setUseTimelineSimulation(true);
                         setTimeSlotIdx(Number(e.target.value));
                       }}
                       aria-label="Chọn khung giờ mô phỏng mật độ khách"
@@ -1115,63 +1246,22 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                   />
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                    {filteredZones.map((zone) => {
-                      const active = selectedZone.id === zone.id;
-                      const barColor =
-                        zone.occupancyPct >= 80
-                          ? 'bg-[#EF4444]'
-                          : zone.occupancyPct >= 60
-                            ? 'bg-amber-400'
-                            : 'bg-[#22C55E]';
-
-                      return (
-                        <button
-                          key={zone.id}
-                          type="button"
-                          onClick={() => setSelectedZoneId(zone.id)}
-                          className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                            active
-                              ? 'border-[#22C55E] bg-[#1E293B] ring-1 ring-[#22C55E]/40'
-                              : 'border-[#334155] bg-[#0F172A]/80 hover:border-[#475569]'
-                          }`}
-                        >
-                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F172A]">
-                            {renderCameraOverlay(zone, false)}
-                          </div>
-
-                          <div className="p-3.5 space-y-2.5 w-full">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="text-sm font-semibold text-[#F8FAFC] truncate">
-                                  {zone.name}
-                                </div>
-                                <div className="text-[11px] text-[#94A3B8] truncate">
-                                  {zone.cameraLocation}
-                                </div>
-                              </div>
-                              <span
-                                className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold ${
-                                  zone.occupancyPct >= 80
-                                    ? 'bg-[#EF4444]/20 text-red-300'
-                                    : zone.occupancyPct >= 60
-                                      ? 'bg-amber-500/20 text-amber-300'
-                                      : 'bg-[#22C55E]/20 text-[#22C55E]'
-                                }`}
-                              >
-                                {zone.status}
-                              </span>
-                            </div>
-
-                            <div className="h-1.5 rounded-full bg-[#272F42] overflow-hidden">
-                              <div
-                                className={`h-full transition-all duration-300 ${barColor}`}
-                                style={{ width: `${zone.occupancyPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
+                    {filteredZones.map((zone) => (
+                      <ZoneYoloCameraFeed
+                        key={zone.id}
+                        zone={zone}
+                        isSelected={selectedZone.id === zone.id}
+                        isWebcamBound={Boolean(
+                          liveWebcamSync?.active && liveWebcamSync.zoneId === zone.id
+                        )}
+                        showHeatmap={showHeatmapLayer}
+                        showBoxes={showHotspotLabels}
+                        confidenceThreshold={0.25}
+                        scanVersion={yoloScanVersion}
+                        onSelect={() => setSelectedZoneId(zone.id)}
+                        onTelemetryUpdate={handleZoneYoloTelemetry}
+                      />
+                    ))}
                   </div>
                 )}
               </div>

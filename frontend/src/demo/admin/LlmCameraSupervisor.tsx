@@ -47,6 +47,7 @@ interface CameraMonitorApiResponse {
 interface LlmCameraSupervisorProps {
   zones: ZoneCrowdItem[];
   liveWebcamSync: LiveWebcamZoneSync | null;
+  yoloActiveZoneIds?: string[];
   timeSlotLabel: string;
   onSelectZone: (zoneId: string) => void;
   onDispatchGuide: (zone: ZoneCrowdItem) => void;
@@ -180,6 +181,7 @@ function buildLocalFallbackResponse(
 export function LlmCameraSupervisor({
   zones,
   liveWebcamSync,
+  yoloActiveZoneIds = [],
   timeSlotLabel,
   onSelectZone,
   onDispatchGuide,
@@ -197,6 +199,8 @@ export function LlmCameraSupervisor({
   zonesRef.current = zones;
   const liveSyncRef = useRef(liveWebcamSync);
   liveSyncRef.current = liveWebcamSync;
+  const yoloIdsRef = useRef<Set<string>>(new Set(yoloActiveZoneIds));
+  yoloIdsRef.current = new Set(yoloActiveZoneIds);
   const lastTriggerSigRef = useRef<string>('');
   const lastScanAtRef = useRef<number>(0);
   const inFlightRef = useRef<boolean>(false);
@@ -233,7 +237,8 @@ export function LlmCameraSupervisor({
         alert_threshold_pct: alertThreshold,
         time_slot: timeSlotLabel,
         cameras: curZones.map((z) => {
-          const isLive = Boolean(curLive?.active && curLive.zoneId === z.id);
+          const isWebcam = Boolean(curLive?.active && curLive.zoneId === z.id);
+          const isYolo = isWebcam || yoloIdsRef.current.has(z.id);
           return {
             camera_id: z.cameraId,
             zone_id: z.id,
@@ -243,8 +248,8 @@ export function LlmCameraSupervisor({
             occupancy_pct: z.occupancyPct,
             active_guides: z.activeGuides,
             avg_stay_minutes: z.avgStayMinutes,
-            is_live_yolo: isLive,
-            safe_zone_intrusions: isLive ? curLive?.safeZoneIntrusions ?? 0 : 0,
+            is_live_yolo: isYolo,
+            safe_zone_intrusions: isWebcam ? curLive?.safeZoneIntrusions ?? 0 : 0,
             hotspots: z.hotspots.map((h) => ({ label: h.label, count: h.count })),
           };
         }),
