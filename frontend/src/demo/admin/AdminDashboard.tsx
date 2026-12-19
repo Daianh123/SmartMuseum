@@ -62,8 +62,19 @@ import {
   markTicketBookingsRead,
   updateTicketBookingStatus,
 } from '../ticketApi';
-import { drawStaticYoloDetections, renderHotspotKdeToCanvas } from './crowdAnalyticsEngine';
+import {
+  DEFAULT_SAFE_ZONE_ROI,
+  drawStaticYoloDetections,
+  isPointInSafeZone,
+  renderHotspotKdeToCanvas,
+  type SafeZoneRoi,
+} from './crowdAnalyticsEngine';
 import { FloorplanFlowMap } from './FloorplanFlowMap';
+import {
+  InteractiveRoiEditor,
+  loadSavedRois,
+  saveRoisToStorage,
+} from './InteractiveRoiEditor';
 import { LlmCameraSupervisor } from './LlmCameraSupervisor';
 import { WebcamCrowdAnalyzer, type LiveWebcamZoneSync } from './WebcamCrowdAnalyzer';
 import { ZoneYoloCameraFeed, type ZoneYoloTelemetry } from './ZoneYoloCameraFeed';
@@ -91,11 +102,15 @@ function EnlargedYoloCanvas({
   telemetry,
   showHeatmap,
   showBoxes,
+  showSafeZone,
+  safeZone,
   occupancyPct,
 }: {
   telemetry: ZoneYoloTelemetry;
   showHeatmap: boolean;
   showBoxes: boolean;
+  showSafeZone: boolean;
+  safeZone: SafeZoneRoi;
   occupancyPct: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -108,9 +123,12 @@ function EnlargedYoloCanvas({
       boxes: telemetry.boxes,
       showHeatmap,
       showBoxes,
+      showSafeZone,
+      drawSafeZoneRect: false,
+      safeZone,
       occupancyPct,
     });
-  }, [occupancyPct, showBoxes, showHeatmap, telemetry]);
+  }, [occupancyPct, safeZone, showBoxes, showHeatmap, showSafeZone, telemetry]);
 
   return (
     <canvas
@@ -167,6 +185,8 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const [zoneViewMode, setZoneViewMode] = useState<'cameras' | 'floorplan'>('cameras');
   const [showHeatmapLayer, setShowHeatmapLayer] = useState(true);
   const [showHotspotLabels, setShowHotspotLabels] = useState(true);
+  const [showZoneRoi, setShowZoneRoi] = useState(true);
+  const [roiByZoneId, setRoiByZoneId] = useState<Record<string, SafeZoneRoi>>(loadSavedRois);
   const [yoloScanVersion, setYoloScanVersion] = useState(0);
   const [zoneYoloMap, setZoneYoloMap] = useState<Record<string, ZoneYoloTelemetry>>({});
   const [liveWebcamSync, setLiveWebcamSync] = useState<LiveWebcamZoneSync | null>(null);
@@ -251,6 +271,35 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
       [telemetry.zoneId]: telemetry,
     }));
   }, []);
+
+  const handleChangeZoneRoi = useCallback((zoneId: string, nextRoi: SafeZoneRoi) => {
+    setRoiByZoneId((prev) => {
+      const updated = { ...prev, [zoneId]: nextRoi };
+      saveRoisToStorage(updated);
+      return updated;
+    });
+  }, []);
+
+  // Recompute real-time ROI intrusions across all 5 cameras whenever ROI or YOLOv8 boxes change
+  const zoneRoiIntrusions = useMemo(() => {
+    const out: Record<string, number> = {};
+    for (const zone of ZONE_CROWD_DATA) {
+      if (liveWebcamSync?.active && liveWebcamSync.zoneId === zone.id) {
+        out[zone.id] = liveWebcamSync.safeZoneIntrusions;
+        continue;
+      }
+      if (!showZoneRoi) {
+        out[zone.id] = 0;
+        continue;
+      }
+      const yoloCam = zoneYoloMap[zone.id];
+      const roi = roiByZoneId[zone.id] ?? DEFAULT_SAFE_ZONE_ROI;
+      out[zone.id] = yoloCam
+        ? yoloCam.boxes.filter((b) => isPointInSafeZone(b.anchorNx, b.anchorNy, roi)).length
+        : 0;
+    }
+    return out;
+  }, [liveWebcamSync, roiByZoneId, showZoneRoi, zoneYoloMap]);
 
   const effectiveZones = useMemo<ZoneCrowdItem[]>(() => {
     return ZONE_CROWD_DATA.map((zone, idx) => {
@@ -566,6 +615,8 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
             telemetry={yoloCam}
             showHeatmap={showHeatmapLayer}
             showBoxes={showHotspotLabels}
+            showSafeZone={showZoneRoi}
+            safeZone={roiByZoneId[zone.id] ?? DEFAULT_SAFE_ZONE_ROI}
             occupancyPct={zone.occupancyPct}
           />
         ) : (
@@ -1011,10 +1062,12 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 </div>
               </div>
 
-              {/* REAL-TIME WEBCAM / CCTV YOLOv8n ANALYZER + GAUSSIAN KDE */}
+              {/* REAL-TIME WEBCAM / CCTV YOLOv8n ANALYZER + GAUSSIAN KDE + INTERACTIVE ROI */}
               <WebcamCrowdAnalyzer
                 zones={effectiveZones}
                 defaultZoneId={selectedZone.id}
+                roiByZoneId={roiByZoneId}
+                onChangeZoneRoi={handleChangeZoneRoi}
                 onSyncZoneMetrics={(sync) => {
                   setLiveWebcamSync(sync);
                   if (sync?.active && sync.zoneId !== selectedZoneId) {
@@ -1023,11 +1076,12 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                 }}
               />
 
-              {/* LLM CAMERA SUPERVISOR (Llama-3.3-70B readings per camera + floating crowd alerts) */}
+              {/* LLM CAMERA SUPERVISOR (Llama-3.3-70B readings per camera + floating crowd/ROI alerts) */}
               <LlmCameraSupervisor
                 zones={effectiveZones}
                 liveWebcamSync={liveWebcamSync}
                 yoloActiveZoneIds={Object.keys(zoneYoloMap)}
+                zoneRoiIntrusions={zoneRoiIntrusions}
                 timeSlotLabel={
                   useTimelineSimulation
                     ? HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour ?? 'LIVE'
@@ -1149,6 +1203,20 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
 
                         <button
                           type="button"
+                          onClick={() => setShowZoneRoi((v) => !v)}
+                          aria-pressed={showZoneRoi}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                            showZoneRoi
+                              ? 'border-[#EF4444]/60 bg-[#EF4444]/15 text-red-300'
+                              : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
+                          }`}
+                        >
+                          <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                          Vùng ROI
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => {
                             setUseTimelineSimulation(false);
                             setIsPlayingTimeline(false);
@@ -1256,6 +1324,8 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         )}
                         showHeatmap={showHeatmapLayer}
                         showBoxes={showHotspotLabels}
+                        showSafeZone={showZoneRoi}
+                        safeZone={roiByZoneId[zone.id] ?? DEFAULT_SAFE_ZONE_ROI}
                         confidenceThreshold={0.25}
                         scanVersion={yoloScanVersion}
                         onSelect={() => setSelectedZoneId(zone.id)}
@@ -1278,21 +1348,49 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                         {selectedZone.name}
                       </h3>
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] text-[#CBD5E1]">
-                      <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#22C55E]" /> Thấp (&lt;60%)
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Vừa (60–79%)
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" /> Đông (≥80%)
-                      </span>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#CBD5E1]">
+                      <button
+                        type="button"
+                        onClick={() => setShowZoneRoi((v) => !v)}
+                        aria-pressed={showZoneRoi}
+                        className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-medium cursor-pointer ${
+                          showZoneRoi
+                            ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-sky-300'
+                            : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
+                        }`}
+                      >
+                        <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                        {showZoneRoi ? 'Đang sửa ROI (Kéo thả)' : 'Bật sửa ROI'}
+                      </button>
+                      {showZoneRoi && (
+                        <button
+                          type="button"
+                          onClick={() => handleChangeZoneRoi(selectedZone.id, DEFAULT_SAFE_ZONE_ROI)}
+                          className="rounded-lg border border-[#334155] bg-[#0F172A] px-2 py-1 text-[11px] text-[#CBD5E1] hover:border-[#38BDF8] cursor-pointer"
+                        >
+                          Đặt lại ROI
+                        </button>
+                      )}
+                      {(zoneRoiIntrusions[selectedZone.id] ?? 0) > 0 && (
+                        <span className="rounded-md bg-[#EF4444] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                          Xâm phạm ROI: {zoneRoiIntrusions[selectedZone.id]} khách
+                        </span>
+                      )}
                     </div>
                   </div>
 
-                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#334155] bg-[#0F172A]">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#334155] bg-[#0B1120]">
                     {renderCameraOverlay(selectedZone, true)}
+                    {showZoneRoi && (
+                      <InteractiveRoiEditor
+                        roi={roiByZoneId[selectedZone.id] ?? DEFAULT_SAFE_ZONE_ROI}
+                        onChange={(nextRoi) => handleChangeZoneRoi(selectedZone.id, nextRoi)}
+                        sourceWidth={zoneYoloMap[selectedZone.id]?.sourceWidth ?? 1280}
+                        sourceHeight={zoneYoloMap[selectedZone.id]?.sourceHeight ?? 720}
+                        intrusionCount={zoneRoiIntrusions[selectedZone.id] ?? 0}
+                        label={`ROI ${selectedZone.cameraId}`}
+                      />
+                    )}
                   </div>
 
                   <div className="grid sm:grid-cols-3 gap-2.5 text-xs">

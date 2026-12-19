@@ -8,8 +8,10 @@ import {
   drawWebcamAnalysisOverlay,
   GaussianHeatmapGrid,
   getSharedYoloDetector,
+  isPointInSafeZone,
   VisitorCentroidTracker,
   type DetectedPersonBox,
+  type SafeZoneRoi,
 } from './crowdAnalyticsEngine';
 
 export interface ZoneYoloTelemetry {
@@ -22,6 +24,7 @@ export interface ZoneYoloTelemetry {
   sourceHeight: number;
   boxes: DetectedPersonBox[];
   detectedCount: number;
+  safeZoneIntrusions: number;
   inferenceMs: number;
   fps: number;
   avgDwellSeconds: number;
@@ -35,6 +38,8 @@ interface ZoneYoloCameraFeedProps {
   isWebcamBound: boolean;
   showHeatmap: boolean;
   showBoxes: boolean;
+  showSafeZone: boolean;
+  safeZone: SafeZoneRoi;
   confidenceThreshold: number;
   scanVersion: number;
   onSelect: () => void;
@@ -57,6 +62,8 @@ export function ZoneYoloCameraFeed({
   isWebcamBound,
   showHeatmap,
   showBoxes,
+  showSafeZone,
+  safeZone,
   confidenceThreshold,
   scanVersion,
   onSelect,
@@ -91,6 +98,8 @@ export function ZoneYoloCameraFeed({
   const visualOptsRef = useRef({
     showHeatmap,
     showBoxes,
+    showSafeZone,
+    safeZone,
     confidenceThreshold,
     capacity: zone.capacity,
     zoneId: zone.id,
@@ -99,6 +108,8 @@ export function ZoneYoloCameraFeed({
   visualOptsRef.current = {
     showHeatmap,
     showBoxes,
+    showSafeZone,
+    safeZone,
     confidenceThreshold,
     capacity: zone.capacity,
     zoneId: zone.id,
@@ -167,6 +178,11 @@ export function ZoneYoloCameraFeed({
           100,
           Math.round((boxes.length / Math.max(1, visualOptsRef.current.capacity)) * 100)
         );
+        const intrusions = visualOptsRef.current.showSafeZone
+          ? boxes.filter((b) =>
+              isPointInSafeZone(b.anchorNx, b.anchorNy, visualOptsRef.current.safeZone)
+            ).length
+          : 0;
         if (canvasRef.current) {
           drawStaticYoloDetections(canvasRef.current, {
             sourceWidth: nw,
@@ -174,6 +190,8 @@ export function ZoneYoloCameraFeed({
             boxes,
             showHeatmap: visualOptsRef.current.showHeatmap,
             showBoxes: visualOptsRef.current.showBoxes,
+            showSafeZone: visualOptsRef.current.showSafeZone,
+            safeZone: visualOptsRef.current.safeZone,
             occupancyPct: occPct,
           });
         }
@@ -188,6 +206,7 @@ export function ZoneYoloCameraFeed({
           sourceHeight: nh,
           boxes,
           detectedCount: boxes.length,
+          safeZoneIntrusions: intrusions,
           inferenceMs: infMs,
           fps: infMs > 0 ? Math.min(30, Math.round(1000 / infMs)) : 0,
           avgDwellSeconds: zone.avgStayMinutes * 60,
@@ -214,7 +233,7 @@ export function ZoneYoloCameraFeed({
     void runStillYoloScan(targetUrl, feedMode);
   }, [customImageUrl, feedMode, runStillYoloScan, scanVersion, zone.cameraImage]);
 
-  // Re-draw static YOLOv8 canvas immediately when user toggles Heatmap or Boxes
+  // Re-draw static YOLOv8 canvas immediately when user toggles Heatmap, Boxes, or edits ROI
   useEffect(() => {
     if (feedMode === 'video' || !canvasRef.current || sourceDims.w <= 0) return;
     const occPct = Math.min(
@@ -227,9 +246,21 @@ export function ZoneYoloCameraFeed({
       boxes: localBoxes,
       showHeatmap,
       showBoxes,
+      showSafeZone,
+      safeZone,
       occupancyPct: occPct,
     });
-  }, [feedMode, localBoxes, showBoxes, showHeatmap, sourceDims.h, sourceDims.w, zone.capacity]);
+  }, [
+    feedMode,
+    localBoxes,
+    safeZone,
+    showBoxes,
+    showHeatmap,
+    showSafeZone,
+    sourceDims.h,
+    sourceDims.w,
+    zone.capacity,
+  ]);
 
   const handleAttachVideo = async (file: File | undefined) => {
     if (!file) return;
@@ -320,7 +351,10 @@ export function ZoneYoloCameraFeed({
               const nowMs = performance.now();
               const infMs = Math.round((nowMs - t0) * 10) / 10;
 
-              const frameMetrics = trackerRef.current.update(boxes, nowMs, null);
+              const curRoi = visualOptsRef.current.showSafeZone
+                ? visualOptsRef.current.safeZone
+                : null;
+              const frameMetrics = trackerRef.current.update(boxes, nowMs, curRoi);
               heatmapRef.current.decay(0.96);
               for (const tr of frameMetrics.tracks) {
                 heatmapRef.current.addPoint(tr.box.anchorNx, tr.box.anchorNy, 0.42, 4.4);
@@ -342,8 +376,8 @@ export function ZoneYoloCameraFeed({
                   showHeatmap: visualOptsRef.current.showHeatmap,
                   showBoxes: visualOptsRef.current.showBoxes,
                   showTrails: true,
-                  showSafeZone: false,
-                  safeZone: DEFAULT_SAFE_ZONE_ROI,
+                  showSafeZone: visualOptsRef.current.showSafeZone,
+                  safeZone: visualOptsRef.current.safeZone ?? DEFAULT_SAFE_ZONE_ROI,
                   heatmap: heatmapRef.current,
                   tracks: frameMetrics.tracks,
                   occupancyPct: occPct,
@@ -368,6 +402,7 @@ export function ZoneYoloCameraFeed({
                   sourceHeight: vh,
                   boxes,
                   detectedCount: frameMetrics.currentCount,
+                  safeZoneIntrusions: frameMetrics.safeZoneIntrusions,
                   inferenceMs: infMs,
                   fps: estFps,
                   avgDwellSeconds: frameMetrics.avgDwellSeconds,

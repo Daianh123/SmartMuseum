@@ -48,6 +48,7 @@ interface LlmCameraSupervisorProps {
   zones: ZoneCrowdItem[];
   liveWebcamSync: LiveWebcamZoneSync | null;
   yoloActiveZoneIds?: string[];
+  zoneRoiIntrusions?: Record<string, number>;
   timeSlotLabel: string;
   onSelectZone: (zoneId: string) => void;
   onDispatchGuide: (zone: ZoneCrowdItem) => void;
@@ -182,6 +183,7 @@ export function LlmCameraSupervisor({
   zones,
   liveWebcamSync,
   yoloActiveZoneIds = [],
+  zoneRoiIntrusions = {},
   timeSlotLabel,
   onSelectZone,
   onDispatchGuide,
@@ -201,6 +203,8 @@ export function LlmCameraSupervisor({
   liveSyncRef.current = liveWebcamSync;
   const yoloIdsRef = useRef<Set<string>>(new Set(yoloActiveZoneIds));
   yoloIdsRef.current = new Set(yoloActiveZoneIds);
+  const roiIntrusionsRef = useRef<Record<string, number>>(zoneRoiIntrusions);
+  roiIntrusionsRef.current = zoneRoiIntrusions;
   const lastTriggerSigRef = useRef<string>('');
   const lastScanAtRef = useRef<number>(0);
   const inFlightRef = useRef<boolean>(false);
@@ -211,14 +215,16 @@ export function LlmCameraSupervisor({
     const camBits = zones
       .map((z) => {
         const isLive = Boolean(liveWebcamSync?.active && liveWebcamSync.zoneId === z.id);
-        const intr = isLive ? liveWebcamSync?.safeZoneIntrusions ?? 0 : 0;
+        const intr = isLive
+          ? liveWebcamSync?.safeZoneIntrusions ?? 0
+          : zoneRoiIntrusions[z.id] ?? 0;
         const bucket = Math.floor(z.occupancyPct / 15);
         const over = z.occupancyPct >= alertThreshold ? 1 : 0;
         return `${z.id}:${over}:${bucket}:${intr > 0 ? 1 : 0}:${isLive ? 1 : 0}`;
       })
       .join('|');
     return `${timeSlotLabel}@${alertThreshold}#${camBits}`;
-  }, [alertThreshold, liveWebcamSync, timeSlotLabel, zones]);
+  }, [alertThreshold, liveWebcamSync, timeSlotLabel, zoneRoiIntrusions, zones]);
 
   const runLlmAudit = useCallback(
     async (manual = false) => {
@@ -239,6 +245,9 @@ export function LlmCameraSupervisor({
         cameras: curZones.map((z) => {
           const isWebcam = Boolean(curLive?.active && curLive.zoneId === z.id);
           const isYolo = isWebcam || yoloIdsRef.current.has(z.id);
+          const intrusions = isWebcam
+            ? curLive?.safeZoneIntrusions ?? 0
+            : roiIntrusionsRef.current[z.id] ?? 0;
           return {
             camera_id: z.cameraId,
             zone_id: z.id,
@@ -249,7 +258,7 @@ export function LlmCameraSupervisor({
             active_guides: z.activeGuides,
             avg_stay_minutes: z.avgStayMinutes,
             is_live_yolo: isYolo,
-            safe_zone_intrusions: isWebcam ? curLive?.safeZoneIntrusions ?? 0 : 0,
+            safe_zone_intrusions: intrusions,
             hotspots: z.hotspots.map((h) => ({ label: h.label, count: h.count })),
           };
         }),

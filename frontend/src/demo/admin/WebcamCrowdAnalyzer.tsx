@@ -35,10 +35,13 @@ import {
   detectPeopleYolo,
   drawWebcamAnalysisOverlay,
   GaussianHeatmapGrid,
+  isPointInSafeZone,
   VisitorCentroidTracker,
   type CrowdFrameMetrics,
   type LoadedYoloDetector,
+  type SafeZoneRoi,
 } from './crowdAnalyticsEngine';
+import { InteractiveRoiEditor } from './InteractiveRoiEditor';
 
 export interface LiveWebcamZoneSync {
   zoneId: string;
@@ -60,6 +63,8 @@ export interface LiveWebcamZoneSync {
 interface WebcamCrowdAnalyzerProps {
   zones: ZoneCrowdItem[];
   defaultZoneId: string;
+  roiByZoneId?: Record<string, SafeZoneRoi>;
+  onChangeZoneRoi?: (zoneId: string, nextRoi: SafeZoneRoi) => void;
   onSyncZoneMetrics: (sync: LiveWebcamZoneSync | null) => void;
 }
 
@@ -97,6 +102,8 @@ function formatClockTime(d: Date): string {
 export function WebcamCrowdAnalyzer({
   zones,
   defaultZoneId,
+  roiByZoneId,
+  onChangeZoneRoi,
   onSyncZoneMetrics,
 }: WebcamCrowdAnalyzerProps) {
   const [sourceMode, setSourceMode] = useState<InputSourceMode>('webcam');
@@ -109,9 +116,20 @@ export function WebcamCrowdAnalyzer({
   const [showBoxes, setShowBoxes] = useState(true);
   const [showTrails, setShowTrails] = useState(true);
   const [showSafeZone, setShowSafeZone] = useState(false);
+  const [localRoi, setLocalRoi] = useState<SafeZoneRoi>(DEFAULT_SAFE_ZONE_ROI);
+  const [mediaDims, setMediaDims] = useState<{ w: number; h: number }>({ w: 1280, h: 720 });
   const [mirrored, setMirrored] = useState(true);
   const [cumulativeHeat, setCumulativeHeat] = useState(false);
   const [enableSahi, setEnableSahi] = useState(false);
+
+  const activeRoi = roiByZoneId?.[boundZoneId] ?? localRoi;
+  const handleRoiChange = useCallback(
+    (nextRoi: SafeZoneRoi) => {
+      setLocalRoi(nextRoi);
+      onChangeZoneRoi?.(boundZoneId, nextRoi);
+    },
+    [boundZoneId, onChangeZoneRoi]
+  );
 
   // Runtime state
   const [modelStatus, setModelStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
@@ -165,6 +183,7 @@ export function WebcamCrowdAnalyzer({
     showBoxes,
     showTrails,
     showSafeZone,
+    safeZone: activeRoi,
     mirrored,
     cumulativeHeat,
     scoreThreshold,
@@ -178,6 +197,7 @@ export function WebcamCrowdAnalyzer({
     showBoxes,
     showTrails,
     showSafeZone,
+    safeZone: activeRoi,
     mirrored,
     cumulativeHeat,
     scoreThreshold,
@@ -310,6 +330,7 @@ export function WebcamCrowdAnalyzer({
         if (canvas.width !== vw || canvas.height !== vh) {
           canvas.width = vw;
           canvas.height = vh;
+          setMediaDims({ w: vw, h: vh });
         }
 
         const opts = optsRef.current;
@@ -332,7 +353,7 @@ export function WebcamCrowdAnalyzer({
             const frameMetrics = trackerRef.current.update(
               boxes,
               nowMs,
-              curOpts.showSafeZone ? DEFAULT_SAFE_ZONE_ROI : null
+              curOpts.showSafeZone ? curOpts.safeZone : null
             );
 
             heatmapRef.current.decay(curOpts.cumulativeHeat ? 0.998 : 0.96);
@@ -355,7 +376,8 @@ export function WebcamCrowdAnalyzer({
                 showBoxes: curOpts.showBoxes,
                 showTrails: curOpts.showTrails,
                 showSafeZone: curOpts.showSafeZone,
-                safeZone: DEFAULT_SAFE_ZONE_ROI,
+                drawSafeZoneRect: false,
+                safeZone: curOpts.safeZone,
                 heatmap: heatmapRef.current,
                 tracks: frameMetrics.tracks,
                 occupancyPct: occPct,
@@ -496,6 +518,7 @@ export function WebcamCrowdAnalyzer({
 
         const nw = img.naturalWidth || 960;
         const nh = img.naturalHeight || 540;
+        setMediaDims({ w: nw, h: nh });
         const canvas = overlayCanvasRef.current;
         if (canvas) {
           canvas.width = nw;
@@ -518,7 +541,7 @@ export function WebcamCrowdAnalyzer({
         const frameMetrics = trackerRef.current.update(
           boxes,
           nowMs,
-          opts.showSafeZone ? DEFAULT_SAFE_ZONE_ROI : null
+          opts.showSafeZone ? opts.safeZone : null
         );
 
         heatmapRef.current.reset();
@@ -543,7 +566,8 @@ export function WebcamCrowdAnalyzer({
               showBoxes: opts.showBoxes,
               showTrails: false,
               showSafeZone: opts.showSafeZone,
-              safeZone: DEFAULT_SAFE_ZONE_ROI,
+              drawSafeZoneRect: false,
+              safeZone: opts.safeZone,
               heatmap: heatmapRef.current,
               tracks: frameMetrics.tracks,
               occupancyPct: occPct,
@@ -588,7 +612,7 @@ export function WebcamCrowdAnalyzer({
     [ensureYolo, handleResetSession, stopMediaLoop]
   );
 
-  // Re-draw static image overlay cleanly when layer toggles change
+  // Re-evaluate intrusions & redraw static image overlay INSTANTLY as user drags/resizes ROI
   useEffect(() => {
     if (
       sourceMode !== 'image' ||
@@ -604,6 +628,41 @@ export function WebcamCrowdAnalyzer({
     if (nw <= 0 || nh <= 0) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const updatedTracks = metrics.tracks.map((tr) => ({
+      ...tr,
+      inSafeZone: showSafeZone
+        ? isPointInSafeZone(tr.box.anchorNx, tr.box.anchorNy, activeRoi)
+        : false,
+    }));
+    const newIntrusions = updatedTracks.filter((tr) => tr.inSafeZone).length;
+    if (newIntrusions !== metrics.safeZoneIntrusions) {
+      setMetrics((prev) => ({
+        ...prev,
+        safeZoneIntrusions: newIntrusions,
+        tracks: updatedTracks,
+      }));
+      onSyncRef.current({
+        zoneId: boundZoneId,
+        active: true,
+        currentVisitors: metrics.currentCount,
+        capacity: zoneCapacity,
+        occupancyPct: Math.min(
+          100,
+          Math.round((metrics.currentCount / Math.max(1, zoneCapacity)) * 100)
+        ),
+        avgDwellSeconds: metrics.avgDwellSeconds,
+        uniqueTotal: metrics.uniqueTotal,
+        peakCount: metrics.peakCount,
+        fps,
+        inferenceMs,
+        safeZoneIntrusions: newIntrusions,
+        subzoneCounts: metrics.subzoneCounts,
+        delegate: 'YOLOv8n ONNX',
+        updatedAt: formatClockTime(new Date()),
+      });
+    }
+
     const occPct = Math.min(
       100,
       Math.round((metrics.currentCount / Math.max(1, zoneCapacity)) * 100)
@@ -616,15 +675,25 @@ export function WebcamCrowdAnalyzer({
       showBoxes,
       showTrails: false,
       showSafeZone,
-      safeZone: DEFAULT_SAFE_ZONE_ROI,
+      drawSafeZoneRect: false,
+      safeZone: activeRoi,
       heatmap: heatmapRef.current,
-      tracks: metrics.tracks,
+      tracks: updatedTracks,
       occupancyPct: occPct,
     });
   }, [
+    activeRoi,
+    boundZoneId,
+    fps,
     imagePreviewUrl,
+    inferenceMs,
+    metrics.avgDwellSeconds,
     metrics.currentCount,
+    metrics.peakCount,
+    metrics.safeZoneIntrusions,
+    metrics.subzoneCounts,
     metrics.tracks,
+    metrics.uniqueTotal,
     showBoxes,
     showHeatmap,
     showSafeZone,
@@ -905,6 +974,19 @@ export function WebcamCrowdAnalyzer({
               className="pointer-events-none absolute inset-0 h-full w-full object-contain"
             />
 
+            {/* Interactive Drag & 8-Handle Resize ROI Safe Zone Overlay */}
+            {showSafeZone && (cameraRunning || (sourceMode === 'image' && imagePreviewUrl)) && (
+              <InteractiveRoiEditor
+                roi={activeRoi}
+                onChange={handleRoiChange}
+                sourceWidth={mediaDims.w}
+                sourceHeight={mediaDims.h}
+                mirrored={sourceMode === 'webcam' && mirrored}
+                intrusionCount={metrics.safeZoneIntrusions}
+                label="VÙNG BẢO VỆ ROI"
+              />
+            )}
+
             {/* Top HUD Bar */}
             <div className="pointer-events-none absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2 rounded-lg bg-[#0F172A]/85 border border-white/10 px-2.5 py-1 text-[11px] font-mono text-[#F8FAFC] backdrop-blur-xs">
@@ -1074,6 +1156,17 @@ export function WebcamCrowdAnalyzer({
                 <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
                 Vùng bảo vệ ROI
               </button>
+
+              {showSafeZone && (
+                <button
+                  type="button"
+                  onClick={() => handleRoiChange(DEFAULT_SAFE_ZONE_ROI)}
+                  title="Đặt lại vùng ROI về vị trí mặc định"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-2 py-1.5 text-[11px] font-medium text-sky-300 hover:bg-[#38BDF8]/20 cursor-pointer"
+                >
+                  Đặt lại ROI
+                </button>
+              )}
 
               <button
                 type="button"

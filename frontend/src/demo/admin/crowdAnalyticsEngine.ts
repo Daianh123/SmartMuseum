@@ -470,9 +470,13 @@ export class VisitorCentroidTracker {
   }
 }
 
-function isPointInRoi(nx: number, ny: number, roi: SafeZoneRoi | null): boolean {
+export function isPointInSafeZone(nx: number, ny: number, roi: SafeZoneRoi | null): boolean {
   if (!roi) return false;
   return nx >= roi.x1 && nx <= roi.x2 && ny >= roi.y1 && ny <= roi.y2;
+}
+
+function isPointInRoi(nx: number, ny: number, roi: SafeZoneRoi | null): boolean {
+  return isPointInSafeZone(nx, ny, roi);
 }
 
 // Precomputed 256-entry Thermal RGBA Look-Up Table (Blue -> Cyan -> Green -> Yellow -> Orange -> Red)
@@ -623,10 +627,23 @@ export function drawStaticYoloDetections(
     boxes: DetectedPersonBox[];
     showHeatmap: boolean;
     showBoxes: boolean;
+    showSafeZone?: boolean;
+    drawSafeZoneRect?: boolean;
+    safeZone?: SafeZoneRoi;
     occupancyPct: number;
   }
 ): void {
-  const { sourceWidth, sourceHeight, boxes, showHeatmap, showBoxes, occupancyPct } = params;
+  const {
+    sourceWidth,
+    sourceHeight,
+    boxes,
+    showHeatmap,
+    showBoxes,
+    showSafeZone = false,
+    drawSafeZoneRect = true,
+    safeZone = DEFAULT_SAFE_ZONE_ROI,
+    occupancyPct,
+  } = params;
   if (sourceWidth <= 0 || sourceHeight <= 0) return;
 
   if (canvas.width !== sourceWidth || canvas.height !== sourceHeight) {
@@ -649,7 +666,7 @@ export function drawStaticYoloDetections(
     lastSeenMs: 1000,
     dwellSeconds: 1,
     trail: [{ nx: box.anchorNx, ny: box.anchorNy }],
-    inSafeZone: false,
+    inSafeZone: showSafeZone ? isPointInSafeZone(box.anchorNx, box.anchorNy, safeZone) : false,
   }));
 
   drawWebcamAnalysisOverlay(ctx, sourceWidth, sourceHeight, {
@@ -659,8 +676,9 @@ export function drawStaticYoloDetections(
     showHeatmap,
     showBoxes,
     showTrails: false,
-    showSafeZone: false,
-    safeZone: DEFAULT_SAFE_ZONE_ROI,
+    showSafeZone,
+    drawSafeZoneRect,
+    safeZone,
     heatmap,
     tracks: fakeTracks,
     occupancyPct,
@@ -695,6 +713,7 @@ export interface OverlayRenderOptions {
   showBoxes: boolean;
   showTrails: boolean;
   showSafeZone: boolean;
+  drawSafeZoneRect?: boolean;
   safeZone: SafeZoneRoi;
   heatmap: GaussianHeatmapGrid;
   tracks: TrackedVisitor[];
@@ -743,11 +762,13 @@ export function drawWebcamAnalysisOverlay(
   ctx.restore();
 
   // 3. Optional Artifact Safe Zone (Virtual Fence ROI)
-  if (opts.showSafeZone) {
+  if (opts.showSafeZone && opts.drawSafeZoneRect !== false) {
     const hasIntrusion = opts.tracks.some((t) => t.inSafeZone);
-    const rx = opts.safeZone.x1 * canvasWidth;
+    const visX1 = opts.mirrored ? 1 - opts.safeZone.x2 : opts.safeZone.x1;
+    const visX2 = opts.mirrored ? 1 - opts.safeZone.x1 : opts.safeZone.x2;
+    const rx = visX1 * canvasWidth;
     const ry = opts.safeZone.y1 * canvasHeight;
-    const rw = (opts.safeZone.x2 - opts.safeZone.x1) * canvasWidth;
+    const rw = (visX2 - visX1) * canvasWidth;
     const rh = (opts.safeZone.y2 - opts.safeZone.y1) * canvasHeight;
 
     ctx.save();
