@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   AlertTriangle,
@@ -9,18 +9,23 @@ import {
   CheckCheck,
   CheckCircle2,
   Clock,
+  Download,
   ExternalLink,
   Flame,
   Landmark,
   Layers,
   LogOut,
   Mail,
+  Map as MapIcon,
   Menu,
+  Pause,
   Phone,
+  Play,
   QrCode,
   Search,
   ShieldAlert,
   Ticket,
+  UserPlus,
   Users,
   X,
 } from 'lucide-react';
@@ -45,6 +50,7 @@ import {
   WEEKLY_TICKET_SALES,
   ZONE_CROWD_DATA,
   type ConservationAlertLog,
+  type HeatmapHotspot,
   type TicketCheckinStatus,
   type TicketOrderRecord,
   type ZoneCrowdItem,
@@ -55,6 +61,37 @@ import {
   markTicketBookingsRead,
   updateTicketBookingStatus,
 } from '../ticketApi';
+import { renderHotspotKdeToCanvas } from './crowdAnalyticsEngine';
+import { FloorplanFlowMap } from './FloorplanFlowMap';
+import { WebcamCrowdAnalyzer, type LiveWebcamZoneSync } from './WebcamCrowdAnalyzer';
+
+function ZoneKdeCanvas({ hotspots }: { hotspots: HeatmapHotspot[] }) {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    if (!canvasRef.current) return;
+    renderHotspotKdeToCanvas(canvasRef.current, hotspots, 0.78);
+  }, [hotspots]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={320}
+      height={200}
+      aria-hidden="true"
+      className="absolute inset-0 h-full w-full pointer-events-none"
+    />
+  );
+}
+
+// Realistic hourly intensity multipliers across the 9 museum time slots (08:30 -> 17:30)
+const TIME_SLOT_ZONE_FACTORS: Record<string, number[]> = {
+  'trong-dong-t1': [0.42, 0.88, 1.18, 0.92, 0.84, 1.0, 0.82, 0.52, 0.16],
+  'trong-dong-t2': [0.32, 0.72, 1.04, 0.95, 0.88, 1.0, 0.86, 0.50, 0.15],
+  'canh-dieu': [0.25, 0.55, 0.82, 0.76, 0.96, 1.0, 1.24, 0.78, 0.22],
+  'vuon-kien-truc': [0.30, 0.68, 0.95, 0.80, 0.85, 1.0, 1.08, 0.64, 0.18],
+  'san-roi-nuoc': [0.18, 0.45, 0.96, 0.84, 0.72, 1.0, 0.92, 0.42, 0.10],
+};
 
 type AdminTab = 'traffic' | 'ticketing' | 'security';
 
@@ -89,10 +126,18 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Traffic & Camera Heatmap state
-  const [selectedZone, setSelectedZone] = useState<ZoneCrowdItem>(ZONE_CROWD_DATA[1]);
+  const [selectedZoneId, setSelectedZoneId] = useState<string>(ZONE_CROWD_DATA[1].id);
   const [areaFilter, setAreaFilter] = useState<'ALL' | 'Khu A' | 'Khu B' | 'Khu C'>('ALL');
+  const [zoneViewMode, setZoneViewMode] = useState<'cameras' | 'floorplan'>('cameras');
   const [showHeatmapLayer, setShowHeatmapLayer] = useState(true);
   const [showHotspotLabels, setShowHotspotLabels] = useState(true);
+  const [liveWebcamSync, setLiveWebcamSync] = useState<LiveWebcamZoneSync | null>(null);
+  const [timeSlotIdx, setTimeSlotIdx] = useState<number>(5); // Default 14:30 peak reference
+  const [isPlayingTimeline, setIsPlayingTimeline] = useState(false);
+  const [extraGuidesByZone, setExtraGuidesByZone] = useState<Record<string, number>>({});
+  const [dispatchLog, setDispatchLog] = useState<Array<{ id: string; time: string; text: string }>>(
+    []
+  );
 
   // Ticketing control & live notification state
   const [liveTickets, setLiveTickets] = useState<TicketOrderRecord[]>([]);
@@ -144,16 +189,185 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     [liveTickets]
   );
 
+  // Auto-advance timeline scrubber when Play mode is active
+  useEffect(() => {
+    if (!isPlayingTimeline) return;
+    const id = window.setInterval(() => {
+      setTimeSlotIdx((prev) => (prev + 1) % HOURLY_TRAFFIC_DATA.length);
+    }, 1800);
+    return () => window.clearInterval(id);
+  }, [isPlayingTimeline]);
+
+  const liveCheckedInVisitors = useMemo(
+    () =>
+      liveTickets
+        .filter((t) => t.status === 'Đã vào cổng')
+        .reduce((sum, t) => sum + (t.quantity || 0), 0),
+    [liveTickets]
+  );
+
+  const effectiveZones = useMemo<ZoneCrowdItem[]>(() => {
+    return ZONE_CROWD_DATA.map((zone, idx) => {
+      const addedGuides = extraGuidesByZone[zone.id] ?? 0;
+
+      // Override directly with live Webcam ML detections if bound to this zone
+      if (liveWebcamSync?.active && liveWebcamSync.zoneId === zone.id) {
+        const occ = liveWebcamSync.occupancyPct;
+        const status: ZoneCrowdItem['status'] =
+          occ >= 80 ? 'Cảnh báo quá tải' : occ >= 55 ? 'Ổn định' : 'Thông thoáng';
+        const subNames = ['Vùng Trái khung hình', 'Trung tâm khung hình', 'Vùng Phải khung hình'];
+        const updatedHotspots: HeatmapHotspot[] = liveWebcamSync.subzoneCounts.map((cnt, i) => ({
+          id: `${zone.id}-live-${i}`,
+          xPct: i === 0 ? 22 : i === 1 ? 50 : 78,
+          yPct: 58,
+          size: cnt >= 3 ? 112 : cnt >= 1 ? 82 : 52,
+          level: cnt >= 3 ? 'high' : cnt >= 1 ? 'medium' : 'low',
+          count: cnt,
+          label: subNames[i],
+        }));
+
+        const recText =
+          liveWebcamSync.safeZoneIntrusions > 0
+            ? `CẢNH BÁO AI: Phát hiện ${liveWebcamSync.safeZoneIntrusions} khách tiến sát vùng bảo vệ 80 cm. Cần nhắc nhở trực tiếp ngay!`
+            : occ >= 80
+              ? `Camera AI đo mật độ ${occ}% (${liveWebcamSync.currentVisitors}/${liveWebcamSync.capacity} khách · ${liveWebcamSync.inferenceMs} ms). Khuyến nghị điều phối thêm 1 HDV và phân luồng sang khu thông thoáng.`
+              : `Camera AI (${liveWebcamSync.delegate}) đang hoạt động ổn định ở ${liveWebcamSync.fps} FPS. Mật độ trong ngưỡng an toàn.`;
+
+        return {
+          ...zone,
+          currentVisitors: liveWebcamSync.currentVisitors,
+          capacity: liveWebcamSync.capacity,
+          occupancyPct: occ,
+          status,
+          fps: liveWebcamSync.fps || zone.fps,
+          activeGuides: zone.activeGuides + addedGuides,
+          avgStayMinutes: Math.max(1, Math.round((liveWebcamSync.avgDwellSeconds / 60) * 10) / 10),
+          recommendation: recText,
+          hotspots: updatedHotspots,
+        };
+      }
+
+      const factor = TIME_SLOT_ZONE_FACTORS[zone.id]?.[timeSlotIdx] ?? 1.0;
+      const qrBonus = idx === 0 ? liveCheckedInVisitors : 0;
+      const guideRelief = Math.max(0.86, 1 - addedGuides * 0.05);
+      const scaledVisitors = Math.min(
+        zone.capacity,
+        Math.max(0, Math.round(zone.currentVisitors * factor * guideRelief) + qrBonus)
+      );
+      const occ = Math.min(100, Math.round((scaledVisitors / zone.capacity) * 100));
+      const status: ZoneCrowdItem['status'] =
+        occ >= 80 ? 'Cảnh báo quá tải' : occ >= 60 ? 'Ổn định' : 'Thông thoáng';
+      const ratio = zone.currentVisitors > 0 ? scaledVisitors / zone.currentVisitors : factor;
+
+      const scaledHotspots: HeatmapHotspot[] = zone.hotspots.map((spot) => {
+        const cnt = Math.max(0, Math.round(spot.count * ratio));
+        const level: HeatmapHotspot['level'] =
+          occ >= 80 ? 'high' : occ >= 60 ? 'medium' : 'low';
+        return { ...spot, count: cnt, level };
+      });
+
+      return {
+        ...zone,
+        currentVisitors: scaledVisitors,
+        occupancyPct: occ,
+        status,
+        activeGuides: zone.activeGuides + addedGuides,
+        hotspots: scaledHotspots,
+      };
+    });
+  }, [extraGuidesByZone, liveCheckedInVisitors, liveWebcamSync, timeSlotIdx]);
+
+  const selectedZone = useMemo(
+    () => effectiveZones.find((z) => z.id === selectedZoneId) ?? effectiveZones[0],
+    [effectiveZones, selectedZoneId]
+  );
+
   const totalCurrentVisitors = useMemo(
-    () => ZONE_CROWD_DATA.reduce((sum, z) => sum + z.currentVisitors, 0),
-    []
+    () => effectiveZones.reduce((sum, z) => sum + z.currentVisitors, 0),
+    [effectiveZones]
   );
   const totalCapacity = useMemo(
-    () => ZONE_CROWD_DATA.reduce((sum, z) => sum + z.capacity, 0),
-    []
+    () => effectiveZones.reduce((sum, z) => sum + z.capacity, 0),
+    [effectiveZones]
   );
-  const avgOccupancyPct = Math.round((totalCurrentVisitors / totalCapacity) * 100);
-  const overloadedZones = ZONE_CROWD_DATA.filter((z) => z.occupancyPct >= 80);
+  const avgOccupancyPct = Math.round((totalCurrentVisitors / Math.max(1, totalCapacity)) * 100);
+  const overloadedZones = useMemo(
+    () => effectiveZones.filter((z) => z.occupancyPct >= 80),
+    [effectiveZones]
+  );
+  const busiestZone = useMemo(
+    () =>
+      effectiveZones.reduce(
+        (best, cur) => (cur.occupancyPct > best.occupancyPct ? cur : best),
+        effectiveZones[0]
+      ),
+    [effectiveZones]
+  );
+
+  const effectiveHourlyData = useMemo(() => {
+    const extraBooked = liveTickets.reduce((sum, t) => sum + (t.quantity || 0), 0);
+    return HOURLY_TRAFFIC_DATA.map((pt, idx) => {
+      const bonus = idx === timeSlotIdx ? extraBooked : 0;
+      const visitors = pt.visitors + bonus;
+      const checkIns = pt.checkIns + (idx === timeSlotIdx ? liveCheckedInVisitors : 0);
+      // Simple AI forecast combining historical pattern + booked QR surge
+      const forecast = Math.round(
+        pt.visitors * (idx >= 4 && idx <= 6 ? 1.06 : 0.98) + extraBooked * 0.65
+      );
+      return {
+        ...pt,
+        visitors,
+        checkIns,
+        forecast,
+      };
+    });
+  }, [liveCheckedInVisitors, liveTickets, timeSlotIdx]);
+
+  const peakHourPoint = useMemo(
+    () =>
+      effectiveHourlyData.reduce(
+        (best, cur) => (cur.visitors > best.visitors ? cur : best),
+        effectiveHourlyData[0]
+      ),
+    [effectiveHourlyData]
+  );
+
+  const handleDispatchGuide = (zone: ZoneCrowdItem) => {
+    setExtraGuidesByZone((prev) => ({
+      ...prev,
+      [zone.id]: (prev[zone.id] ?? 0) + 1,
+    }));
+    const ts = new Date().toLocaleTimeString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    });
+    setDispatchLog((prev) => [
+      {
+        id: `${Date.now()}`,
+        time: ts,
+        text: `Đã điều động +1 HDV sang ${zone.name} (Tổng: ${zone.activeGuides + 1} HDV).`,
+      },
+      ...prev.slice(0, 5),
+    ]);
+  };
+
+  const handleExportTrafficCsv = () => {
+    const header = 'Ma_Khu,Ten_Khu_Vuc,Camera,Khach_Hien_Dien,Suc_Chua,Ty_Le_Lap_Day_Pct,Trang_Thai,HDV,Thoi_Gian_Luu_Phut\n';
+    const rows = effectiveZones
+      .map(
+        (z) =>
+          `"${z.id}","${z.name}","${z.cameraId}",${z.currentVisitors},${z.capacity},${z.occupancyPct},"${z.status}",${z.activeGuides},${z.avgStayMinutes}`
+      )
+      .join('\n');
+    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `vme-luu-luong-ca-truc-${HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour.replace(':', 'h') ?? 'live'}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   const liveQuantitySum = useMemo(
     () => liveTickets.reduce((sum, t) => sum + (t.quantity || 0), 0),
@@ -248,102 +462,90 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   const filteredZones = useMemo(
     () =>
       areaFilter === 'ALL'
-        ? ZONE_CROWD_DATA
-        : ZONE_CROWD_DATA.filter((z) => z.cameraAreaTag === areaFilter),
-    [areaFilter]
+        ? effectiveZones
+        : effectiveZones.filter((z) => z.cameraAreaTag === areaFilter),
+    [areaFilter, effectiveZones]
   );
 
-  const renderCameraOverlay = (zone: ZoneCrowdItem, isLarge = false) => (
-    <>
-      <img
-        src={zone.cameraImage}
-        alt={`Camera ${zone.cameraId} — ${zone.name}`}
-        className="h-full w-full object-cover brightness-75 contrast-110"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/20 to-[#0F172A]/55"
-      />
+  const renderCameraOverlay = (zone: ZoneCrowdItem, isLarge = false) => {
+    const isWebcamBound = liveWebcamSync?.active && liveWebcamSync.zoneId === zone.id;
+    return (
+      <>
+        <img
+          src={zone.cameraImage}
+          alt={`Camera ${zone.cameraId} — ${zone.name}`}
+          className="h-full w-full object-cover brightness-75 contrast-110"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#0F172A]/90 via-[#0F172A]/20 to-[#0F172A]/55"
+        />
 
-      {showHeatmapLayer && (
-        <div aria-hidden="true" className="absolute inset-0 pointer-events-none">
-          {zone.hotspots.map((spot) => {
-            const palette =
-              spot.level === 'high'
-                ? 'rgba(239, 68, 68, 0.72), rgba(249, 115, 22, 0.34) 48%, rgba(234, 179, 8, 0) 75%'
-                : spot.level === 'medium'
-                  ? 'rgba(245, 158, 11, 0.65), rgba(234, 179, 8, 0.28) 48%, rgba(34, 197, 94, 0) 75%'
-                  : 'rgba(34, 197, 94, 0.58), rgba(56, 189, 248, 0.22) 50%, rgba(34, 197, 94, 0) 75%';
-            const diameter = isLarge ? Math.round(spot.size * 1.45) : spot.size;
-            return (
+        {showHeatmapLayer && <ZoneKdeCanvas hotspots={zone.hotspots} />}
+
+        {showHotspotLabels && (
+          <div className="absolute inset-0 pointer-events-none">
+            {zone.hotspots.map((spot) => (
               <div
-                key={spot.id}
+                key={`${spot.id}-pin`}
                 style={{
                   left: `${spot.xPct}%`,
                   top: `${spot.yPct}%`,
-                  width: `${diameter}px`,
-                  height: `${diameter}px`,
                   transform: 'translate(-50%, -50%)',
-                  background: `radial-gradient(circle, ${palette})`,
-                  filter: 'blur(6px)',
                 }}
-                className="absolute rounded-full"
-              />
-            );
-          })}
-        </div>
-      )}
+                className="absolute flex items-center gap-1 rounded-full border border-white/25 bg-[#0F172A]/85 px-2 py-0.5 font-mono text-[10px] text-[#F8FAFC] shadow"
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    spot.level === 'high'
+                      ? 'bg-[#EF4444]'
+                      : spot.level === 'medium'
+                        ? 'bg-amber-400'
+                        : 'bg-[#22C55E]'
+                  }`}
+                />
+                <span>{spot.count}</span>
+                {isLarge && (
+                  <span className="hidden sm:inline text-[#CBD5E1] font-sans">· {spot.label}</span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
 
-      {showHotspotLabels && (
-        <div className="absolute inset-0 pointer-events-none">
-          {zone.hotspots.map((spot) => (
-            <div
-              key={`${spot.id}-pin`}
-              style={{
-                left: `${spot.xPct}%`,
-                top: `${spot.yPct}%`,
-                transform: 'translate(-50%, -50%)',
-              }}
-              className="absolute flex items-center gap-1 rounded-full border border-white/25 bg-[#0F172A]/85 px-2 py-0.5 font-mono text-[10px] text-[#F8FAFC] shadow"
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  spot.level === 'high'
-                    ? 'bg-[#EF4444]'
-                    : spot.level === 'medium'
-                      ? 'bg-amber-400'
-                      : 'bg-[#22C55E]'
-                }`}
-              />
-              <span>{spot.count}</span>
-              {isLarge && (
-                <span className="hidden sm:inline text-[#CBD5E1] font-sans">· {spot.label}</span>
-              )}
-            </div>
-          ))}
+        {/* Camera HUD top */}
+        <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
+              isWebcamBound
+                ? 'bg-[#22C55E] text-[#0F172A]'
+                : 'bg-[#0F172A]/85 border border-white/15 text-[#F8FAFC]'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                isWebcamBound ? 'bg-[#0F172A] animate-pulse' : 'bg-[#22C55E]'
+              }`}
+            />
+            {isWebcamBound
+              ? `WEBCAM AI · ${zone.fps} FPS`
+              : `${zone.cameraId} · ${zone.fps} FPS`}
+          </span>
+          <span
+            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
+              zone.occupancyPct >= 80
+                ? 'bg-[#EF4444] text-white'
+                : zone.occupancyPct >= 60
+                  ? 'bg-amber-500 text-[#0F172A]'
+                  : 'bg-[#22C55E] text-[#0F172A]'
+            }`}
+          >
+            {zone.occupancyPct}% · {zone.currentVisitors}/{zone.capacity}
+          </span>
         </div>
-      )}
-
-      {/* Camera HUD top */}
-      <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 pointer-events-none">
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#0F172A]/85 border border-white/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#F8FAFC]">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
-          {zone.cameraId} · {zone.fps} FPS
-        </span>
-        <span
-          className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${
-            zone.occupancyPct >= 80
-              ? 'bg-[#EF4444] text-white'
-              : zone.occupancyPct >= 60
-                ? 'bg-amber-500 text-[#0F172A]'
-                : 'bg-[#22C55E] text-[#0F172A]'
-          }`}
-        >
-          {zone.occupancyPct}% · {zone.currentVisitors}/{zone.capacity}
-        </span>
-      </div>
-    </>
-  );
+      </>
+    );
+  };
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-[#11192C] text-[#F8FAFC] border-r border-[#334155]">
@@ -661,7 +863,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
           {/* TAB 1: VISITOR TRAFFIC & CROWD HEATMAP */}
           {activeTab === 'traffic' && (
             <>
-              {/* KPI Strip */}
+              {/* KPI Strip (100% Dynamic: synced with Webcam AI + QR Check-in + Time Slot) */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
                   <div className="text-xs text-[#94A3B8]">Khách đang tham quan</div>
@@ -679,13 +881,25 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                   <div className="font-mono text-2xl font-semibold text-[#F8FAFC]">
                     {avgOccupancyPct}%
                   </div>
-                  <div className="text-[11px] text-[#94A3B8]">Theo dõi 5 phân khu VME</div>
+                  <div className="text-[11px] text-[#94A3B8]">
+                    Khung {HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour} · 5 phân khu VME
+                  </div>
                 </div>
 
                 <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
                   <div className="text-xs text-[#94A3B8]">Khu vực tải cao nhất</div>
-                  <div className="font-mono text-2xl font-semibold text-amber-400">87%</div>
-                  <div className="text-[11px] text-[#CBD5E1] truncate">Sân Thủy đình Rối nước</div>
+                  <div
+                    className={`font-mono text-2xl font-semibold ${
+                      busiestZone.occupancyPct >= 80
+                        ? 'text-[#EF4444]'
+                        : busiestZone.occupancyPct >= 60
+                          ? 'text-amber-400'
+                          : 'text-[#22C55E]'
+                    }`}
+                  >
+                    {busiestZone.occupancyPct}%
+                  </div>
+                  <div className="text-[11px] text-[#CBD5E1] truncate">{busiestZone.name}</div>
                 </div>
 
                 <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-4 space-y-1">
@@ -693,144 +907,266 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                   <div className="font-mono text-2xl font-semibold text-[#EF4444]">
                     {overloadedZones.length} khu
                   </div>
-                  <div className="text-[11px] text-[#CBD5E1]">Cần điều phối luồng khách</div>
+                  <div className="text-[11px] text-[#CBD5E1]">
+                    {liveWebcamSync?.active
+                      ? `Webcam AI đồng bộ: ${liveWebcamSync.updatedAt}`
+                      : 'Cần điều phối luồng khách'}
+                  </div>
                 </div>
               </div>
 
-              {/* Camera Heatmap Grid per Museum Zone */}
+              {/* REAL-TIME WEBCAM MACHINE LEARNING ANALYZER (EfficientDet-Lite0 INT8 + Gaussian KDE) */}
+              <WebcamCrowdAnalyzer
+                zones={effectiveZones}
+                defaultZoneId={selectedZone.id}
+                onSyncZoneMetrics={(sync) => {
+                  setLiveWebcamSync(sync);
+                  if (sync?.active && sync.zoneId !== selectedZoneId) {
+                    setSelectedZoneId(sync.zoneId);
+                  }
+                }}
+              />
+
+              {/* 5-Zone Camera KDE Grid OR 2D Floorplan Flow Map + Time-Lapse Scrubber */}
               <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-5">
                 <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                   <div>
                     <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC] inline-flex items-center gap-2">
-                      <Camera className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
-                      Camera Heat Map Theo Từng Khu Vực (5 Phân Khu)
+                      {zoneViewMode === 'cameras' ? (
+                        <Camera className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
+                      ) : (
+                        <MapIcon className="w-4 h-4 text-[#38BDF8]" aria-hidden="true" />
+                      )}
+                      {zoneViewMode === 'cameras'
+                        ? 'Camera Heat Map KDE Theo Từng Khu Vực (5 Phân Khu)'
+                        : 'Bản đồ Mặt bằng 2D Khuôn viên VME & Luồng Di chuyển'}
                     </h2>
                     <p className="text-xs text-[#94A3B8]">
-                      Nhấn vào từng khung camera để phóng to bản đồ nhiệt và xem khuyến nghị điều phối hướng dẫn viên
+                      Nhấn vào từng phân khu để xem chi tiết điều phối hoặc kéo thanh thời gian xem biến thiên mật độ trong ngày
                     </p>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
+                    {/* View Switcher: Camera Grid vs 2D Floorplan */}
                     <div
                       role="group"
-                      aria-label="Lọc camera theo phân khu"
-                      className="flex flex-wrap gap-1.5"
+                      aria-label="Chế độ xem phân khu"
+                      className="inline-flex rounded-lg border border-[#334155] bg-[#0F172A] p-0.5"
                     >
-                      {(
-                        [
-                          { id: 'ALL', label: 'Tất cả (5 khu)' },
-                          { id: 'Khu A', label: 'Khu A · Trống Đồng' },
-                          { id: 'Khu B', label: 'Khu B · Cánh Diều' },
-                          { id: 'Khu C', label: 'Khu C · Ngoài trời' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setAreaFilter(opt.id)}
-                          className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                            areaFilter === opt.id
-                              ? 'bg-[#22C55E] text-[#0F172A] font-semibold'
-                              : 'border border-[#334155] bg-[#0F172A] text-[#CBD5E1] hover:border-[#475569]'
-                          }`}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setZoneViewMode('cameras')}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          zoneViewMode === 'cameras'
+                            ? 'bg-[#22C55E] text-[#0F172A] font-semibold'
+                            : 'text-[#CBD5E1] hover:text-white'
+                        }`}
+                      >
+                        <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                        Camera KDE
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setZoneViewMode('floorplan')}
+                        className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                          zoneViewMode === 'floorplan'
+                            ? 'bg-[#38BDF8] text-[#0F172A] font-semibold'
+                            : 'text-[#CBD5E1] hover:text-white'
+                        }`}
+                      >
+                        <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                        Mặt bằng 2D
+                      </button>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setShowHeatmapLayer((v) => !v)}
-                      aria-pressed={showHeatmapLayer}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-                        showHeatmapLayer
-                          ? 'border-amber-400/60 bg-amber-500/15 text-amber-300'
-                          : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
-                      }`}
-                    >
-                      <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-                      Lớp nhiệt
-                    </button>
+                    {zoneViewMode === 'cameras' && (
+                      <>
+                        <div
+                          role="group"
+                          aria-label="Lọc camera theo phân khu"
+                          className="flex flex-wrap gap-1.5"
+                        >
+                          {(
+                            [
+                              { id: 'ALL', label: 'Tất cả (5)' },
+                              { id: 'Khu A', label: 'Khu A' },
+                              { id: 'Khu B', label: 'Khu B' },
+                              { id: 'Khu C', label: 'Khu C' },
+                            ] as const
+                          ).map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() => setAreaFilter(opt.id)}
+                              className={`rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                                areaFilter === opt.id
+                                  ? 'bg-[#22C55E] text-[#0F172A] font-semibold'
+                                  : 'border border-[#334155] bg-[#0F172A] text-[#CBD5E1] hover:border-[#475569]'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowHeatmapLayer((v) => !v)}
+                          aria-pressed={showHeatmapLayer}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                            showHeatmapLayer
+                              ? 'border-amber-400/60 bg-amber-500/15 text-amber-300'
+                              : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
+                          }`}
+                        >
+                          <Flame className="w-3.5 h-3.5" aria-hidden="true" />
+                          Lớp nhiệt
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowHotspotLabels((v) => !v)}
+                          aria-pressed={showHotspotLabels}
+                          className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                            showHotspotLabels
+                              ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-sky-300'
+                              : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
+                          }`}
+                        >
+                          <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                          Cụm khách
+                        </button>
+                      </>
+                    )}
 
                     <button
                       type="button"
-                      onClick={() => setShowHotspotLabels((v) => !v)}
-                      aria-pressed={showHotspotLabels}
-                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
-                        showHotspotLabels
-                          ? 'border-[#38BDF8]/60 bg-[#38BDF8]/15 text-sky-300'
-                          : 'border-[#334155] bg-[#0F172A] text-[#94A3B8]'
-                      }`}
+                      onClick={handleExportTrafficCsv}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#334155] bg-[#0F172A] px-2.5 py-1.5 text-xs font-medium text-[#CBD5E1] hover:border-[#22C55E] transition-colors cursor-pointer"
                     >
-                      <Layers className="w-3.5 h-3.5" aria-hidden="true" />
-                      Cụm khách
+                      <Download className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                      Xuất CSV
                     </button>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  {filteredZones.map((zone) => {
-                    const active = selectedZone.id === zone.id;
-                    const barColor =
-                      zone.occupancyPct >= 80
-                        ? 'bg-[#EF4444]'
-                        : zone.occupancyPct >= 60
-                          ? 'bg-amber-400'
-                          : 'bg-[#22C55E]';
-
-                    return (
-                      <button
-                        key={zone.id}
-                        type="button"
-                        onClick={() => setSelectedZone(zone)}
-                        className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                          active
-                            ? 'border-[#22C55E] bg-[#1E293B] ring-1 ring-[#22C55E]/40'
-                            : 'border-[#334155] bg-[#0F172A]/80 hover:border-[#475569]'
-                        }`}
-                      >
-                        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F172A]">
-                          {renderCameraOverlay(zone, false)}
-                        </div>
-
-                        <div className="p-3.5 space-y-2.5 w-full">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="text-sm font-semibold text-[#F8FAFC] truncate">
-                                {zone.name}
-                              </div>
-                              <div className="text-[11px] text-[#94A3B8] truncate">
-                                {zone.cameraLocation}
-                              </div>
-                            </div>
-                            <span
-                              className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold ${
-                                zone.occupancyPct >= 80
-                                  ? 'bg-[#EF4444]/20 text-red-300'
-                                  : zone.occupancyPct >= 60
-                                    ? 'bg-amber-500/20 text-amber-300'
-                                    : 'bg-[#22C55E]/20 text-[#22C55E]'
-                              }`}
-                            >
-                              {zone.status}
-                            </span>
-                          </div>
-
-                          <div className="h-1.5 rounded-full bg-[#272F42] overflow-hidden">
-                            <div
-                              className={`h-full ${barColor}`}
-                              style={{ width: `${zone.occupancyPct}%` }}
-                            />
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
+                {/* Time-Lapse Control Bar (08:30 -> 17:30) */}
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-[#334155] bg-[#0F172A] px-3.5 py-2.5">
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setIsPlayingTimeline((v) => !v)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                        isPlayingTimeline
+                          ? 'bg-amber-500 text-[#0F172A]'
+                          : 'bg-[#1B2336] border border-[#334155] text-[#F8FAFC] hover:border-[#22C55E]'
+                      }`}
+                    >
+                      {isPlayingTimeline ? (
+                        <>
+                          <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+                          Tạm dừng
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-3.5 h-3.5 text-[#22C55E]" aria-hidden="true" />
+                          Tua mật độ theo giờ
+                        </>
+                      )}
+                    </button>
+                    <span className="font-mono text-xs font-semibold text-[#22C55E] min-w-[54px]">
+                      {HOURLY_TRAFFIC_DATA[timeSlotIdx]?.hour}
+                    </span>
+                  </div>
+                  <div className="flex-1 flex items-center gap-3">
+                    <span className="font-mono text-[10px] text-[#94A3B8]">08:30</span>
+                    <input
+                      type="range"
+                      min={0}
+                      max={HOURLY_TRAFFIC_DATA.length - 1}
+                      value={timeSlotIdx}
+                      onChange={(e) => {
+                        setIsPlayingTimeline(false);
+                        setTimeSlotIdx(Number(e.target.value));
+                      }}
+                      aria-label="Chọn khung giờ mô phỏng mật độ khách"
+                      className="w-full accent-[#22C55E] cursor-pointer"
+                    />
+                    <span className="font-mono text-[10px] text-[#94A3B8]">17:30</span>
+                  </div>
                 </div>
+
+                {zoneViewMode === 'floorplan' ? (
+                  <FloorplanFlowMap
+                    zones={effectiveZones}
+                    selectedZoneId={selectedZone.id}
+                    liveZoneId={liveWebcamSync?.active ? liveWebcamSync.zoneId : null}
+                    onSelectZone={(z) => setSelectedZoneId(z.id)}
+                  />
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                    {filteredZones.map((zone) => {
+                      const active = selectedZone.id === zone.id;
+                      const barColor =
+                        zone.occupancyPct >= 80
+                          ? 'bg-[#EF4444]'
+                          : zone.occupancyPct >= 60
+                            ? 'bg-amber-400'
+                            : 'bg-[#22C55E]';
+
+                      return (
+                        <button
+                          key={zone.id}
+                          type="button"
+                          onClick={() => setSelectedZoneId(zone.id)}
+                          className={`group flex flex-col overflow-hidden rounded-xl border text-left transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                            active
+                              ? 'border-[#22C55E] bg-[#1E293B] ring-1 ring-[#22C55E]/40'
+                              : 'border-[#334155] bg-[#0F172A]/80 hover:border-[#475569]'
+                          }`}
+                        >
+                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0F172A]">
+                            {renderCameraOverlay(zone, false)}
+                          </div>
+
+                          <div className="p-3.5 space-y-2.5 w-full">
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0">
+                                <div className="text-sm font-semibold text-[#F8FAFC] truncate">
+                                  {zone.name}
+                                </div>
+                                <div className="text-[11px] text-[#94A3B8] truncate">
+                                  {zone.cameraLocation}
+                                </div>
+                              </div>
+                              <span
+                                className={`shrink-0 rounded px-2 py-0.5 text-[10px] font-semibold ${
+                                  zone.occupancyPct >= 80
+                                    ? 'bg-[#EF4444]/20 text-red-300'
+                                    : zone.occupancyPct >= 60
+                                      ? 'bg-amber-500/20 text-amber-300'
+                                      : 'bg-[#22C55E]/20 text-[#22C55E]'
+                                }`}
+                              >
+                                {zone.status}
+                              </span>
+                            </div>
+
+                            <div className="h-1.5 rounded-full bg-[#272F42] overflow-hidden">
+                              <div
+                                className={`h-full transition-all duration-300 ${barColor}`}
+                                style={{ width: `${zone.occupancyPct}%` }}
+                              />
+                            </div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
 
-              {/* Enlarged Selected Camera Heatmap & Dispatch Inspector */}
+              {/* Enlarged Selected Camera Heatmap & Actionable Dispatch Inspector */}
               <div className="grid lg:grid-cols-12 gap-6 items-start">
                 <div className="lg:col-span-7 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -844,10 +1180,10 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                     </div>
                     <div className="flex items-center gap-3 text-[11px] text-[#CBD5E1]">
                       <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#22C55E]" /> Thấp (&lt;50%)
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#22C55E]" /> Thấp (&lt;60%)
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Vừa (50–79%)
+                        <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Vừa (60–79%)
                       </span>
                       <span className="inline-flex items-center gap-1">
                         <span className="h-2.5 w-2.5 rounded-full bg-[#EF4444]" /> Đông (≥80%)
@@ -915,66 +1251,145 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                     </div>
                   </div>
 
-                  <div className="rounded-xl border border-[#475569] bg-[#1E293B] p-4 text-xs space-y-1.5">
+                  <div className="rounded-xl border border-[#475569] bg-[#1E293B] p-4 text-xs space-y-2.5">
                     <div className="font-semibold text-[#F8FAFC]">Khuyến nghị vận hành:</div>
                     <p className="text-[#CBD5E1] leading-relaxed">{selectedZone.recommendation}</p>
+                    <button
+                      type="button"
+                      onClick={() => handleDispatchGuide(selectedZone)}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#22C55E] px-3 py-2 text-xs font-semibold text-[#0F172A] hover:bg-emerald-400 transition-colors cursor-pointer"
+                    >
+                      <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+                      Điều động +1 HDV sang khu này
+                    </button>
                   </div>
+
+                  {dispatchLog.length > 0 && (
+                    <div className="rounded-xl border border-[#334155] bg-[#0F172A] p-3 space-y-1.5">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[#94A3B8]">
+                        Nhật ký điều phối ca trực
+                      </div>
+                      {dispatchLog.map((entry) => (
+                        <div key={entry.id} className="text-[11px] text-[#CBD5E1] flex gap-2">
+                          <span className="font-mono text-[#22C55E] shrink-0">{entry.time}</span>
+                          <span>{entry.text}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </aside>
               </div>
 
-              {/* Hourly Traffic AreaChart */}
-              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
-                      Lưu lượng Khách theo Khung giờ Mở cửa (08:30 – 17:30)
-                    </h2>
-                    <p className="text-xs text-[#94A3B8]">
-                      So sánh lượng khách hiện diện và số lượt check-in tại cổng theo giờ
-                    </p>
+              {/* Hourly Traffic & AI Forecast AreaChart + Dwell Time Ranking */}
+              <div className="grid lg:grid-cols-12 gap-6">
+                <div className="lg:col-span-8 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                        Lưu lượng Thực tế, Check-in QR &amp; Dự báo AI (08:30 – 17:30)
+                      </h2>
+                      <p className="text-xs text-[#94A3B8]">
+                        Đồng bộ tự động số vé đặt trực tuyến ({liveTickets.length} đơn live) vào mô hình dự báo tải
+                      </p>
+                    </div>
+                    <span className="font-mono text-xs text-[#22C55E]">
+                      Cao điểm {peakHourPoint.hour} · {peakHourPoint.visitors} khách
+                    </span>
                   </div>
-                  <span className="font-mono text-xs text-[#22C55E]">Cao điểm 14:30 · 562 khách</span>
+
+                  <div className="h-72 w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={effectiveHourlyData}>
+                        <defs>
+                          <linearGradient id="visitorFlowGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35} />
+                            <stop offset="95%" stopColor="#22C55E" stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                        <XAxis dataKey="hour" stroke="#94A3B8" fontSize={12} />
+                        <YAxis stroke="#94A3B8" fontSize={12} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#0F172A',
+                            borderColor: '#475569',
+                            borderRadius: '10px',
+                            color: '#F8FAFC',
+                            fontSize: '12px',
+                          }}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="visitors"
+                          name="Khách hiện diện"
+                          stroke="#22C55E"
+                          strokeWidth={2}
+                          fill="url(#visitorFlowGrad)"
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="forecast"
+                          name="Dự báo AI"
+                          stroke="#F59E0B"
+                          strokeWidth={2}
+                          strokeDasharray="5 4"
+                          fillOpacity={0}
+                        />
+                        <Area
+                          type="monotone"
+                          dataKey="checkIns"
+                          name="Lượt Check-in QR"
+                          stroke="#38BDF8"
+                          strokeWidth={2}
+                          fillOpacity={0}
+                        />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
 
-                <div className="h-72 w-full min-w-0">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={HOURLY_TRAFFIC_DATA}>
-                      <defs>
-                        <linearGradient id="visitorFlowGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#22C55E" stopOpacity={0.35} />
-                          <stop offset="95%" stopColor="#22C55E" stopOpacity={0.02} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                      <XAxis dataKey="hour" stroke="#94A3B8" fontSize={12} />
-                      <YAxis stroke="#94A3B8" fontSize={12} />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: '#0F172A',
-                          borderColor: '#475569',
-                          borderRadius: '10px',
-                          color: '#F8FAFC',
-                          fontSize: '12px',
-                        }}
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="visitors"
-                        name="Khách hiện diện"
-                        stroke="#22C55E"
-                        strokeWidth={2}
-                        fill="url(#visitorFlowGrad)"
-                      />
-                      <Area
-                        type="monotone"
-                        dataKey="checkIns"
-                        name="Lượt Check-in QR"
-                        stroke="#38BDF8"
-                        strokeWidth={2}
-                        fillOpacity={0}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
+                {/* Dwell Time Comparison by Zone */}
+                <div className="lg:col-span-4 rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
+                  <div>
+                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
+                      Thời gian Lưu chân TB (Dwell Time)
+                    </h2>
+                    <p className="text-xs text-[#94A3B8]">
+                      Đơn vị: phút/lượt tham quan theo 5 phân khu
+                    </p>
+                  </div>
+
+                  <div className="h-72 w-full min-w-0">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={effectiveZones.map((z) => ({
+                          name: z.cameraId,
+                          dwell: z.avgStayMinutes,
+                        }))}
+                        layout="vertical"
+                        margin={{ left: 8, right: 16 }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
+                        <XAxis type="number" stroke="#94A3B8" fontSize={11} />
+                        <YAxis dataKey="name" type="category" stroke="#CBD5E1" fontSize={11} width={76} />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: '#0F172A',
+                            borderColor: '#475569',
+                            borderRadius: '8px',
+                            color: '#F8FAFC',
+                            fontSize: '12px',
+                          }}
+                        />
+                        <Bar
+                          dataKey="dwell"
+                          name="Thời gian lưu (phút)"
+                          fill="#38BDF8"
+                          radius={[0, 6, 6, 0]}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
             </>
