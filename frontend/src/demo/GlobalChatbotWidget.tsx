@@ -14,6 +14,11 @@ import {
 import { API_BASE_URL } from './apiConfig';
 import { resizeImageForVision } from './imageUtils';
 import {
+  CONVNEXT_ACCEPT_THRESHOLD,
+  classifyWithConvNext,
+  preloadConvNext,
+} from './convnextClassifier';
+import {
   ARTIFACTS_COLLECTION,
   CHATBOT_INITIAL_MESSAGES,
   CHATBOT_QUICK_PROMPTS,
@@ -443,8 +448,22 @@ export function GlobalChatbotWidget({
         formData.append('attached_artifact_id', attachedId);
       }
       if (currentImage?.file) {
-        const optimized = await resizeImageForVision(currentImage.file, currentImage.name);
-        formData.append('image', optimized.blob, optimized.filename);
+        // On-device ConvNeXt-Tiny INT8 first: when confident, send only its top-5 (no image upload).
+        let sentLocal = false;
+        try {
+          const local = await classifyWithConvNext(currentImage.file, 5);
+          if (local.top[0] && local.top[0].prob >= CONVNEXT_ACCEPT_THRESHOLD) {
+            formData.append('local_predictions', JSON.stringify(local.top));
+            formData.append('local_inference_ms', String(Math.round(local.inferenceMs)));
+            sentLocal = true;
+          }
+        } catch {
+          // Model unavailable or not ready yet: fall back to the server vision model.
+        }
+        if (!sentLocal) {
+          const optimized = await resizeImageForVision(currentImage.file, currentImage.name);
+          formData.append('image', optimized.blob, optimized.filename);
+        }
       }
 
       const resp = await fetch(`${API_BASE_URL}/api/chat/multimodal`, {
@@ -495,6 +514,7 @@ export function GlobalChatbotWidget({
     if (!file) return;
     const url = URL.createObjectURL(file);
     setUploadedChatImage({ file, name: file.name, url });
+    preloadConvNext().catch(() => undefined); // warm up the on-device model while the user types
     e.target.value = '';
   };
 
