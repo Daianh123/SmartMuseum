@@ -1689,7 +1689,11 @@
         "open",
         "horaires",
         "ouverture",
-        "heures"
+        "heures",
+        "opening time",
+        "closing time",
+        "closed",
+        "hours"
       ]
     },
     {
@@ -1711,7 +1715,11 @@
         "hà nội",
         "address",
         "adresse",
-        "contact"
+        "contact",
+        "located",
+        "location of the museum",
+        "phone",
+        "email"
       ]
     },
     {
@@ -1736,7 +1744,11 @@
         "price",
         "tarifs",
         "billet",
-        "prix"
+        "prix",
+        "tickets",
+        "ticket prices",
+        "entry fee",
+        "discount"
       ]
     },
     {
@@ -1757,7 +1769,12 @@
         "đoàn khách",
         "audioguide",
         "tour guide",
-        "visite guidée"
+        "visite guidée",
+        "audio guide",
+        "audio guides",
+        "guided tour",
+        "guided tours",
+        "tour guides"
       ]
     },
     {
@@ -1774,7 +1791,10 @@
       "tags": [
         "múa rối nước",
         "cuối tuần",
-        "vườn kiến trúc"
+        "vườn kiến trúc",
+        "water puppetry",
+        "water puppet",
+        "puppet show"
       ]
     },
     {
@@ -1791,7 +1811,10 @@
         "nội quy",
         "chụp ảnh",
         "đèn flash",
-        "bảo tồn"
+        "bảo tồn",
+        "museum rules",
+        "photography rules",
+        "flash"
       ]
     },
     {
@@ -1809,7 +1832,10 @@
       "tags": [
         "tòa trống đồng",
         "tòa cánh diều",
-        "vườn kiến trúc"
+        "vườn kiến trúc",
+        "exhibition areas",
+        "main exhibitions",
+        "exhibition spaces"
       ]
     },
     {
@@ -1826,7 +1852,11 @@
         "nhà rông",
         "nhà dài ê-đê",
         "nhà mồ",
-        "kiến trúc dân gian"
+        "kiến trúc dân gian",
+        "traditional houses",
+        "stilt house",
+        "communal house",
+        "longhouse"
       ]
     },
     {
@@ -1846,7 +1876,11 @@
       "tags": [
         "5 ngữ hệ",
         "54 dân tộc",
-        "ngôn ngữ"
+        "ngôn ngữ",
+        "language families",
+        "language family",
+        "54 ethnic groups",
+        "ethnic groups"
       ]
     },
     {
@@ -2050,7 +2084,9 @@
       "tags": [
         "tra cứu ảnh",
         "đề xuất tương tự",
-        "bộ sưu tập"
+        "bộ sưu tập",
+        "look up an object",
+        "identify an object"
       ]
     },
     {
@@ -2072,7 +2108,11 @@
         "thứ bảy",
         "cuối tuần",
         "mở cửa",
-        "thứ hai"
+        "thứ hai",
+        "weekend",
+        "weekends",
+        "saturday",
+        "sunday"
       ]
     },
     {
@@ -2092,7 +2132,9 @@
         "dưới 6 tuổi",
         "miễn vé",
         "vé gia đình",
-        "5 tuổi"
+        "5 tuổi",
+        "children under 6",
+        "under 6"
       ]
     },
     {
@@ -2113,7 +2155,10 @@
         "khung giờ",
         "đỡ đông",
         "bao lâu",
-        "thời lượng"
+        "thời lượng",
+        "best time",
+        "crowds",
+        "how long"
       ]
     },
     {
@@ -2133,7 +2178,9 @@
       "tags": [
         "trời mưa",
         "trong nhà",
-        "ngoài trời"
+        "ngoài trời",
+        "rainy",
+        "rain"
       ]
     },
     {
@@ -2153,7 +2200,15 @@
         "gửi đồ",
         "hành lý",
         "nhà vệ sinh",
-        "lưu niệm"
+        "lưu niệm",
+        "parking",
+        "luggage",
+        "restroom",
+        "restrooms",
+        "toilet",
+        "toilets",
+        "souvenir",
+        "gift shop"
       ]
     },
     {
@@ -2173,7 +2228,11 @@
         "xe buýt",
         "cầu giấy",
         "công viên nghĩa đô",
-        "giao thông"
+        "giao thông",
+        "get to the museum",
+        "get there",
+        "directions",
+        "bus"
       ]
     },
     {
@@ -2191,7 +2250,10 @@
       "tags": [
         "chụp ảnh",
         "quay phim",
-        "không flash"
+        "không flash",
+        "take photos",
+        "photography",
+        "film inside"
       ]
     },
     {
@@ -2211,7 +2273,11 @@
         "người cao tuổi",
         "trẻ nhỏ",
         "xe đẩy",
-        "giảm giá"
+        "giảm giá",
+        "stroller",
+        "strollers",
+        "wheelchair",
+        "senior visitors"
       ]
     },
     {
@@ -2256,7 +2322,10 @@
         "mã qr",
         "vé điện tử",
         "book ticket",
-        "qr ticket"
+        "qr ticket",
+        "book tickets",
+        "booking",
+        "buy tickets"
       ]
     },
     {
@@ -2468,7 +2537,8 @@
         "tepak sirih",
         "xa xe sợi",
         "vải thổ cẩm",
-        "petrotimes"
+        "petrotimes",
+        "kite building"
       ]
     },
     {
@@ -2492,7 +2562,8 @@
         "cầu thang xoắn",
         "sơ đồ tầng 1",
         "sơ đồ tầng 2",
-        "notes.vn"
+        "notes.vn",
+        "bronze drum building"
       ]
     },
     {
@@ -2513,7 +2584,8 @@
         "nhà người chăm",
         "nhà chăm",
         "10 ngôi nhà",
-        "notes.vn"
+        "notes.vn",
+        "architecture garden"
       ]
     },
     {

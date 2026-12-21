@@ -1,4 +1,4 @@
-import { useVisitorText } from '../visitorLanguage';
+import { useVisitorLanguage, useVisitorText } from '../visitorLanguage';
 import { useState } from 'react';
 import { AlertCircle, CheckCircle2, Mail, Phone, QrCode, Ticket, Users } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
@@ -12,6 +12,7 @@ interface BookingPageProps {
 
 export function BookingPage({ onNavigate }: BookingPageProps) {
   const t = useVisitorText();
+  const language = useVisitorLanguage();
   const [selectedTierId, setSelectedTierId] = useState<string>(OFFICIAL_BOOKING_TIERS[0].id);
   const [visitDate, setVisitDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [timeSlot, setTimeSlot] = useState('08:30 – 11:00');
@@ -29,6 +30,10 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
     OFFICIAL_BOOKING_TIERS.find((t) => t.id === selectedTierId) ?? OFFICIAL_BOOKING_TIERS[0];
   const guideFee = guideLang === 'vi' ? 200000 : guideLang === 'foreign' ? 300000 : 0;
   const totalBookingVnd = selectedTier.unitPrice * ticketQty + guideFee;
+  const totalLabel =
+    language === 'EN'
+      ? `₫${totalBookingVnd.toLocaleString('en-US')}`
+      : `${totalBookingVnd.toLocaleString('vi-VN')} ₫`;
 
   const handleBookTicket = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -305,7 +310,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
               <div>
                 <div className="text-xs text-[#475569]">{t("Tổng tạm tính (Niêm yết VME)")}</div>
                 <div className="font-serif text-2xl font-semibold text-[#09090B]">
-                  {totalBookingVnd.toLocaleString('vi-VN')} ₫
+                  {totalLabel}
                 </div>
               </div>
               <button
@@ -376,7 +381,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
               <div className="flex justify-between gap-2 pt-1 border-t border-white/10">
                 <span>{t("Tổng thanh toán dự kiến:")}</span>
                 <strong className="text-amber-300 font-mono">
-                  {totalBookingVnd.toLocaleString('vi-VN')} ₫
+                  {totalLabel}
                 </strong>
               </div>
             </div>

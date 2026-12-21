@@ -522,7 +522,7 @@ function isSecurityOrPromptInjection(normQ: string): boolean {
   return securityPatterns.some((p) => normQ.includes(p));
 }
 
-function scoreArtifacts(query: string, attachedId?: string | null): ArtifactEntry[] {
+function scoreArtifacts(query: string, attachedId?: string | null, lang: 'VI' | 'EN' | 'FR' = 'VI'): ArtifactEntry[] {
   const normQ = normalizeVi(query);
   const tokens = new Set(normQ.match(/[a-z0-9]+/g) ?? []);
   const scored: Array<{ score: number; art: ArtifactEntry }> = [];
@@ -542,6 +542,12 @@ function scoreArtifacts(query: string, attachedId?: string | null): ArtifactEntr
     const normName = normalizeVi(art.name);
     if (normName && normQ.includes(normName)) score += 30;
     if (normQ.includes(normalizeVi(art.catalog_code))) score += 30;
+    if (lang === 'EN') {
+      if (normQ.includes(normalizeVi(translate(art.name)))) score += 30;
+      // "Cơ Tu", "Co Tu" and "Co-tu" all name the same group.
+      const group = normalizeVi(translate(art.ethnic_group)).replace(/[^a-z0-9]+/g, ' ').trim();
+      if (group.length >= 4 && hasWholePhrase(normQ.replace(/[^a-z0-9]+/g, ' '), group)) score += 10;
+    }
 
     for (const kw of [...(art.keywords_en || []), ...(art.keywords_fr || [])]) {
       const nkw = normalizeVi(kw);
@@ -1091,6 +1097,10 @@ function classifyFromLocalPredictions(
   });
 }
 
+function formatVndEnglish(amount: number): string {
+  return `₫${Math.round(amount).toLocaleString('en-US')}`;
+}
+
 function formatVnd(amount: number): string {
   return `${Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.')} ₫`;
 }
@@ -1115,35 +1125,46 @@ function computeTicketEstimate(
     'tong gia',
     'how much',
     'total cost',
+    'total price',
+    'ticket price',
     'combien',
   ].some((k) => normQ.includes(k));
   if (!asksPrice) return null;
 
-  const countMatch = normQ.match(
-    /(\d+)\s*(nguoi lon|nguoi|khach|sinh vien|hoc sinh|tre em|adults?|students?|visitors?|guests?|personnes?)/
+  const digits = normQ.replace(
+    /\b(one|two|three|four|five|six|seven|eight|nine|ten)\b/g,
+    (word) => String(['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].indexOf(word) + 1)
   );
-  if (!countMatch) return null;
-
-  const count = Math.max(1, Math.min(500, parseInt(countMatch[1], 10)));
-  const unitToken = countMatch[2];
-  let tierLabelVi = 'Người lớn';
-  let unitPrice = 40000;
-  if (unitToken.includes('sinh vien') || unitToken.includes('student')) {
-    tierLabelVi = 'Sinh viên (có thẻ)';
-    unitPrice = 20000;
-  } else if (unitToken.includes('hoc sinh')) {
-    tierLabelVi = 'Học sinh';
-    unitPrice = 10000;
-  } else if (unitToken.includes('tre em') && normQ.includes('duoi 6')) {
-    tierLabelVi = 'Trẻ em dưới 6 tuổi';
-    unitPrice = 0;
-  } else if (normQ.includes('giam 50') || normQ.includes('nguoi cao tuoi')) {
-    tierLabelVi = 'Đối tượng giảm 50%';
-    unitPrice = 20000;
-  } else if (!unitToken.includes('nguoi lon') && combined.includes('sinh vien') && !combined.includes('nguoi lon')) {
-    tierLabelVi = 'Sinh viên (có thẻ)';
-    unitPrice = 20000;
-  }
+  const groups = Array.from(
+    digits.matchAll(
+      /(\d+)\s*(nguoi lon|nguoi cao tuoi|nguoi|khach|sinh vien|hoc sinh|tre em|adults?|seniors?|(?:university |college )?students?|(?:school )?pupils?|children|child|kids?|visitors?|people|guests?|personnes?)/g
+    ),
+    (match) => {
+      const unit = match[2];
+      let label = 'Người lớn';
+      let price = 40000;
+      if (unit === 'sinh vien' || unit.includes('student')) {
+        label = 'Sinh viên (có thẻ)';
+        price = 20000;
+      } else if (unit === 'hoc sinh' || unit.includes('pupil')) {
+        label = 'Học sinh';
+        price = 10000;
+      } else if (/^(tre em|child|children|kids?)$/.test(unit)) {
+        const free = /^\s*(duoi|under|below)\s*(6|six)/.test(digits.slice(match.index + match[0].length));
+        label = free ? 'Trẻ em dưới 6 tuổi' : 'Học sinh';
+        price = free ? 0 : 10000;
+      } else if (unit === 'nguoi cao tuoi' || unit.startsWith('senior') || normQ.includes('giam 50')) {
+        label = 'Đối tượng giảm 50%';
+        price = 20000;
+      } else if (!/^(nguoi lon|adults?)$/.test(unit) && combined.includes('sinh vien') && !combined.includes('nguoi lon')) {
+        label = 'Sinh viên (có thẻ)';
+        price = 20000;
+      }
+      return { count: Math.max(1, Math.min(500, parseInt(match[1], 10))), label, price };
+    }
+  );
+  if (groups.length === 0) return null;
+  const count = groups.reduce((sum, g) => sum + g.count, 0);
 
   const wantsGuide =
     normQ.includes('thuyet minh') ||
@@ -1169,12 +1190,15 @@ function computeTicketEstimate(
       : `Thuyết minh viên tiếng Việt (${formatVnd(perGuide)}/đoàn ≤30 khách × ${guidesNeeded})`;
   }
 
-  const ticketSubtotal = count * unitPrice;
+  const ticketSubtotal = groups.reduce((sum, g) => sum + g.count * g.price, 0);
   const grandTotal = ticketSubtotal + guideFee;
 
   const linesVi = [
-    `Bảng tính chi phí chính thức cho đoàn **${count} khách (${tierLabelVi})**:`,
-    `• **Tiền vé vào cửa:** ${count} × ${formatVnd(unitPrice)} = **${formatVnd(ticketSubtotal)}**`,
+    `Bảng tính chi phí chính thức cho đoàn **${count} khách (${groups.map((g) => (groups.length > 1 ? `${g.count} ${g.label}` : g.label)).join(', ')})**:`,
+    ...groups.map(
+      (g) =>
+        `• **Tiền vé vào cửa${groups.length > 1 ? ` – ${g.label}` : ''}:** ${g.count} × ${formatVnd(g.price)} = **${formatVnd(g.count * g.price)}**`
+    ),
   ];
   if (wantsGuide) {
     linesVi.push(`• **Phí thuê thuyết minh viên:** ${guideLabelVi} = **${formatVnd(guideFee)}**`);
@@ -1184,7 +1208,7 @@ function computeTicketEstimate(
   const summaryText = `TÍNH TOÁN CHI PHÍ CHÍNH XÁC (BẮT BUỘC DÙNG ĐÚNG CON SỐ NÀY, KHÔNG CỘNG THIẾU TIỀN VÉ):\n${linesVi.join('\n')}`;
   const fallbackReply =
     lang === 'EN'
-      ? `Estimated total for ${count} visitors (${translate(tierLabelVi)}): Admission ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Tour guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
+      ? `Estimated total for ${count} visitor${count > 1 ? 's' : ''}:\n${groups.map((g) => `• ${translate(g.label)}: ${g.count} × ${formatVndEnglish(g.price)} = ${formatVndEnglish(g.count * g.price)}`).join('\n')}${wantsGuide ? `\n• Tour guide: ${formatVndEnglish(guideFee)}` : ''}\n• Total: **${formatVndEnglish(grandTotal)}**`
       : lang === 'FR'
       ? `Coût total estimé pour ${count} visiteurs : Billets ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
       : `${linesVi.join('\n')}\n\nQuý khách có thể đặt vé trực tuyến tại mục **Đặt vé (\`#/dat-ve\`)** để nhận thẻ QR vào cổng ngay.`;
@@ -1211,27 +1235,27 @@ function findArtifactsByLanguageFamily(normQ: string): { label: string; artifact
     },
     {
       label: 'Ngữ hệ Nam Á',
-      triggers: ['ngu he nam a', 'nhom nam a'],
+      triggers: ['ngu he nam a', 'nhom nam a', 'austroasiatic', 'austro asiatic'],
       matchArtifact: (a) => normalizeVi(a.language_family).includes('nam a'),
     },
     {
       label: 'Ngữ hệ Nam Đảo',
-      triggers: ['ngu he nam dao', 'nhom nam dao'],
+      triggers: ['ngu he nam dao', 'nhom nam dao', 'austronesian'],
       matchArtifact: (a) => normalizeVi(a.language_family).includes('nam dao'),
     },
     {
       label: 'Ngữ hệ Hmông – Dao',
-      triggers: ['ngu he hmong dao', 'nhom hmong dao', 'hmong dao'],
+      triggers: ['ngu he hmong dao', 'nhom hmong dao', 'hmong dao', 'hmong mien'],
       matchArtifact: (a) => normalizeVi(a.language_family).includes('hmong'),
     },
     {
       label: 'Ngữ hệ Thái – Kađai',
-      triggers: ['ngu he thai kadai', 'nhom tay thai', 'thai kadai'],
+      triggers: ['ngu he thai kadai', 'nhom tay thai', 'thai kadai', 'tai kadai', 'kra dai'],
       matchArtifact: (a) => normalizeVi(a.language_family).includes('thai'),
     },
     {
       label: 'Ngữ hệ Hán – Tạng',
-      triggers: ['ngu he han tang', 'nhom han tang'],
+      triggers: ['ngu he han tang', 'nhom han tang', 'sino tibetan'],
       matchArtifact: (a) => normalizeVi(a.language_family).includes('han'),
     },
   ];
@@ -1281,9 +1305,10 @@ function buildGroundedContext(
 
   // 2-Hop Language Family / Subgroup artifact query (e.g., Môn – Khơ-me)
   const langFamilyHit = findArtifactsByLanguageFamily(normQ);
-  const askingList = ['nhung hien vat', 'co hien vat nao', 'co nhung', 'hien vat gi', 'liet ke', 'hien vat nao'].some((k) =>
-    normQ.includes(k)
-  );
+  const askingList =
+    ['nhung hien vat', 'co hien vat nao', 'co nhung', 'hien vat gi', 'liet ke', 'hien vat nao'].some((k) =>
+      normQ.includes(k)
+    ) || /\b(which|what|list|show|any|all)\b.*\b(objects|artifacts|artefacts|items)\b/.test(normQ);
 
   // Check ethnic group multi-artifact listing
   const matchedEthnicArts = matchedArtifacts.filter((a, idx, arr) =>
@@ -1331,7 +1356,7 @@ function buildGroundedContext(
       lang === 'EN'
         ? `The museum’s collection has **${langFamilyHit.artifacts.length} objects** from this language group:\n\n${listArtifactsInEnglish(langFamilyHit.artifacts)}`
         : factText;
-    contextParts.push(factText);
+    contextParts.push(lang === 'EN' ? fallbackReply : factText);
   } else if (askingEthnicList && !isWebsiteGuideQuery && !calc) {
     intent = 'ethnic_query';
     activeArtifactId = matchedEthnicArts[0].id;
@@ -1344,7 +1369,7 @@ function buildGroundedContext(
       lang === 'EN'
         ? `The collection has ${matchedEthnicArts.length} **${translate(matchedEthnicArts[0].ethnic_group)}** objects:\n\n${listArtifactsInEnglish(matchedEthnicArts)}`
         : factText;
-    contextParts.push(factText);
+    contextParts.push(lang === 'EN' ? fallbackReply : factText);
   } else if (
     !calc &&
     matchedArtifacts.length > 0 &&
@@ -1368,7 +1393,7 @@ function buildGroundedContext(
 
     if (lang === 'EN') {
       fallbackReply = `${translate(art.name)} (${art.catalog_code}) — ${translate(art.ethnic_group)} (${translate(art.language_family)}).\n${art.summary_en}\nLocation: ${translate(art.location)}.`;
-      followUps = [`Tell me about the ${translate(art.name)}.`, 'What are ticket prices and opening hours?'];
+      followUps = [`What is the ${translate(art.name)} made of?`, 'What are ticket prices and opening hours?'];
     } else if (lang === 'FR') {
       fallbackReply = `${art.name} (${art.catalog_code}) — ${art.ethnic_group}.\n${art.summary_fr}\nLieu d'exposition : ${art.location}.`;
       followUps = ['Quels sont les horaires et tarifs ?', 'Parlez-moi du Jardin architectural.'];
@@ -1382,7 +1407,9 @@ function buildGroundedContext(
     }
 
     contextParts.push(
-      `Hiện vật: ${art.name} (${art.catalog_code})\nDân tộc: ${art.ethnic_group} (${art.language_family})\nVị trí: ${art.location}\nChất liệu: ${art.material}\nÝ nghĩa: ${art.cultural_meaning}\nNội dung chi tiết: ${(art.full_content || []).slice(0, 3).join(' ')}`
+      lang === 'EN'
+        ? `Object: ${translate(art.name)} (${art.catalog_code})\nEthnic group: ${translate(art.ethnic_group)} (${translate(art.language_family)})\nLocation: ${translate(art.location)}\nMaterial: ${translate(art.material)}\nMeaning: ${translate(art.cultural_meaning)}\nSummary: ${art.summary_en}\nDetails: ${(art.full_content || []).slice(0, 3).map(translate).join(' ')}`
+        : `Hiện vật: ${art.name} (${art.catalog_code})\nDân tộc: ${art.ethnic_group} (${art.language_family})\nVị trí: ${art.location}\nChất liệu: ${art.material}\nÝ nghĩa: ${art.cultural_meaning}\nNội dung chi tiết: ${(art.full_content || []).slice(0, 3).join(' ')}`
     );
   }
 
@@ -1480,7 +1507,7 @@ function buildGroundedContext(
           ? "Le site web propose Expositions (#/trung-bay), Collections (#/suu-tap), Recherche par photo (#/tra-cuu-co-vat), Billetterie QR (#/dat-ve), Visiter (#/tham-quan) et l'Assistant du Musée (texte, voix, photo, VI/EN/FR)."
           : `Website Bảo tàng hỗ trợ du khách các chức năng chính: **Trưng bày** (\`#/trung-bay\`), **Sưu tập** (\`#/suu-tap\`), **Tra cứu Cổ vật qua ảnh** (\`#/tra-cuu-co-vat\`), **Đặt vé & nhận mã QR** (\`#/dat-ve\`), **Thông tin Tham quan** (\`#/tham-quan\`) và **Trợ lý Bảo tàng** ở góc dưới bên phải (hỗ trợ chữ, giọng nói, gửi ảnh và đổi ngôn ngữ VI/EN/FR).`
         : lang === 'EN'
-        ? `${mp.brand} is open ${mp.hours} (${mp.closedNote}) at ${mp.address}, featuring Bronze Drum Building (54 ethnic groups), Kite Building (Southeast Asia), and the Outdoor Architecture Garden (10 folk houses).`
+        ? `${translate(mp.brand)} is open ${translate(mp.hours)} (${translate(mp.closedNote)}) at ${translate(mp.address)}, featuring Bronze Drum Building (54 ethnic groups), Kite Building (Southeast Asia), and the Outdoor Architecture Garden (10 folk houses).`
         : lang === 'FR'
         ? `Le Musée d'Ethnographie du Vietnam est ouvert de 08h30 à 17h30 (fermé le lundi et le Têt), avec trois espaces principaux : Tambour de Bronze, Cerf-Volant et Jardin architectural.`
         : `**${mp.brand}** mở cửa **${mp.hours}** (${mp.closedNote}) tại ${mp.address}. Bảo tàng gồm 3 khu vực chính: Tòa Trống Đồng (54 dân tộc Việt Nam theo 5 ngữ hệ), Tòa Cánh Diều (Đông Nam Á & Thế giới) và Vườn Kiến trúc Ngoài trời (10 ngôi nhà dân gian).`;
@@ -1669,7 +1696,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
 
   // Multi-turn history artifact resolution if no explicit artifact mentioned
   let effectiveAttachedId = attachedArtifactId;
-  const directArtifacts = scoreArtifacts(message, attachedArtifactId);
+  const directArtifacts = scoreArtifacts(message, attachedArtifactId, language);
   if (directArtifacts.length === 0 && !effectiveAttachedId) {
     const normQ = normMsgLower;
     if (
@@ -1702,6 +1729,8 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     'co vat', 'nghe doc', 'giong noi', 'micro', 'ngon ngu', 'museum', 'ticket', 'musee',
     'do thi tri thuc', 'knowledge graph', 'toa trong dong', 'toa canh dieu', 'vuon kien truc',
     'horaires', 'ouverture', 'tarifs', 'cerf-volant',
+    'guide', 'exhibit', 'object', 'artifact', 'ethnic', 'garden', 'opening', 'parking', 'booking',
+    'puppet', 'voice', 'antique', 'bronze drum', 'kite building', 'qr code', 'photo', 'weekend',
   ].some((k) => normMsgLower.includes(k));
 
   if (grounded.contextText && matchedArtifacts.length === 0 && !hasExplicitMuseumOrWebTerm) {
@@ -1722,7 +1751,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
 
   // Fallback to Module 4 Vimuseum_QA + Core KG + OOS Guard when primary VME / Website Guide KB has no match
   if (!grounded.contextText) {
-    const isGreeting = /^(xin chao|chao ban|chao|hello|hi|cam on|ban la ai)\b/.test(normMsgLower);
+    const isGreeting = /^(xin chao|chao ban|chao|hello|hi|hey|good (morning|afternoon|evening)|bonjour|cam on|thanks?|thank you|merci|ban la ai)\b/.test(normMsgLower);
     if (!isGreeting && message.trim()) {
       const fb = searchVimuseumFallback(message, language);
       if (fb.matched && fb.isOos) {
@@ -1749,6 +1778,22 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     }
   }
 
+  const isGreetingOnly =
+    !grounded.contextText &&
+    /^(xin chao|chao ban|chao|hello|hi|hey|good (morning|afternoon|evening)|bonjour|cam on|thanks?|thank you|merci)\b/.test(normMsgLower);
+  if (isGreetingOnly) {
+    const isThanks = /^(cam on|thank|merci)/.test(normMsgLower);
+    grounded = {
+      ...grounded,
+      fallbackReply:
+        language === 'EN'
+          ? `${isThanks ? "You're welcome!" : 'Hello! Welcome to the Vietnam Museum of Ethnology.'} I can help with objects, ethnic groups, exhibition areas, opening hours and tickets. What would you like to know?`
+          : language === 'FR'
+          ? `${isThanks ? 'Je vous en prie !' : "Bonjour ! Bienvenue au Musée d'Ethnographie du Vietnam."} Je peux vous renseigner sur les objets, les ethnies, les espaces d'exposition, les horaires et les billets.`
+          : `${isThanks ? 'Rất vui được hỗ trợ quý khách!' : 'Xin chào quý khách!'} Tôi có thể hỗ trợ thông tin về hiện vật, các dân tộc, không gian trưng bày, giờ mở cửa và giá vé của Bảo tàng Dân tộc học Việt Nam. Quý khách muốn tìm hiểu điều gì?`,
+    };
+  }
+
   let finalReply = grounded.fallbackReply;
   if (grounded.contextText && grounded.intent !== 'ticket_calculation') {
     try {
@@ -1765,7 +1810,7 @@ Rules:
 - If the visitor asks multiple questions in one message (e.g., opening hours AND an artifact's floor/material), explicitly answer EVERY part.
 - If the facts list multiple artifacts (e.g., for an ethnic group or language family) or compare materials/details, include ALL listed items concisely.
 - NEVER invent ticket prices, dates, museum names, or gallery locations not explicitly stated in the facts.
-${language === 'EN' ? '- Write the whole answer in English and translate Vietnamese object names, materials and places. Keep only proper names in Vietnamese.\n' : ''}- NEVER mention technical/AI terms (no RAG, LLM, ONNX, model, vector, knowledge graph).`;
+${language === 'EN' ? '- Write the whole answer in English and translate Vietnamese object names, materials and places. Keep only proper names in Vietnamese. Tòa Trống Đồng = Bronze Drum Building, Tòa Cánh Diều = Kite Building, Vườn Kiến trúc = Architecture Garden.\n' : ''}- NEVER mention technical/AI terms (no RAG, LLM, ONNX, model, vector, knowledge graph).`;
 
       const aiResp = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
         messages: [
@@ -2389,8 +2434,10 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
   const t0 = Date.now();
   let question = '';
   let artifactId: string | null = null;
+  let isEnglish = false;
   try {
-    const body = (await request.json()) as { question?: string; artifact_id?: string | null };
+    const body = (await request.json()) as { question?: string; artifact_id?: string | null; language?: string };
+    isEnglish = body.language === 'EN';
     question = String(body.question ?? '').trim();
     artifactId = body.artifact_id ? String(body.artifact_id) : null;
   } catch {
@@ -2411,6 +2458,8 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
       let score = 0;
       const nl = normalizeVi(n.label);
       if (nl.length >= 4 && normQ.includes(nl)) score += 30;
+      const nlEn = normalizeVi(translate(n.label));
+      if (isEnglish && nlEn.length >= 4 && normQ.includes(nlEn)) score += 30;
       for (const al of n.aliases ?? []) {
         const na = normalizeVi(al);
         if (na.length >= 4 && normQ.includes(na)) score += 25;
@@ -2418,6 +2467,12 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
       const nTokens = tokenizeForSearch(`${n.label} ${n.subtitle ?? ''}`);
       const overlap = nTokens.filter((t) => qTokens.has(t)).length;
       if (overlap >= 2) score += overlap * 6;
+      if (isEnglish) {
+        const overlapEn = tokenizeForSearch(translate(n.label)).filter(
+          (t) => t.length >= 4 && qTokens.has(t)
+        ).length;
+        if (overlapEn >= 2) score += overlapEn * 6;
+      }
       return { node: n, score };
     })
     .filter((x) => x.score > 0)
@@ -2484,9 +2539,12 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
     }
   }
 
+  const tx = (value: string) => (isEnglish ? translate(value) : value);
   const factsText = [
-    ...seedNodes.map((n) => `• ${n.label} (${n.subtitle ?? n.type}): ${n.summary}`),
-    ...triples.slice(0, 10).map((t) => `• [${t.source}] — ${t.relation} → [${t.target}]: ${t.fact}`),
+    ...seedNodes.map((n) => `• ${tx(n.label)} (${tx(n.subtitle ?? n.type)}): ${tx(n.summary)}`),
+    ...triples
+      .slice(0, 10)
+      .map((t) => `• [${tx(t.source)}] — ${tx(t.relation)} → [${tx(t.target)}]: ${tx(t.fact)}`),
   ].join('\n');
 
   let answer =
@@ -2496,6 +2554,13 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
           .slice(0, 5)
           .map((t) => t.fact)
           .join(' ')}`;
+  let answerEn =
+    seedNodes.length === 0
+      ? `No entity in the knowledge graph directly matches “${question}”. Try the name of an object, such as the Paranưng drum or the palm-leaf manuscript.`
+      : `Connections around **${seedNodes.map((n) => translate(n.label)).join(' & ')}**: ${triples
+          .slice(0, 5)
+          .map((t) => translate(t.fact))
+          .join(' ')}`;
 
   if (seedNodes.length > 0 && factsText) {
     try {
@@ -2503,19 +2568,23 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
         messages: [
           {
             role: 'system',
-            content:
-              'Bạn là hướng dẫn viên Bảo tàng Dân tộc học Việt Nam. Trả lời ngắn gọn, tự nhiên, chính xác bằng tiếng Việt dựa CHỈ trên các liên kết di sản dưới đây. Không dùng thuật ngữ kỹ thuật (không nhắc GraphRAG, triple, hop, model).',
+            content: isEnglish
+              ? 'You are a guide at the Vietnam Museum of Ethnology. Answer briefly, naturally and accurately in English, based ONLY on the heritage links below. Keep only proper names in Vietnamese. Do not mention technical terms.'
+              : 'Bạn là hướng dẫn viên Bảo tàng Dân tộc học Việt Nam. Trả lời ngắn gọn, tự nhiên, chính xác bằng tiếng Việt dựa CHỈ trên các liên kết di sản dưới đây. Không dùng thuật ngữ kỹ thuật (không nhắc GraphRAG, triple, hop, model).',
           },
           {
             role: 'user',
-            content: `Câu hỏi: ${question}\n\nLiên kết di sản liên quan:\n${factsText}`,
+            content: isEnglish
+              ? `Question: ${question}\n\nRelated heritage links:\n${factsText}`
+              : `Câu hỏi: ${question}\n\nLiên kết di sản liên quan:\n${factsText}`,
           },
         ],
         temperature: 0.2,
         max_tokens: 320,
       });
       const aiText = extractAiText(aiResp);
-      if (aiText) answer = aiText;
+      if (aiText && isEnglish) answerEn = aiText;
+      else if (aiText) answer = aiText;
     } catch (err) {
       console.error(JSON.stringify({ event: 'graphrag_ai_error', message: String(err) }));
     }
@@ -2524,6 +2593,7 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
   return jsonResponse({
     question,
     answer,
+    answer_en: answerEn,
     engine_mode: 'Mạng lưới Liên kết Tri thức',
     latency_ms: Math.max(1, Date.now() - t0),
     seed_node_ids: seedNodes.map((n) => n.id),

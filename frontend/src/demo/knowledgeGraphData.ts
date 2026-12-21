@@ -1494,6 +1494,7 @@ export async function tryFetchBackendGraph(): Promise<{
 export interface ApiGraphRagRaw {
   question: string;
   answer: string;
+  answer_en?: string;
   engine_mode?: string;
   latency_ms?: number;
   seed_node_ids?: string[];
@@ -1511,7 +1512,8 @@ export interface ApiGraphRagRaw {
 
 export async function tryQueryBackendGraphRag(
   question: string,
-  artifactId?: string | null
+  artifactId: string | null,
+  language: 'VI' | 'EN'
 ): Promise<ApiGraphRagRaw | null> {
   const ctrl = new AbortController();
   const timer = window.setTimeout(() => ctrl.abort(), 2500);
@@ -1519,7 +1521,7 @@ export async function tryQueryBackendGraphRag(
     const resp = await fetch(`${API_BASE_URL}/api/graphrag/query`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question, artifact_id: artifactId ?? null }),
+      body: JSON.stringify({ question, artifact_id: artifactId, language }),
       signal: ctrl.signal,
     });
     if (!resp.ok) return null;

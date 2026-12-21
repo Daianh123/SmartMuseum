@@ -30,6 +30,7 @@ const templates: [RegExp, (parts: string[]) => string][] = [
     /^(.+) Hiện vật chưa nằm trong danh mục đối chiếu cố định; quý khách có thể tham khảo thêm tại trang Sưu tập hoặc Cổ vật\.$/s,
     ([description]) => `${description} This object is not in our reference catalogue. You can explore the Collection or Antiquities pages.`,
   ],
+  [/^(.+) được trưng bày tại (.+)\.$/, ([name, place]) => `${name} is displayed at: ${place}.`],
   [/^Lỗi phân tích ảnh mẫu: (.+)$/, ([message]) => `Sample photo analysis failed: ${message}`],
 ];
 

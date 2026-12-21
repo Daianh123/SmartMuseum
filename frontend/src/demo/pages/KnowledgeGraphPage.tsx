@@ -1,4 +1,4 @@
-import { useVisitorText } from '../visitorLanguage';
+import { readLanguage, useVisitorText } from '../visitorLanguage';
 import { translate } from '../visitorTranslate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -171,7 +171,7 @@ export function KnowledgeGraphPage({
     setIsQueryingApi(true);
     setActiveTab('reasoning');
 
-    const apiRes = await tryQueryBackendGraphRag(question, selectedNodeId);
+    const apiRes = await tryQueryBackendGraphRag(question, selectedNodeId, readLanguage());
     if (apiRes) {
       const nodeByLabel = new Map(nodes.map((n) => [normalizeViText(n.label), n.id]));
       const triples = (apiRes.triples ?? []).map((tr) => ({
@@ -194,6 +194,7 @@ export function KnowledgeGraphPage({
           apiRes.latency_ms ?? Number(Math.max(1, performance.now() - t0).toFixed(2)),
         title: question,
         answer: apiRes.answer,
+        answerEn: apiRes.answer_en,
         triples,
         highlightedNodeIds: matchedNodes,
         hop1NodeIds: matchedNodes,
