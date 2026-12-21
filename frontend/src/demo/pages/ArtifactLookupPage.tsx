@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { API_BASE_URL } from '../apiConfig';
 import { resizeImageForVision } from '../imageUtils';
+import { CONVNEXT_ACCEPT_THRESHOLD, classifyWithConvNext } from '../convnextClassifier';
 import {
   ARTIFACTS_COLLECTION,
   SAMPLE_VISION_SCANS,
@@ -119,6 +120,28 @@ export function ArtifactLookupPage({
     setIsClassifying(true);
     setApiError(null);
     try {
+      // 1) On-device ConvNeXt-Tiny INT8: if confident, only send its top-5 for catalog metadata.
+      try {
+        const local = await classifyWithConvNext(blob, 5);
+        if (signal?.aborted) return;
+        if (local.top[0] && local.top[0].prob >= CONVNEXT_ACCEPT_THRESHOLD) {
+          const localResp = await fetch(`${API_BASE_URL}/api/vision/classify`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ local_predictions: local.top, inference_ms: local.inferenceMs, top_k: 5 }),
+            signal,
+          });
+          if (localResp.ok) {
+            setClassifyResult((await localResp.json()) as OnnxClassifyResponse);
+            return;
+          }
+        }
+      } catch (localErr) {
+        if (localErr instanceof DOMException && localErr.name === 'AbortError') return;
+        // Model not available / not ready / API without local mode: fall back to server vision.
+      }
+
+      // 2) Fallback: upload the compressed image to the server vision model.
       const optimized = await resizeImageForVision(blob, filename);
       const formData = new FormData();
       formData.append('file', optimized.blob, optimized.filename);

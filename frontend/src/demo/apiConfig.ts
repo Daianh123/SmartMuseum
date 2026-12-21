@@ -19,3 +19,11 @@ function resolveApiBaseUrl(): string {
 }
 
 export const API_BASE_URL = resolveApiBaseUrl();
+
+/**
+ * Whether the API understands `local_predictions` (top-k computed by the in-browser ConvNeXt).
+ * Only the Cloudflare Worker does; the local FastAPI server (port 8000) runs ConvNeXt itself
+ * and needs the actual image.
+ */
+export const API_ACCEPTS_LOCAL_PREDICTIONS =
+  !/^https?:\/\/(localhost|127\.0\.0\.1):8000$/.test(API_BASE_URL);

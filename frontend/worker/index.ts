@@ -937,6 +937,25 @@ CRITICAL RULES:
     console.error(JSON.stringify({ event: 'vision_ai_error', message: String(err) }));
   }
 
+  return finalizeVisionCandidates(rawCandidates, visualDescription, t0, topK, {
+    modelName: 'Workers-AI-Vision',
+    padWithCatalog: true,
+  });
+}
+
+/**
+ * Shared post-processing for every vision engine (Workers AI VLM or the in-browser ConvNeXt):
+ * de-duplicates candidates, optionally pads with catalog artifacts, renormalises when the
+ * confidences sum above 1, then assigns the high / suggest_similar / low tier.
+ */
+function finalizeVisionCandidates(
+  inputCandidates: Array<{ id: string; confidence: number }>,
+  visualDescription: string,
+  t0: number,
+  topK: number,
+  opts: { modelName: string; padWithCatalog: boolean; inferenceMs?: number }
+) {
+  let rawCandidates = inputCandidates;
   // Ensure distinct top candidates up to topK
   const seen = new Set<string>();
   rawCandidates = rawCandidates.filter((c) => {
@@ -953,7 +972,7 @@ CRITICAL RULES:
     ];
   }
 
-  for (const fallbackArt of KB.artifacts) {
+  for (const fallbackArt of opts.padWithCatalog ? KB.artifacts : []) {
     if (rawCandidates.length >= topK) break;
     if (!seen.has(fallbackArt.id)) {
       seen.add(fallbackArt.id);
@@ -1014,9 +1033,9 @@ CRITICAL RULES:
       : [];
 
   return {
-    model_name: 'Workers-AI-Vision',
+    model_name: opts.modelName,
     num_classes: 246 + EXTENDED_VISION_CLASSES.length - 1,
-    inference_ms: Math.max(1, Date.now() - t0),
+    inference_ms: opts.inferenceMs ?? Math.max(1, Date.now() - t0),
     visual_description: visualDescription,
     confidence_tier: confidenceTier,
     tier_label: tierLabel,
@@ -1025,6 +1044,44 @@ CRITICAL RULES:
     similar_suggestions: similarSuggestions,
     top_predictions: topPredictions,
   };
+}
+
+/** Maps a ConvNeXt-Tiny class name (e.g. `vme_tranh_dong_ho`, `ceramic_pots_34`) to a catalog id. */
+function mapConvNextClassToCatalogId(classId: string): string | null {
+  if (classId.startsWith('vme_')) {
+    const art = KB.artifacts.find((a) => a.vision_class_id === classId);
+    return art ? art.id : null;
+  }
+  const superclass = classId.replace(/_\d+$/, '');
+  return SUPERCLASSES_BY_ID.has(superclass) ? superclass : null;
+}
+
+/**
+ * Builds the standard vision response from top-k predictions that the visitor's browser
+ * computed with the ConvNeXt-Tiny INT8 model (no image is uploaded, no Workers AI call).
+ * Individual ceramic instances are merged into their superclass by summing probabilities.
+ */
+function classifyFromLocalPredictions(
+  preds: Array<{ class_id?: unknown; prob?: unknown }>,
+  inferenceMs: number,
+  topK: number
+) {
+  const t0 = Date.now();
+  const merged = new Map<string, number>();
+  for (const p of preds.slice(0, 10)) {
+    const prob = Number(p.prob);
+    if (typeof p.class_id !== 'string' || !Number.isFinite(prob) || prob < 0 || prob > 1) continue;
+    const id = mapConvNextClassToCatalogId(p.class_id);
+    if (!id) continue;
+    merged.set(id, Math.min(0.99, (merged.get(id) ?? 0) + prob));
+  }
+  const candidates = Array.from(merged, ([id, confidence]) => ({ id, confidence: Math.max(0.01, confidence) }));
+  if (candidates.length === 0) return null;
+  return finalizeVisionCandidates(candidates, '', t0, topK, {
+    modelName: 'ConvNeXt-Tiny-INT8 (browser)',
+    padWithCatalog: false,
+    inferenceMs: Math.max(1, Math.round(inferenceMs)),
+  });
 }
 
 function formatVnd(amount: number): string {
@@ -1427,10 +1484,17 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
   let attachedArtifactId: string | null = null;
   let history: Array<{ role?: string; text?: string; active_artifact_id?: string | null }> = [];
   let imageBytes: Uint8Array | null = null;
+  // Top-k from the in-browser ConvNeXt-Tiny INT8 model (sent instead of the image when confident).
+  let localPredictions: Array<{ class_id?: unknown; prob?: unknown }> | null = null;
+  let localInferenceMs = 0;
 
   const ct = (request.headers.get('content-type') || '').toLowerCase();
   if (ct.includes('application/json')) {
     const payload = (await request.json()) as Record<string, unknown>;
+    if (Array.isArray(payload.local_predictions)) {
+      localPredictions = payload.local_predictions as Array<{ class_id?: unknown; prob?: unknown }>;
+      localInferenceMs = Number(payload.local_inference_ms) || 0;
+    }
     message = String(payload.message ?? '');
     const l = String(payload.language ?? 'VI').toUpperCase();
     language = l === 'EN' || l === 'FR' ? l : 'VI';
@@ -1446,6 +1510,16 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     language = l === 'EN' || l === 'FR' ? l : 'VI';
     const att = form.get('attached_artifact_id');
     attachedArtifactId = att ? String(att) : null;
+    const rawLocal = form.get('local_predictions');
+    if (typeof rawLocal === 'string' && rawLocal) {
+      try {
+        const parsed = JSON.parse(rawLocal);
+        if (Array.isArray(parsed)) localPredictions = parsed;
+      } catch {
+        localPredictions = null;
+      }
+      localInferenceMs = Number(form.get('local_inference_ms')) || 0;
+    }
     const rawHist = form.get('history');
     if (typeof rawHist === 'string' && rawHist) {
       try {
@@ -1465,13 +1539,17 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     }
   }
 
-  if (!message.trim() && !imageBytes && !attachedArtifactId) {
+  const localVision = localPredictions
+    ? classifyFromLocalPredictions(localPredictions, localInferenceMs, 5)
+    : null;
+
+  if (!message.trim() && !imageBytes && !localVision && !attachedArtifactId) {
     return jsonResponse({ detail: "Missing 'message', 'image', or 'attached_artifact_id'." }, 400);
   }
 
   // Image-in-Chat pipeline (incorporates visual_description + extended museum classes + user question)
-  if (imageBytes) {
-    const visionRes = await classifyImageWithWorkersAi(env, imageBytes, 5);
+  if (localVision || imageBytes) {
+    const visionRes = localVision ?? (await classifyImageWithWorkersAi(env, imageBytes!, 5));
     const tier = visionRes.confidence_tier;
     const top1 = visionRes.top1_prediction;
     const matchedArt = top1.artifact_id ? ARTIFACTS_BY_ID.get(top1.artifact_id) : undefined;
@@ -2738,9 +2816,26 @@ export default {
         let topK = 5;
         const ct = (request.headers.get('content-type') || '').toLowerCase();
         if (ct.includes('application/json')) {
-          const payload = (await request.json()) as { image_base64?: string; top_k?: number };
-          if (payload.image_base64) rawBytes = base64ToUint8(payload.image_base64);
+          const payload = (await request.json()) as {
+            image_base64?: string;
+            top_k?: number;
+            local_predictions?: Array<{ class_id?: unknown; prob?: unknown }>;
+            inference_ms?: number;
+          };
           if (payload.top_k) topK = Number(payload.top_k) || 5;
+          // Browser already ran ConvNeXt-Tiny INT8: only attach catalog metadata, no image upload.
+          if (Array.isArray(payload.local_predictions)) {
+            const local = classifyFromLocalPredictions(
+              payload.local_predictions,
+              Number(payload.inference_ms) || 0,
+              topK
+            );
+            if (!local) {
+              return jsonResponse({ detail: 'No usable local predictions.' }, 422);
+            }
+            return jsonResponse(local);
+          }
+          if (payload.image_base64) rawBytes = base64ToUint8(payload.image_base64);
         } else {
           const form = await request.formData();
           const f = form.get('file');
