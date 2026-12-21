@@ -1,3 +1,4 @@
+import { useVisitorLanguage, useVisitorText } from '../visitorLanguage';
 import { Fragment, useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -64,6 +65,9 @@ export function KnowledgeInspector({
   onOpenArtifactDetail,
   onOpenChatbot,
 }: KnowledgeInspectorProps) {
+  const t = useVisitorText();
+  const language = useVisitorLanguage();
+  const reasoningAnswer = language === 'EN' ? reasoning.answerEn ?? t(reasoning.answer) : reasoning.answer;
   const [speakingContextKey, setSpeakingContextKey] = useState<string | null>(null);
   const [ttsSupported] = useState<boolean>(
     typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -102,11 +106,11 @@ export function KnowledgeInspector({
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(textToRead.replace(/\*\*/g, ''));
-    utterance.lang = 'vi-VN';
+    utterance.lang = language === 'EN' ? 'en-US' : 'vi-VN';
     utterance.rate = 0.98;
     const voices = window.speechSynthesis.getVoices();
-    const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith('vi'));
-    if (viVoice) utterance.voice = viVoice;
+    const voice = voices.find((v) => v.lang.toLowerCase().startsWith(language.toLowerCase()));
+    if (voice) utterance.voice = voice;
     utterance.onend = () => setSpeakingContextKey(null);
     utterance.onerror = () => setSpeakingContextKey(null);
     setSpeakingContextKey(currentContextKey);
@@ -155,13 +159,13 @@ export function KnowledgeInspector({
 
   return (
     <aside
-      aria-label="Bảng thông tin thực thể và liên kết di sản"
+      aria-label={t("Bảng thông tin thực thể và liên kết di sản")}
       className="rounded-2xl border border-[#1F2421]/15 bg-[#FFFFFF] shadow-xs flex flex-col overflow-hidden lg:h-[655px]"
     >
       {/* Tabs Header */}
       <div
         role="tablist"
-        aria-label="Chế độ xem thông tin di sản"
+        aria-label={t("Chế độ xem thông tin di sản")}
         className="grid grid-cols-2 border-b border-[#1F2421]/12 bg-[#F9F8F6] p-1.5 gap-1.5 shrink-0"
       >
         <button
@@ -176,7 +180,7 @@ export function KnowledgeInspector({
           }`}
         >
           <BookOpen className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-          Chi tiết Thực thể
+          {t("Chi tiết Thực thể")}
         </button>
 
         <button
@@ -191,7 +195,7 @@ export function KnowledgeInspector({
           }`}
         >
           <GitBranch className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-          Khám phá Liên kết
+          {t("Khám phá Liên kết")}
         </button>
       </div>
 
@@ -216,27 +220,27 @@ export function KnowledgeInspector({
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: NODE_TYPE_META[selectedNode.type].color }}
                       />
-                      {NODE_TYPE_META[selectedNode.type].label}
+                      {t(NODE_TYPE_META[selectedNode.type].label)}
                     </span>
 
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#1F2421]/60">
                       {selectedNode.scope === 'vme'
-                        ? 'Bảo tàng Dân tộc học Việt Nam'
-                        : 'Bảo vật & Di sản Quốc gia'}
+                        ? t("Bảo tàng Dân tộc học Việt Nam")
+                        : t("Bảo vật & Di sản Quốc gia")}
                     </span>
                   </div>
 
                   <h2 className="font-serif text-2xl font-semibold text-[#1F2421] leading-snug">
-                    {selectedNode.label}
+                    {t(selectedNode.label)}
                   </h2>
 
-                  <p className="font-mono text-xs text-[#7F5539]">{selectedNode.subtitle}</p>
+                  <p className="font-mono text-xs text-[#7F5539]">{t(selectedNode.subtitle)}</p>
                 </div>
 
                 {/* Historical / Cultural Description + TTS Button */}
                 <div className="space-y-3">
                   <p className="text-sm leading-relaxed text-[#1F2421]/85">
-                    {selectedNode.summary}
+                    {t(selectedNode.summary)}
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +249,7 @@ export function KnowledgeInspector({
                       disabled={!ttsSupported}
                       onClick={() =>
                         handleToggleTts(
-                          `${selectedNode.label}. ${selectedNode.subtitle}. ${selectedNode.summary}`
+                          `${t(selectedNode.label)}. ${t(selectedNode.subtitle)}. ${t(selectedNode.summary)}`
                         )
                       }
                       className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 ${
@@ -257,12 +261,12 @@ export function KnowledgeInspector({
                       {isSpeaking ? (
                         <>
                           <Square className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
-                          Dừng thuyết minh
+                          {t("Dừng thuyết minh")}
                         </>
                       ) : (
                         <>
                           <Volume2 className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
-                          Nghe thuyết minh
+                          {t("Nghe thuyết minh")}
                         </>
                       )}
                     </button>
@@ -273,7 +277,7 @@ export function KnowledgeInspector({
                       className="inline-flex items-center gap-1.5 rounded-xl bg-[#1F2421] px-4 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                      Xem liên kết mở rộng
+                      {t("Xem liên kết mở rộng")}
                     </button>
                   </div>
                 </div>
@@ -282,13 +286,13 @@ export function KnowledgeInspector({
                 <div className="space-y-2.5 pt-2 border-t border-[#1F2421]/10">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-[#1F2421]/75">
-                      Liên kết trực tiếp ({directConnections.length})
+                      {t("Liên kết trực tiếp (")}{directConnections.length})
                     </h3>
                   </div>
 
                   {directConnections.length === 0 ? (
                     <p className="text-xs text-[#1F2421]/60 italic">
-                      Thực thể này chưa có liên kết trực tiếp trong chế độ hiển thị hiện tại.
+                      {t("Thực thể này chưa có liên kết trực tiếp trong chế độ hiển thị hiện tại.")}
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -302,16 +306,16 @@ export function KnowledgeInspector({
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-[10px] font-semibold tracking-wide text-[#7F5539]">
                               {direction === 'out'
-                                ? `${formatRelationLabel(edge.relation)} →`
-                                : `← ${formatRelationLabel(edge.relation)}`}
+                                ? `${t(formatRelationLabel(edge.relation))} →`
+                                : `← ${t(formatRelationLabel(edge.relation))}`}
                             </span>
                             <span className="text-[11px] font-semibold text-[#2C4A3E] group-hover:text-[#1F2421] inline-flex items-center gap-1">
-                              {neighbor.label}
+                              {t(neighbor.label)}
                               <ArrowRight className="w-3 h-3" aria-hidden="true" />
                             </span>
                           </div>
                           <p className="mt-1 text-xs text-[#1F2421]/75 leading-relaxed">
-                            {edge.fact}
+                            {t(edge.fact)}
                           </p>
                         </button>
                       ))}
@@ -328,7 +332,7 @@ export function KnowledgeInspector({
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1F2421]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                      Hồ sơ hiện vật
+                      {t("Hồ sơ hiện vật")}
                     </button>
                   ) : (
                     <button
@@ -337,7 +341,7 @@ export function KnowledgeInspector({
                       className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1F2421]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
                     >
                       <MapPin className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                      Xem phòng trưng bày
+                      {t("Xem phòng trưng bày")}
                     </button>
                   )}
 
@@ -347,15 +351,15 @@ export function KnowledgeInspector({
                     className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F2421] px-3 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
                     <MessageSquare className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                    Mở trong Trợ lý Bảo tàng
+                    {t("Mở trong Trợ lý Bảo tàng")}
                   </button>
                 </div>
               </div>
             ) : (
               <div className="py-12 text-center space-y-2">
-                <p className="font-serif text-lg text-[#1F2421]">Chưa chọn thực thể</p>
+                <p className="font-serif text-lg text-[#1F2421]">{t("Chưa chọn thực thể")}</p>
                 <p className="text-xs text-[#1F2421]/65">
-                  Nhấn vào một nút trên Đồ thị Tri thức bên trái để xem mô tả chi tiết và các liên kết lịch sử.
+                  {t("Nhấn vào một nút trên Đồ thị Tri thức bên trái để xem mô tả chi tiết và các liên kết lịch sử.")}
                 </p>
               </div>
             )}
@@ -370,7 +374,7 @@ export function KnowledgeInspector({
                 htmlFor="kg-ask-input"
                 className="block text-[11px] font-mono uppercase tracking-wider font-semibold text-[#1F2421]/70"
               >
-                Đặt câu hỏi về mối liên kết di sản
+                {t("Đặt câu hỏi về mối liên kết di sản")}
               </label>
               <div className="flex items-center gap-2">
                 <input
@@ -380,15 +384,15 @@ export function KnowledgeInspector({
                   onChange={(e) => setQuestionInput(e.target.value)}
                   placeholder={
                     selectedNode
-                      ? `Hỏi về ${selectedNode.label}...`
-                      : 'Ví dụ: Những hiện vật nào ở Tòa Cánh Diều?'
+                      ? t(`Hỏi về ${selectedNode.label}...`)
+                      : t("Ví dụ: Những hiện vật nào ở Tòa Cánh Diều?")
                   }
                   className="flex-1 rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#1F2421]/45 focus:border-[#C59B27] focus:bg-white focus:outline-none"
                 />
                 <button
                   type="submit"
                   disabled={isQueryingApi || !questionInput.trim()}
-                  aria-label="Gửi câu hỏi tra cứu liên kết"
+                  aria-label={t("Gửi câu hỏi tra cứu liên kết")}
                   className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1F2421] text-white hover:opacity-90 disabled:opacity-45 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
@@ -401,26 +405,26 @@ export function KnowledgeInspector({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78350F]">
                   <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                  {reasoning.engineLabel}
+                  {t(reasoning.engineLabel)}
                 </span>
               </div>
 
               <h3 className="font-serif text-lg font-semibold text-[#1F2421]">
-                {reasoning.title}
+                {t(reasoning.title)}
               </h3>
 
               <p className="text-xs sm:text-[13px] leading-relaxed text-[#1F2421]/90">
-                {renderBoldText(reasoning.answer)}
+                {renderBoldText(reasoningAnswer)}
               </p>
 
               <button
                 type="button"
                 disabled={!ttsSupported}
-                onClick={() => handleToggleTts(reasoning.answer)}
+                onClick={() => handleToggleTts(reasoningAnswer)}
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#78350F] hover:text-[#1F2421] cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
-                {isSpeaking ? 'Dừng đọc' : 'Nghe đọc'}
+                {isSpeaking ? t("Dừng đọc") : t("Nghe đọc")}
               </button>
             </div>
 
@@ -428,13 +432,13 @@ export function KnowledgeInspector({
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1F2421]/75">
-                  Nguồn liên kết kiểm chứng ({reasoning.triples.length})
+                  {t("Nguồn liên kết kiểm chứng (")}{reasoning.triples.length})
                 </h4>
               </div>
 
               {reasoning.triples.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-[#1F2421]/20 bg-[#F9F8F6] p-4 text-xs text-[#1F2421]/65">
-                  Chưa có liên kết nào cho lựa chọn này. Hãy chọn 2 thực thể có kết nối hoặc bấm trực tiếp vào một hiện vật trên đồ thị.
+                  {t("Chưa có liên kết nào cho lựa chọn này. Hãy chọn 2 thực thể có kết nối hoặc bấm trực tiếp vào một hiện vật trên đồ thị.")}
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -445,21 +449,21 @@ export function KnowledgeInspector({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="text-xs font-semibold text-[#1F2421] leading-snug">
-                          <span>{triple.source}</span>{' '}
+                          <span>{t(triple.source)}</span>{' '}
                           <span className="font-mono text-[10px] font-bold text-[#7F5539] px-1">
-                            · {formatRelationLabel(triple.relation)} →
+                            · {t(formatRelationLabel(triple.relation))} →
                           </span>{' '}
-                          <span>{triple.target}</span>
+                          <span>{t(triple.target)}</span>
                         </div>
                         <span
                           className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-white ${
                             triple.hop === 1 ? 'bg-[#C59B27]' : 'bg-[#2C4A3E]'
                           }`}
                         >
-                          Bước {triple.hop}
+                          {t("Bước")} {triple.hop}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#1F2421]/75 leading-relaxed">{triple.fact}</p>
+                      <p className="text-[11px] text-[#1F2421]/75 leading-relaxed">{t(triple.fact)}</p>
                     </div>
                   ))}
                 </div>
@@ -474,7 +478,7 @@ export function KnowledgeInspector({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#1F2421]/20 bg-white px-3 py-2.5 text-xs font-semibold text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
               >
                 <MapPin className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                Xem phòng trưng bày
+                {t("Xem phòng trưng bày")}
               </button>
 
               <button
@@ -483,7 +487,7 @@ export function KnowledgeInspector({
                 className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F2421] px-3 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                Mở trong Trợ lý Bảo tàng
+                {t("Mở trong Trợ lý Bảo tàng")}
               </button>
             </div>
           </div>

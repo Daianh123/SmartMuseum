@@ -1,3 +1,5 @@
+import { useVisitorText } from '../visitorLanguage';
+import { matchesQuery } from '../visitorTranslate';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
@@ -54,6 +56,7 @@ export function KiteBuildingArtifactsPage({
   onNavigate,
   onOpenChatbot,
 }: KiteBuildingArtifactsPageProps) {
+  const t = useVisitorText();
   const [activeTheme, setActiveTheme] = useState<'all' | KiteThemeId>('all');
   const [activeCountry, setActiveCountry] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -89,13 +92,13 @@ export function KiteBuildingArtifactsPage({
       if (activeCountry !== 'all' && item.country !== activeCountry) return false;
       if (!q) return true;
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.originalCaption.toLowerCase().includes(q) ||
-        item.country.toLowerCase().includes(q) ||
-        item.material.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.catalogCode.toLowerCase().includes(q) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(q))
+        matchesQuery(item.title, q) ||
+        matchesQuery(item.originalCaption, q) ||
+        matchesQuery(item.country, q) ||
+        matchesQuery(item.material, q) ||
+        matchesQuery(item.summary, q) ||
+        matchesQuery(item.catalogCode, q) ||
+        item.tags.some((tag) => matchesQuery(tag, q))
       );
     });
   }, [activeTheme, activeCountry, searchQuery]);
@@ -145,7 +148,7 @@ export function KiteBuildingArtifactsPage({
               onClick={() => onNavigate('home')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Trang chủ
+              {t("Trang chủ")}
             </button>
             <span aria-hidden="true">/</span>
             <button
@@ -153,22 +156,22 @@ export function KiteBuildingArtifactsPage({
               onClick={() => onNavigate('trung-bay')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Trưng bày
+              {t("Trưng bày")}
             </button>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#09090B]">Hiện vật Tòa Cánh Diều</span>
+            <span className="font-semibold text-[#09090B]">{t("Hiện vật Tòa Cánh Diều")}</span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Bảo tàng Đông Nam Á · Khu B — Tầng 1
+                {t("Bảo tàng Đông Nam Á · Khu B — Tầng 1")}
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
-                {KITE_BUILDING_OVERVIEW.title}
+                {t(KITE_BUILDING_OVERVIEW.title)}
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Khám phá 13 hình ảnh và hiện vật tiêu biểu từ Tòa Cánh Diều theo 5 chủ đề văn hóa Đông Nam Á, tổng hợp tư liệu từ{' '}
+                {t("Khám phá 13 hình ảnh và hiện vật tiêu biểu từ Tòa Cánh Diều theo 5 chủ đề văn hóa Đông Nam Á, tổng hợp tư liệu từ")}{' '}
                 <span className="font-semibold text-[#09090B]">petrotimes.vn</span>.
               </p>
             </div>
@@ -180,14 +183,14 @@ export function KiteBuildingArtifactsPage({
                   aria-hidden="true"
                 />
                 <label htmlFor="canh-dieu-search" className="sr-only">
-                  Tìm hiện vật, quốc gia hoặc chủ đề Tòa Cánh Diều
+                  {t("Tìm hiện vật, quốc gia hoặc chủ đề Tòa Cánh Diều")}
                 </label>
                 <input
                   id="canh-dieu-search"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm tượng Phật, trầu cau, Lào..."
+                  placeholder={t("Tìm tượng Phật, trầu cau, Lào...")}
                   className="w-full h-11 rounded-xl border border-[#E4E4E7] bg-white pl-10 pr-3.5 text-sm text-[#09090B] placeholder:text-[#94A3B8] focus:border-[#18181B] focus:outline-none"
                 />
               </div>
@@ -198,7 +201,7 @@ export function KiteBuildingArtifactsPage({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-3 text-xs font-semibold text-[#18181B] hover:border-[#18181B] transition-colors"
               >
-                <span>Nguồn: petrotimes.vn</span>
+                <span>{t("Nguồn: petrotimes.vn")}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
               </a>
             </div>
@@ -211,12 +214,12 @@ export function KiteBuildingArtifactsPage({
             <div className="overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] aspect-[16/11]">
               <img
                 src={KITE_BUILDING_OVERVIEW.heroImage}
-                alt={KITE_BUILDING_OVERVIEW.heroImageAlt}
+                alt={t(KITE_BUILDING_OVERVIEW.heroImageAlt)}
                 className="h-full w-full object-cover"
               />
             </div>
             <p className="text-xs text-[#475569] italic leading-relaxed">
-              {KITE_BUILDING_OVERVIEW.heroImageAlt} · Ảnh: {KITE_BUILDING_OVERVIEW.sourceName}
+              {t(KITE_BUILDING_OVERVIEW.heroImageAlt)} {t("· Ảnh:")} {KITE_BUILDING_OVERVIEW.sourceName}
             </p>
 
             <div className="grid grid-cols-2 gap-3 pt-2">
@@ -226,9 +229,9 @@ export function KiteBuildingArtifactsPage({
                   className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-3"
                 >
                   <div className="font-serif text-lg sm:text-xl font-semibold text-[#09090B]">
-                    {stat.value}
+                    {t(stat.value)}
                   </div>
-                  <div className="text-[11px] text-[#475569] mt-0.5">{stat.label}</div>
+                  <div className="text-[11px] text-[#475569] mt-0.5">{t(stat.label)}</div>
                 </div>
               ))}
             </div>
@@ -238,27 +241,27 @@ export function KiteBuildingArtifactsPage({
             <div className="space-y-2">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[#78350F]">
                 <Landmark className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Tòa nhà "Cánh diều" · Không gian ASEAN</span>
+                <span>{t("Tòa nhà \"Cánh diều\" · Không gian ASEAN")}</span>
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#09090B]">
-                {KITE_BUILDING_OVERVIEW.subtitle}
+                {t(KITE_BUILDING_OVERVIEW.subtitle)}
               </h2>
             </div>
 
             <div className="space-y-3 text-sm text-[#27272A] leading-relaxed">
               {KITE_BUILDING_OVERVIEW.introParagraphs.map((para, idx) => (
-                <p key={idx}>{para}</p>
+                <p key={idx}>{t(para)}</p>
               ))}
             </div>
 
             <blockquote className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 sm:p-5 space-y-2">
               <div className="flex items-start gap-2.5 text-sm text-[#18181B] italic leading-relaxed">
                 <Quote className="w-4 h-4 text-[#78350F] shrink-0 mt-1" aria-hidden="true" />
-                <p>“{KITE_BUILDING_OVERVIEW.quote.text}”</p>
+                <p>“{t(KITE_BUILDING_OVERVIEW.quote.text)}”</p>
               </div>
               <footer className="pl-6 text-xs text-[#475569]">
-                <strong className="text-[#09090B]">{KITE_BUILDING_OVERVIEW.quote.author}</strong> —{' '}
-                {KITE_BUILDING_OVERVIEW.quote.role}
+                <strong className="text-[#09090B]">{t(KITE_BUILDING_OVERVIEW.quote.author)}</strong> —{' '}
+                {t(KITE_BUILDING_OVERVIEW.quote.role)}
               </footer>
             </blockquote>
           </div>
@@ -268,7 +271,7 @@ export function KiteBuildingArtifactsPage({
         <div className="space-y-4">
           <div
             role="tablist"
-            aria-label="Lọc hiện vật theo chủ đề Tòa Cánh Diều"
+            aria-label={t("Lọc hiện vật theo chủ đề Tòa Cánh Diều")}
             className="flex flex-wrap gap-2"
           >
             <button
@@ -282,7 +285,7 @@ export function KiteBuildingArtifactsPage({
                   : 'border border-[#E4E4E7] bg-white text-[#27272A] hover:border-[#18181B]/40'
               }`}
             >
-              <span>Tất cả</span>
+              <span>{t("Tất cả")}</span>
               <span
                 className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
                   activeTheme === 'all' ? 'bg-white/15 text-amber-200' : 'bg-[#F4F4F5] text-[#475569]'
@@ -310,7 +313,7 @@ export function KiteBuildingArtifactsPage({
                   <span className={active ? 'text-amber-300' : 'text-[#78350F]'}>
                     {getThemeIcon(theme.id)}
                   </span>
-                  <span>{theme.label}</span>
+                  <span>{t(theme.label)}</span>
                   <span
                     className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
                       active ? 'bg-white/15 text-amber-200' : 'bg-[#F4F4F5] text-[#475569]'
@@ -325,11 +328,11 @@ export function KiteBuildingArtifactsPage({
 
           <div
             role="group"
-            aria-label="Lọc theo quốc gia và khu vực"
+            aria-label={t("Lọc theo quốc gia và khu vực")}
             className="flex flex-wrap items-center gap-2"
           >
             <span className="text-xs font-mono uppercase tracking-wider text-[#475569] mr-1">
-              Quốc gia / Khu vực:
+              {t("Quốc gia / Khu vực:")}
             </span>
             <button
               type="button"
@@ -340,7 +343,7 @@ export function KiteBuildingArtifactsPage({
                   : 'border border-[#E4E4E7] bg-white text-[#475569] hover:text-[#09090B]'
               }`}
             >
-              Tất cả
+              {t("Tất cả")}
             </button>
             {countryOptions.map((country) => {
               const active = activeCountry === country;
@@ -355,7 +358,7 @@ export function KiteBuildingArtifactsPage({
                       : 'border border-[#E4E4E7] bg-white text-[#475569] hover:text-[#09090B]'
                   }`}
                 >
-                  {country}
+                  {t(country)}
                 </button>
               );
             })}
@@ -368,13 +371,13 @@ export function KiteBuildingArtifactsPage({
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
                 {getThemeIcon(activeThemeMeta.id)}
-                <span>{activeThemeMeta.shortCode}</span>
+                <span>{t(activeThemeMeta.shortCode)}</span>
               </div>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#09090B]">
-                {activeThemeMeta.label}
+                {t(activeThemeMeta.label)}
               </h2>
               <p className="text-sm text-[#475569] leading-relaxed max-w-3xl">
-                {activeThemeMeta.description}
+                {t(activeThemeMeta.description)}
               </p>
             </div>
 
@@ -386,7 +389,7 @@ export function KiteBuildingArtifactsPage({
               }}
               className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 text-xs font-semibold text-[#18181B] hover:border-[#18181B] shrink-0 cursor-pointer"
             >
-              <span>Xem đủ 13 ảnh &amp; hiện vật</span>
+              <span>{t("Xem đủ 13 ảnh & hiện vật")}</span>
             </button>
           </div>
         )}
@@ -395,7 +398,7 @@ export function KiteBuildingArtifactsPage({
         {filteredItems.length === 0 ? (
           <div className="rounded-2xl border border-[#E4E4E7] bg-white p-10 text-center space-y-3">
             <p className="text-sm text-[#475569]">
-              Không tìm thấy hiện vật Tòa Cánh Diều phù hợp với bộ lọc hiện tại.
+              {t("Không tìm thấy hiện vật Tòa Cánh Diều phù hợp với bộ lọc hiện tại.")}
             </p>
             <button
               type="button"
@@ -406,7 +409,7 @@ export function KiteBuildingArtifactsPage({
               }}
               className="inline-flex items-center rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
             >
-              Đặt lại bộ lọc (13 mục)
+              {t("Đặt lại bộ lọc (13 mục)")}
             </button>
           </div>
         ) : (
@@ -422,32 +425,32 @@ export function KiteBuildingArtifactsPage({
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F4F5] border-b border-[#E4E4E7]">
                       <img
                         src={item.image}
-                        alt={item.imageAlt}
+                        alt={t(item.imageAlt)}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                       <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-[#78350F] shadow-xs">
                         {getThemeIcon(item.themeId)}
-                        <span>{themeMeta?.label}</span>
+                        <span>{t(themeMeta?.label ?? '')}</span>
                       </span>
                       <span className="absolute top-3 right-3 inline-flex items-center rounded-full bg-[#18181B]/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
-                        {item.country}
+                        {t(item.country)}
                       </span>
                     </div>
 
                     <div className="p-6 pb-4 space-y-2.5">
                       <div className="font-mono text-[11px] text-[#78350F] truncate">
-                        {item.catalogCode} · {item.country}
+                        {item.catalogCode} · {t(item.country)}
                       </div>
                       <div className="space-y-1">
                         <h3 className="font-serif text-xl font-semibold text-[#09090B] leading-snug">
-                          {item.title}
+                          {t(item.title)}
                         </h3>
                         <p className="text-xs italic text-[#78350F]">
-                          “{item.originalCaption}”
+                          “{t(item.originalCaption)}”
                         </p>
                       </div>
-                      <p className="text-sm text-[#475569] leading-relaxed">{item.summary}</p>
+                      <p className="text-sm text-[#475569] leading-relaxed">{t(item.summary)}</p>
                     </div>
                   </div>
 
@@ -458,10 +461,10 @@ export function KiteBuildingArtifactsPage({
                           className="w-3.5 h-3.5 text-[#78350F] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
-                        <span>{item.location}</span>
+                        <span>{t(item.location)}</span>
                       </div>
                       <div className="font-mono text-[11px] text-[#27272A]">
-                        Đặc điểm: {item.material}
+                        {t("Đặc điểm:")} {t(item.material)}
                       </div>
                     </div>
 
@@ -471,7 +474,7 @@ export function KiteBuildingArtifactsPage({
                       className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                      <span>Xem ảnh &amp; chi tiết</span>
+                      <span>{t("Xem ảnh & chi tiết")}</span>
                     </button>
                   </div>
                 </article>
@@ -484,13 +487,13 @@ export function KiteBuildingArtifactsPage({
         <section className="rounded-2xl border border-[#E4E4E7] bg-[#18181B] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="max-w-2xl space-y-2">
             <div className="font-mono text-xs uppercase tracking-widest text-amber-300">
-              Lên kế hoạch tham quan Tòa Cánh Diều
+              {t("Lên kế hoạch tham quan Tòa Cánh Diều")}
             </div>
             <h2 className="font-serif text-2xl font-semibold">
-              Ghé thăm Bảo tàng Đông Nam Á tại Hà Nội
+              {t("Ghé thăm Bảo tàng Đông Nam Á tại Hà Nội")}
             </h2>
             <p className="text-sm text-zinc-300 leading-relaxed">
-              Đặt vé trực tuyến để nhận mã QR vào cổng nhanh chóng, hoặc quay lại trang Trưng bày để xem thêm Tòa Trống Đồng và Vườn Kiến trúc Dân gian.
+              {t("Đặt vé trực tuyến để nhận mã QR vào cổng nhanh chóng, hoặc quay lại trang Trưng bày để xem thêm Tòa Trống Đồng và Vườn Kiến trúc Dân gian.")}
             </p>
           </div>
 
@@ -501,7 +504,7 @@ export function KiteBuildingArtifactsPage({
               className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-semibold text-[#09090B] hover:bg-zinc-100 cursor-pointer"
             >
               <Ticket className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
-              <span>Đặt vé Tham quan</span>
+              <span>{t("Đặt vé Tham quan")}</span>
             </button>
             <button
               type="button"
@@ -509,7 +512,7 @@ export function KiteBuildingArtifactsPage({
               className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-3 text-xs font-semibold text-white hover:bg-white/10 cursor-pointer"
             >
               <Compass className="w-4 h-4 text-amber-300" aria-hidden="true" />
-              <span>Xem 3 Khu Trưng bày</span>
+              <span>{t("Xem 3 Khu Trưng bày")}</span>
             </button>
           </div>
         </section>
@@ -533,10 +536,10 @@ export function KiteBuildingArtifactsPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-semibold text-[#78350F]">
                     {getThemeIcon(selectedItem.themeId)}
-                    <span>{KITE_THEMES.find((t) => t.id === selectedItem.themeId)?.label}</span>
+                    <span>{t(KITE_THEMES.find((theme) => theme.id === selectedItem.themeId)?.label ?? '')}</span>
                   </span>
                   <span className="inline-flex items-center rounded-full bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-white">
-                    {selectedItem.country}
+                    {t(selectedItem.country)}
                   </span>
                   <span className="font-mono text-[11px] text-[#475569]">
                     {selectedItem.catalogCode}
@@ -546,15 +549,15 @@ export function KiteBuildingArtifactsPage({
                   id="canh-dieu-modal-title"
                   className="font-serif text-2xl font-semibold text-[#09090B]"
                 >
-                  {selectedItem.title}
+                  {t(selectedItem.title)}
                 </h2>
-                <p className="text-xs italic text-[#78350F]">“{selectedItem.originalCaption}”</p>
+                <p className="text-xs italic text-[#78350F]">“{t(selectedItem.originalCaption)}”</p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setSelectedItemId(null)}
-                aria-label="Đóng cửa sổ chi tiết"
+                aria-label={t("Đóng cửa sổ chi tiết")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4E4E7] text-[#475569] hover:text-[#09090B] hover:bg-[#F4F4F5] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -565,44 +568,44 @@ export function KiteBuildingArtifactsPage({
               <div className="w-full overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#18181B] flex items-center justify-center">
                 <img
                   src={selectedItem.image}
-                  alt={selectedItem.imageAlt}
+                  alt={t(selectedItem.imageAlt)}
                   className="max-h-[58vh] w-full object-contain"
                 />
               </div>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
-                <span className="italic">{selectedItem.originalCaption}</span>
-                <span className="font-mono">{selectedItem.photoCredit}</span>
+                <span className="italic">{t(selectedItem.originalCaption)}</span>
+                <span className="font-mono">{t(selectedItem.photoCredit)}</span>
               </figcaption>
             </figure>
 
             <div className="grid sm:grid-cols-2 gap-3 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs">
               <div>
-                <span className="text-[#475569]">Vị trí trưng bày:</span>
-                <div className="font-semibold text-[#09090B] mt-0.5">{selectedItem.location}</div>
+                <span className="text-[#475569]">{t("Vị trí trưng bày:")}</span>
+                <div className="font-semibold text-[#09090B] mt-0.5">{t(selectedItem.location)}</div>
               </div>
               <div>
-                <span className="text-[#475569]">Quốc gia / Khu vực:</span>
-                <div className="font-semibold text-[#09090B] mt-0.5">{selectedItem.country}</div>
+                <span className="text-[#475569]">{t("Quốc gia / Khu vực:")}</span>
+                <div className="font-semibold text-[#09090B] mt-0.5">{t(selectedItem.country)}</div>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-[#475569]">Chất liệu &amp; Đặc điểm:</span>
-                <div className="font-semibold text-[#09090B] mt-0.5">{selectedItem.material}</div>
+                <span className="text-[#475569]">{t("Chất liệu & Đặc điểm:")}</span>
+                <div className="font-semibold text-[#09090B] mt-0.5">{t(selectedItem.material)}</div>
               </div>
             </div>
 
             <div className="space-y-3 text-sm text-[#27272A] leading-relaxed">
               {selectedItem.details.map((para, idx) => (
-                <p key={idx}>{para}</p>
+                <p key={idx}>{t(para)}</p>
               ))}
             </div>
 
             <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#78350F] font-mono">
-                Điểm nhấn hiện vật
+                {t("Điểm nhấn hiện vật")}
               </div>
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[#27272A]">
                 {selectedItem.highlights.map((hl, idx) => (
-                  <li key={idx}>{hl}</li>
+                  <li key={idx}>{t(hl)}</li>
                 ))}
               </ul>
             </div>
@@ -617,14 +620,14 @@ export function KiteBuildingArtifactsPage({
                       className="inline-flex items-center gap-1 rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] cursor-pointer"
                     >
                       <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Ảnh trước</span>
+                      <span>{t("Ảnh trước")}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => handleStepModal(1)}
                       className="inline-flex items-center gap-1 rounded-xl border border-[#E4E4E7] px-3 py-2 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] cursor-pointer"
                     >
-                      <span>Ảnh tiếp</span>
+                      <span>{t("Ảnh tiếp")}</span>
                       <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>
                   </>
@@ -635,7 +638,7 @@ export function KiteBuildingArtifactsPage({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-[#78350F] hover:underline"
                 >
-                  <span>Bài viết gốc PetroTimes</span>
+                  <span>{t("Bài viết gốc PetroTimes")}</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -649,7 +652,7 @@ export function KiteBuildingArtifactsPage({
                 className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                <span>Hỏi Trợ lý Bảo tàng</span>
+                <span>{t("Hỏi Trợ lý Bảo tàng")}</span>
               </button>
             </div>
           </div>

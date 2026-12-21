@@ -1,3 +1,4 @@
+import { useVisitorLanguage, useVisitorText } from './visitorLanguage';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
@@ -116,7 +117,10 @@ export function GlobalChatbotWidget({
   onNavigate,
   onSelectArtifact,
 }: GlobalChatbotWidgetProps) {
-  const [chatLang, setChatLang] = useState<'VI' | 'EN' | 'FR'>('VI');
+  const t = useVisitorText();
+  const interfaceLanguage = useVisitorLanguage();
+  const [chatLang, setChatLang] = useState<'VI' | 'EN' | 'FR'>(interfaceLanguage);
+  useEffect(() => setChatLang(interfaceLanguage), [interfaceLanguage]);
   const [messages, setMessages] = useState<VisitorChatMessage[]>(CHATBOT_INITIAL_MESSAGES);
   const [draftInput, setDraftInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -398,8 +402,8 @@ export function GlobalChatbotWidget({
     const finalText =
       content ||
       (attachedArtifact
-        ? `Hãy giới thiệu chi tiết về ${attachedArtifact.name}.`
-        : 'Hãy nhận diện và giới thiệu hiện vật trong ảnh đính kèm.');
+        ? t(`Hãy giới thiệu chi tiết về ${attachedArtifact.name}.`)
+        : t("Hãy nhận diện và giới thiệu hiện vật trong ảnh đính kèm."));
 
     const resolvedMode: 'text' | 'voice' | 'multimodal' =
       mode ??
@@ -528,7 +532,7 @@ export function GlobalChatbotWidget({
     <>
       {isOpen && (
         <section
-          aria-label="Hỗ trợ khách tham quan Bảo tàng"
+          aria-label={t("Hỗ trợ khách tham quan Bảo tàng")}
           className="fixed z-40 inset-x-3 bottom-20 top-16 sm:inset-auto sm:right-5 sm:bottom-20 sm:w-[440px] sm:h-[600px] sm:max-h-[calc(100vh-7rem)] rounded-2xl border border-[#D4D4D8] bg-white shadow-2xl flex flex-col overflow-hidden"
         >
           {/* Drawer Header */}
@@ -538,9 +542,9 @@ export function GlobalChatbotWidget({
                 <MessageSquare className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <div className="text-sm font-semibold truncate">Hỗ trợ khách tham quan</div>
+                <div className="text-sm font-semibold truncate">{t("Hỗ trợ khách tham quan")}</div>
                 <div className="text-[11px] text-zinc-300 truncate">
-                  Đang xem: {currentPageLabel}
+                  {t("Đang xem:")} {currentPageLabel}
                 </div>
               </div>
             </div>
@@ -548,7 +552,7 @@ export function GlobalChatbotWidget({
             <div className="flex items-center gap-1.5 shrink-0">
               <div
                 role="group"
-                aria-label="Ngôn ngữ trợ lý"
+                aria-label={t("Ngôn ngữ trợ lý")}
                 className="inline-flex rounded-lg border border-white/20 bg-white/10 p-0.5 text-[10px] font-mono"
               >
                 {(['VI', 'EN', 'FR'] as const).map((lang) => (
@@ -572,8 +576,8 @@ export function GlobalChatbotWidget({
                   setAutoSpeak(next);
                   if (!next) stopAudioPlayback();
                 }}
-                title={autoSpeak ? 'Tắt tự động đọc câu trả lời' : 'Bật tự động đọc câu trả lời'}
-                aria-label={autoSpeak ? 'Tắt tự động đọc câu trả lời' : 'Bật tự động đọc câu trả lời'}
+                title={autoSpeak ? t("Tắt tự động đọc câu trả lời") : t("Bật tự động đọc câu trả lời")}
+                aria-label={autoSpeak ? t("Tắt tự động đọc câu trả lời") : t("Bật tự động đọc câu trả lời")}
                 className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
                   autoSpeak
                     ? 'border-amber-300/60 bg-amber-300/20 text-amber-200'
@@ -586,7 +590,7 @@ export function GlobalChatbotWidget({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Đóng cửa sổ Trợ lý"
+                aria-label={t("Đóng cửa sổ Trợ lý")}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -601,12 +605,13 @@ export function GlobalChatbotWidget({
                 key={qp.id}
                 type="button"
                 onClick={() => {
-                  setChatLang(qp.language);
-                  void handleSendMessage(qp.prompt, qp.language, 'text');
+                  const language = interfaceLanguage === 'EN' ? 'EN' : qp.language;
+                  setChatLang(language);
+                  void handleSendMessage(t(qp.prompt), language, 'text');
                 }}
                 className="whitespace-nowrap rounded-full border border-[#E4E4E7] bg-white px-2.5 py-1 text-[11px] font-medium text-[#18181B] hover:border-[#18181B] transition-colors cursor-pointer shrink-0"
               >
-                {qp.label}
+                {t(qp.label)}
               </button>
             ))}
           </div>
@@ -614,6 +619,8 @@ export function GlobalChatbotWidget({
           {/* Conversation Feed */}
           <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-white">
             {messages.map((msg) => {
+              const isWelcome = msg.id === 'msg-welcome';
+              const displayText = msg.role === 'user' ? msg.text : t(msg.text);
               const isUser = msg.role === 'user';
               const isSpeaking = speakingMsgId === msg.id;
               const isLoadingTts = ttsLoadingId === msg.id;
@@ -636,17 +643,17 @@ export function GlobalChatbotWidget({
                         {msg.attachedImageUrl && (
                           <img
                             src={msg.attachedImageUrl}
-                            alt={msg.attachedArtifactName ?? 'Ảnh đính kèm'}
+                            alt={t(msg.attachedArtifactName ?? 'Ảnh đính kèm')}
                             className="h-9 w-9 rounded-lg object-cover shrink-0"
                           />
                         )}
                         <span className="truncate font-medium">
-                          {msg.attachedArtifactName ?? 'Ảnh hiện vật tải lên'}
+                          {t(msg.attachedArtifactName ?? 'Ảnh hiện vật tải lên')}
                         </span>
                       </div>
                     )}
 
-                    <div className="break-words">{renderFormattedText(msg.text)}</div>
+                    <div className="break-words">{renderFormattedText(displayText)}</div>
 
                     {/* Vision >50% - <95%: Similar Artifact Suggestions */}
                     {!isUser &&
@@ -656,7 +663,7 @@ export function GlobalChatbotWidget({
                         <div className="mt-3 rounded-xl border border-amber-300 bg-[#FEFCE8] p-2.5 space-y-2">
                           <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#78350F]">
                             <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                            Đề xuất hiện vật tương tự
+                            {t("Đề xuất hiện vật tương tự")}
                           </div>
                           <div className="space-y-1.5">
                             {msg.similarSuggestions.slice(0, 4).map((sug) => (
@@ -668,16 +675,16 @@ export function GlobalChatbotWidget({
                                   {sug.image_url && (
                                     <img
                                       src={sug.image_url}
-                                      alt={sug.display_name}
+                                      alt={t(sug.display_name)}
                                       className="h-9 w-9 rounded object-cover shrink-0 border border-[#E4E4E7]"
                                     />
                                   )}
                                   <div className="min-w-0">
                                     <div className="text-[11px] font-semibold text-[#09090B] truncate">
-                                      {sug.display_name}
+                                      {t(sug.display_name)}
                                     </div>
                                     <div className="text-[10px] text-[#78350F] font-mono">
-                                      {sug.confidence_pct.toFixed(1)}% · {sug.ethnic_group || sug.category}
+                                      {sug.confidence_pct.toFixed(1)}% · {t(sug.ethnic_group || sug.category)}
                                     </div>
                                   </div>
                                 </div>
@@ -689,7 +696,7 @@ export function GlobalChatbotWidget({
                                   }}
                                   className="inline-flex items-center gap-0.5 rounded-md bg-[#18181B] px-2 py-1 text-[10px] font-semibold text-white shrink-0 hover:opacity-90"
                                 >
-                                  {sug.is_vme ? 'Xem hiện vật' : 'Trang sưu tầm'}
+                                  {sug.is_vme ? t("Xem hiện vật") : t("Trang sưu tầm")}
                                   <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                                 </a>
                               </div>
@@ -713,16 +720,16 @@ export function GlobalChatbotWidget({
                                 {card.image && (
                                   <img
                                     src={card.image}
-                                    alt={card.name}
+                                    alt={t(card.name)}
                                     className="h-9 w-9 rounded object-cover shrink-0 border border-[#E4E4E7]"
                                   />
                                 )}
                                 <div className="min-w-0">
                                   <div className="text-[11px] font-semibold text-[#09090B] truncate">
-                                    {card.name}
+                                    {t(card.name)}
                                   </div>
                                   <div className="text-[10px] text-[#475569] truncate">
-                                    Dân tộc {card.ethnic_group}
+                                    {t(`Dân tộc ${card.ethnic_group}`)}
                                   </div>
                                 </div>
                               </div>
@@ -734,7 +741,7 @@ export function GlobalChatbotWidget({
                                 }}
                                 className="inline-flex items-center gap-0.5 rounded-md border border-[#18181B] px-2 py-1 text-[10px] font-semibold text-[#18181B] shrink-0 hover:bg-[#18181B] hover:text-white transition-colors"
                               >
-                                Xem chi tiết
+                                {t("Xem chi tiết")}
                                 <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                               </a>
                             </div>
@@ -746,14 +753,14 @@ export function GlobalChatbotWidget({
                   <div className="flex items-center gap-2 text-[10px] text-[#475569] px-1">
                     {msg.inputMode === 'voice' && (
                       <span className="inline-flex items-center gap-0.5 font-mono text-[#78350F]">
-                        <Mic className="w-2.5 h-2.5" aria-hidden="true" /> Giọng nói
+                        <Mic className="w-2.5 h-2.5" aria-hidden="true" /> {t("Giọng nói")}
                       </span>
                     )}
-                    <span>{msg.timestamp}</span>
+                    <span>{t(msg.timestamp)}</span>
                     {!isUser && (
                       <button
                         type="button"
-                        onClick={() => void playSpeechForMessage(msg.id, msg.text, msg.language)}
+                        onClick={() => void playSpeechForMessage(msg.id, displayText, isWelcome ? interfaceLanguage : msg.language)}
                         className="inline-flex items-center gap-1 font-medium text-[#18181B] hover:underline cursor-pointer"
                       >
                         {isLoadingTts ? (
@@ -761,7 +768,7 @@ export function GlobalChatbotWidget({
                         ) : (
                           <Volume2 className="w-3 h-3" aria-hidden="true" />
                         )}
-                        {isLoadingTts ? 'Đang tạo âm thanh...' : isSpeaking ? 'Dừng nghe' : 'Nghe'}
+                        {isLoadingTts ? t("Đang tạo âm thanh...") : isSpeaking ? t("Dừng nghe") : t("Nghe")}
                       </button>
                     )}
                   </div>
@@ -788,7 +795,7 @@ export function GlobalChatbotWidget({
               <div className="flex items-start">
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-bl-sm border border-[#E4E4E7] bg-[#FAFAFA] px-3.5 py-2.5 text-xs text-[#475569]">
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-[#78350F]" aria-hidden="true" />
-                  <span>{sendingWithImage ? 'Đang nhận diện ảnh và tra cứu...' : 'Đang trả lời...'}</span>
+                  <span>{sendingWithImage ? t("Đang nhận diện ảnh và tra cứu...") : t("Đang trả lời...")}</span>
                 </div>
               </div>
             )}
@@ -804,7 +811,7 @@ export function GlobalChatbotWidget({
                 <button
                   type="button"
                   onClick={() => setVoiceNotice(null)}
-                  aria-label="Đóng thông báo"
+                  aria-label={t("Đóng thông báo")}
                   className="shrink-0 hover:text-[#09090B] cursor-pointer"
                 >
                   <X className="w-3 h-3" aria-hidden="true" />
@@ -818,16 +825,16 @@ export function GlobalChatbotWidget({
                   <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#78350F]/40 bg-amber-50 px-2.5 py-1 text-[11px] text-[#78350F]">
                     <img
                       src={attachedArtifact.image}
-                      alt={attachedArtifact.name}
+                      alt={t(attachedArtifact.name)}
                       className="h-4 w-4 rounded object-cover"
                     />
                     <span className="font-medium max-w-[180px] truncate">
-                      {attachedArtifact.name}
+                      {t(attachedArtifact.name)}
                     </span>
                     <button
                       type="button"
                       onClick={onClearAttachedArtifact}
-                      aria-label="Gỡ hiện vật đang hỏi"
+                      aria-label={t("Gỡ hiện vật đang hỏi")}
                       className="hover:text-[#09090B] cursor-pointer"
                     >
                       <X className="w-3 h-3" aria-hidden="true" />
@@ -842,11 +849,11 @@ export function GlobalChatbotWidget({
                       alt={uploadedChatImage.name}
                       className="h-4 w-4 rounded object-cover"
                     />
-                    <span className="max-w-[120px] truncate">{uploadedChatImage.name}</span>
+                    <span className="max-w-[120px] truncate">{t(uploadedChatImage.name)}</span>
                     <button
                       type="button"
                       onClick={() => setUploadedChatImage(null)}
-                      aria-label="Xóa ảnh đính kèm"
+                      aria-label={t("Xóa ảnh đính kèm")}
                       className="text-[#475569] hover:text-[#09090B] cursor-pointer"
                     >
                       <X className="w-3 h-3" aria-hidden="true" />
@@ -857,7 +864,7 @@ export function GlobalChatbotWidget({
                 {isRecording && (
                   <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#DC2626]/30 bg-red-50 px-2.5 py-1 text-[11px] text-[#DC2626] font-medium">
                     <span className="h-2 w-2 rounded-full bg-[#DC2626] animate-pulse" />
-                    Đang nghe giọng nói ({chatLang})...
+                    {t("Đang nghe giọng nói (")}{chatLang})...
                   </div>
                 )}
               </div>
@@ -876,14 +883,14 @@ export function GlobalChatbotWidget({
                 accept="image/*"
                 onChange={handleChatImageUpload}
                 className="sr-only"
-                aria-label="Đính kèm ảnh hiện vật vào trợ lý"
+                aria-label={t("Đính kèm ảnh hiện vật vào trợ lý")}
               />
 
               <button
                 type="button"
                 onClick={() => chatImageInputRef.current?.click()}
-                title="Đính kèm ảnh"
-                aria-label="Đính kèm ảnh"
+                title={t("Đính kèm ảnh")}
+                aria-label={t("Đính kèm ảnh")}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#E4E4E7] bg-white text-[#18181B] hover:border-[#18181B] cursor-pointer"
               >
                 <ImagePlus className="w-4 h-4" aria-hidden="true" />
@@ -892,8 +899,8 @@ export function GlobalChatbotWidget({
               <button
                 type="button"
                 onClick={() => void handleToggleRecording()}
-                title={isRecording ? 'Dừng thu giọng nói' : 'Nhập bằng giọng nói'}
-                aria-label={isRecording ? 'Dừng thu giọng nói' : 'Nhập bằng giọng nói'}
+                title={isRecording ? t("Dừng thu giọng nói") : t("Nhập bằng giọng nói")}
+                aria-label={isRecording ? t("Dừng thu giọng nói") : t("Nhập bằng giọng nói")}
                 aria-pressed={isRecording}
                 className={`inline-flex h-10 px-2.5 shrink-0 items-center justify-center gap-1 rounded-xl border text-xs font-semibold cursor-pointer ${
                   isRecording
@@ -906,25 +913,25 @@ export function GlobalChatbotWidget({
                 ) : (
                   <Mic className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
                 )}
-                <span className="text-[11px]">{isRecording ? 'Dừng' : `Nói (${chatLang})`}</span>
+                <span className="text-[11px]">{isRecording ? t("Dừng") : `${t("Nói")} (${chatLang})`}</span>
               </button>
 
               <label htmlFor="global-chatbot-input" className="sr-only">
-                Nhập câu hỏi cho Trợ lý Bảo tàng
+                {t("Nhập câu hỏi cho Trợ lý Bảo tàng")}
               </label>
               <input
                 id="global-chatbot-input"
                 type="text"
                 value={draftInput}
                 onChange={(e) => setDraftInput(e.target.value)}
-                placeholder="Hỏi về hiện vật, giá vé..."
+                placeholder={t("Hỏi về hiện vật, giá vé...")}
                 className="flex-1 min-w-0 h-10 rounded-xl border border-[#E4E4E7] bg-white px-3 text-xs sm:text-sm text-[#09090B] placeholder:text-[#64748B] focus:border-[#18181B] focus:outline-none"
               />
 
               <button
                 type="submit"
                 disabled={isSending}
-                aria-label="Gửi câu hỏi"
+                aria-label={t("Gửi câu hỏi")}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#18181B] text-white hover:opacity-90 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
@@ -939,18 +946,18 @@ export function GlobalChatbotWidget({
         type="button"
         onClick={onToggle}
         aria-expanded={isOpen}
-        aria-label={isOpen ? 'Thu gọn Trợ lý Bảo tàng' : 'Mở hỗ trợ khách tham quan'}
+        aria-label={isOpen ? t("Thu gọn Trợ lý Bảo tàng") : t("Mở hỗ trợ khách tham quan")}
         className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-[#18181B] px-4 py-3 text-xs font-semibold text-white shadow-xl border border-white/20 hover:bg-[#27272A] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2"
       >
         {isOpen ? (
           <>
             <X className="w-4 h-4 text-amber-300" aria-hidden="true" />
-            <span>Đóng Trợ lý</span>
+            <span>{t("Đóng Trợ lý")}</span>
           </>
         ) : (
           <>
             <MessageSquare className="w-4 h-4 text-amber-300" aria-hidden="true" />
-            <span>Hỏi Trợ lý Bảo tàng</span>
+            <span>{t("Hỏi Trợ lý Bảo tàng")}</span>
             <Mic className="w-3.5 h-3.5 text-zinc-300" aria-hidden="true" />
             {attachedArtifact && (
               <span className="h-2 w-2 rounded-full bg-amber-400" aria-hidden="true" />

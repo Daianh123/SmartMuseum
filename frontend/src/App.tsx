@@ -38,9 +38,8 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    document.title = isAdminRoute
-      ? 'VME Operations — Cổng Quản trị Bảo tàng'
-      : 'Bảo tàng Dân tộc học Việt Nam — Cổng Du khách';
+    // The visitor portal sets its own title, in the visitor's language.
+    if (isAdminRoute) document.title = 'VME Operations — Cổng Quản trị Bảo tàng';
   }, [isAdminRoute]);
 
   const navigateToAdmin = useCallback(() => {

@@ -1,3 +1,4 @@
+import { useVisitorText } from '../visitorLanguage';
 import { useState } from 'react';
 import { BookOpen, Camera, Search } from 'lucide-react';
 import { ARTIFACTS_COLLECTION, type MuseumArtifact } from '../vmeData';
@@ -17,6 +18,7 @@ interface CollectionPageProps {
 }
 
 export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageProps) {
+  const t = useVisitorText();
   const [activeCategory, setActiveCategory] = useState<string>('Tất cả');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -26,6 +28,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
     if (!matchCategory) return false;
     if (!normalizedQuery) return true;
     return (
+      t(item.name).toLowerCase().includes(normalizedQuery) ||
       item.name.toLowerCase().includes(normalizedQuery) ||
       item.ethnicGroup.toLowerCase().includes(normalizedQuery) ||
       item.languageFamily.toLowerCase().includes(normalizedQuery) ||
@@ -44,22 +47,22 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
               onClick={() => onNavigate('home')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Trang chủ
+              {t("Trang chủ")}
             </button>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#09090B]">Sưu tập Hiện vật</span>
+            <span className="font-semibold text-[#09090B]">{t("Sưu tập Hiện vật")}</span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Hồ sơ Sưu tập Văn hóa
+                {t("Hồ sơ Sưu tập Văn hóa")}
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
-                Bộ Sưu tập 17 Hiện vật Dân tộc học
+                {t("Bộ Sưu tập 17 Hiện vật Dân tộc học")}
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Chọn từng hiện vật để mở trang giới thiệu đầy đủ ảnh và tư liệu gốc từ Bảo tàng Dân tộc học Việt Nam, hoặc quét ảnh cổ vật trực tiếp.
+                {t("Chọn từng hiện vật để mở trang giới thiệu đầy đủ ảnh và tư liệu gốc từ Bảo tàng Dân tộc học Việt Nam, hoặc quét ảnh cổ vật trực tiếp.")}
               </p>
             </div>
 
@@ -70,14 +73,14 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                   aria-hidden="true"
                 />
                 <label htmlFor="collection-search" className="sr-only">
-                  Tìm kiếm hiện vật
+                  {t("Tìm kiếm hiện vật")}
                 </label>
                 <input
                   id="collection-search"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm hiện vật, dân tộc, mã..."
+                  placeholder={t("Tìm hiện vật, dân tộc, mã...")}
                   className="w-full h-10 rounded-full border border-[#E4E4E7] bg-white pl-10 pr-4 text-xs text-[#09090B] placeholder:text-[#64748B] focus:border-[#18181B] focus:outline-none"
                 />
               </div>
@@ -88,7 +91,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-[#18181B] px-4 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
               >
                 <Camera className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                Tra cứu bằng Ảnh
+                {t("Tra cứu bằng Ảnh")}
               </button>
             </div>
           </div>
@@ -97,7 +100,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
         {/* Category Filter Pills */}
         <div
           role="group"
-          aria-label="Lọc hiện vật theo chuyên mục"
+          aria-label={t("Lọc hiện vật theo chuyên mục")}
           className="flex flex-wrap gap-2"
         >
           {ARTIFACT_CATEGORIES.map((cat) => {
@@ -113,7 +116,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                     : 'border border-[#E4E4E7] bg-white text-[#3F3F46] hover:border-[#18181B]/40'
                 }`}
               >
-                {cat}
+                {t(cat)}
               </button>
             );
           })}
@@ -123,7 +126,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
         {filteredArtifacts.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#D4D4D8] bg-white p-10 text-center space-y-3">
             <p className="text-sm text-[#475569]">
-              Không tìm thấy hiện vật phù hợp với từ khóa “{searchQuery}”.
+              {t("Không tìm thấy hiện vật phù hợp với từ khóa “")}{searchQuery}”.
             </p>
             <button
               type="button"
@@ -133,7 +136,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
               }}
               className="inline-flex items-center rounded-lg bg-[#18181B] px-4 py-2 text-xs font-semibold text-white cursor-pointer"
             >
-              Đặt lại bộ lọc
+              {t("Đặt lại bộ lọc")}
             </button>
           </div>
         ) : (
@@ -150,7 +153,7 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                 >
                   <img
                     src={item.image}
-                    alt={item.name}
+                    alt={t(item.name)}
                     className="max-h-full max-w-full object-contain rounded transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                   <span className="absolute top-3 left-3 rounded-md bg-white/95 px-2.5 py-1 font-mono text-[10px] font-semibold tracking-wider text-[#18181B] shadow-xs">
@@ -161,25 +164,25 @@ export function CollectionPage({ onNavigate, onSelectArtifact }: CollectionPageP
                 <div className="flex flex-1 flex-col justify-between p-5 space-y-4">
                   <div className="space-y-2">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
-                      Dân tộc {item.ethnicGroup}
+                      {t("Dân tộc")} {t(item.ethnicGroup)}
                     </div>
                     <h2 className="font-serif text-lg font-semibold text-[#09090B] leading-snug">
-                      {item.name}
+                      {t(item.name)}
                     </h2>
                     <p className="text-xs sm:text-sm text-[#475569] leading-relaxed line-clamp-2">
-                      {item.shortNote}
+                      {t(item.shortNote)}
                     </p>
                   </div>
 
                   <div className="pt-3 border-t border-[#E4E4E7] flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-[#475569] truncate">{item.location}</span>
+                    <span className="text-[11px] text-[#475569] truncate">{t(item.location)}</span>
                     <button
                       type="button"
                       onClick={() => onSelectArtifact(item)}
                       className="inline-flex items-center gap-1 rounded-lg bg-[#18181B] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer shrink-0"
                     >
                       <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                      Chi tiết
+                      {t("Chi tiết")}
                     </button>
                   </div>
                 </div>

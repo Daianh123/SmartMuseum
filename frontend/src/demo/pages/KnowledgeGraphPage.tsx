@@ -1,3 +1,5 @@
+import { readLanguage, useVisitorText } from '../visitorLanguage';
+import { translate } from '../visitorTranslate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   GitCommitHorizontal,
@@ -49,6 +51,7 @@ export function KnowledgeGraphPage({
   onSelectArtifact,
   onOpenChatbotWithArtifact,
 }: KnowledgeGraphPageProps) {
+  const t = useVisitorText();
   const [nodes, setNodes] = useState<KnowledgeNode[]>(INITIAL_KG_NODES);
   const [edges, setEdges] = useState<KnowledgeEdge[]>(INITIAL_KG_EDGES);
   const [backendConnected, setBackendConnected] = useState(false);
@@ -124,7 +127,7 @@ export function KnowledgeGraphPage({
     if (!q) return [];
     return nodes.filter((n) => {
       const hay = normalizeViText(
-        `${n.label} ${n.subtitle} ${n.summary} ${(n.aliases ?? []).join(' ')}`
+        `${n.label} ${n.subtitle} ${n.summary} ${(n.aliases ?? []).join(' ')} ${translate(n.label)} ${translate(n.summary)}`
       );
       return hay.includes(q);
     });
@@ -168,7 +171,7 @@ export function KnowledgeGraphPage({
     setIsQueryingApi(true);
     setActiveTab('reasoning');
 
-    const apiRes = await tryQueryBackendGraphRag(question, selectedNodeId);
+    const apiRes = await tryQueryBackendGraphRag(question, selectedNodeId, readLanguage());
     if (apiRes) {
       const nodeByLabel = new Map(nodes.map((n) => [normalizeViText(n.label), n.id]));
       const triples = (apiRes.triples ?? []).map((tr) => ({
@@ -191,6 +194,7 @@ export function KnowledgeGraphPage({
           apiRes.latency_ms ?? Number(Math.max(1, performance.now() - t0).toFixed(2)),
         title: question,
         answer: apiRes.answer,
+        answerEn: apiRes.answer_en,
         triples,
         highlightedNodeIds: matchedNodes,
         hop1NodeIds: matchedNodes,
@@ -215,6 +219,7 @@ export function KnowledgeGraphPage({
     const matchedNodes = nodes.filter(
       (n) =>
         normQ.includes(normalizeViText(n.label)) ||
+        normQ.includes(normalizeViText(translate(n.label))) ||
         n.aliases?.some((a) => normalizeViText(a).length >= 4 && normQ.includes(normalizeViText(a)))
     );
 
@@ -243,6 +248,7 @@ export function KnowledgeGraphPage({
         latencyMs: Number(Math.max(0.3, performance.now() - t0).toFixed(2)),
         title: question,
         answer: `Chưa tìm thấy thực thể khớp trực tiếp với câu hỏi “${question}” trên Đồ thị Tri thức. Quý khách hãy thử nhập tên hiện vật (Trống Paranưng, Sách lá buông, Tranh Đông Hồ, Tượng Phật Myanmar), Tòa Trống Đồng, Tòa Cánh Diều hoặc Vườn Kiến trúc.`,
+        answerEn: `No entity in the knowledge graph directly matches “${question}”. Try the name of an object (Paranưng drum, Palm-leaf manuscript, Myanmar Buddha statue), the Bronze Drum Building, the Kite Building or the Architecture Garden.`,
         triples: [],
         highlightedNodeIds: [],
         hop1NodeIds: [],
@@ -300,20 +306,19 @@ export function KnowledgeGraphPage({
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-[#78350F]">
               <Network className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-              <span>Mạng lưới Di sản &amp; Liên kết Văn hóa</span>
+              <span>{t("Mạng lưới Di sản & Liên kết Văn hóa")}</span>
             </div>
             <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#1F2421]">
-              Đồ thị Tri thức Di sản &amp; Bảo vật
+              {t("Đồ thị Tri thức Di sản & Bảo vật")}
             </h1>
             <p className="text-sm text-[#1F2421]/75 leading-relaxed">
-              Khám phá mạng lưới liên kết giữa 17 hiện vật Bảo tàng Dân tộc học Việt Nam, Tòa Cánh Diều, bảo vật quốc gia,
-              triều đại, dân tộc – ngữ hệ và sự kiện lịch sử.
+              {t("Khám phá mạng lưới liên kết giữa 17 hiện vật Bảo tàng Dân tộc học Việt Nam, Tòa Cánh Diều, bảo vật quốc gia, triều đại, dân tộc – ngữ hệ và sự kiện lịch sử.")}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 text-xs">
             <span className="rounded-xl border border-[#1F2421]/15 bg-white px-3 py-1.5 font-mono font-semibold text-[#1F2421]">
-              {nodes.length} thực thể · {edges.length} quan hệ
+              {nodes.length} {t("thực thể ·")} {edges.length} {t("quan hệ")}
             </span>
             <span
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-[11px] font-semibold ${
@@ -327,14 +332,14 @@ export function KnowledgeGraphPage({
                   backendConnected ? 'bg-emerald-600' : 'bg-[#C59B27]'
                 }`}
               />
-              {backendConnected ? 'Đồ thị Trực tuyến' : 'Dữ liệu Đồ thị Sẵn sàng'}
+              {backendConnected ? t("Đồ thị Trực tuyến") : t("Dữ liệu Đồ thị Sẵn sàng")}
             </span>
           </div>
         </section>
 
         {/* VÙNG 1: Top Control Bar */}
         <section
-          aria-label="Thanh công cụ tìm kiếm, lọc và tìm đường đi 2-hop"
+          aria-label={t("Thanh công cụ tìm kiếm, lọc và tìm đường đi 2-hop")}
           className="rounded-2xl border border-[#1F2421]/15 bg-[#FFFFFF] p-4 sm:p-5 shadow-xs space-y-4"
         >
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-end">
@@ -344,7 +349,7 @@ export function KnowledgeGraphPage({
                 htmlFor="kg-search-entity"
                 className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1F2421]/70"
               >
-                Tìm kiếm thực thể (có dấu hoặc không dấu)
+                {t("Tìm kiếm thực thể (có dấu hoặc không dấu)")}
               </label>
               <div className="relative">
                 <Search
@@ -356,14 +361,14 @@ export function KnowledgeGraphPage({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Ví dụ: trong paranung, Ấn vàng, Katê, Minh Mạng..."
+                  placeholder={t("Ví dụ: trong paranung, Ấn vàng, Katê, Minh Mạng...")}
                   className="w-full rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] pl-10 pr-9 py-2.5 text-sm text-[#1F2421] placeholder:text-[#1F2421]/45 focus:border-[#C59B27] focus:bg-white focus:outline-none"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    aria-label="Xóa từ khóa tìm kiếm"
+                    aria-label={t("Xóa từ khóa tìm kiếm")}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#1F2421]/50 hover:text-[#1F2421] cursor-pointer"
                   >
                     <X className="w-4 h-4" aria-hidden="true" />
@@ -376,7 +381,7 @@ export function KnowledgeGraphPage({
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {searchMatches.length === 0 ? (
                     <span className="text-xs text-[#9E2A2B]">
-                      Không tìm thấy thực thể khớp “{searchQuery}”.
+                      {t("Không tìm thấy thực thể khớp “")}{searchQuery}”.
                     </span>
                   ) : (
                     searchMatches.slice(0, 6).map((item) => (
@@ -390,7 +395,7 @@ export function KnowledgeGraphPage({
                           className="h-2 w-2 rounded-full"
                           style={{ backgroundColor: NODE_TYPE_META[item.type].color }}
                         />
-                        {item.label}
+                        {t(item.label)}
                       </button>
                     ))
                   )}
@@ -403,7 +408,7 @@ export function KnowledgeGraphPage({
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#1F2421]/70">
                   <GitCommitHorizontal className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                  Khám phá Cầu nối Di sản
+                  {t("Khám phá Cầu nối Di sản")}
                 </span>
                 {pathActive && (
                   <button
@@ -411,7 +416,7 @@ export function KnowledgeGraphPage({
                     onClick={handleClearPath}
                     className="text-[11px] font-semibold text-[#9E2A2B] hover:underline cursor-pointer"
                   >
-                    Xóa cầu nối
+                    {t("Xóa cầu nối")}
                   </button>
                 )}
               </div>
@@ -419,14 +424,14 @@ export function KnowledgeGraphPage({
               <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                 <div className="sm:col-span-4">
                   <select
-                    aria-label="Điểm bắt đầu"
+                    aria-label={t("Điểm bắt đầu")}
                     value={pathStartId}
                     onChange={(e) => setPathStartId(e.target.value)}
                     className="w-full rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2.5 text-xs font-medium text-[#1F2421] focus:border-[#C59B27] focus:bg-white focus:outline-none"
                   >
                     {sortedNodesForSelect.map((n) => (
                       <option key={n.id} value={n.id}>
-                        A: {n.label}
+                        A: {t(n.label)}
                       </option>
                     ))}
                   </select>
@@ -434,14 +439,14 @@ export function KnowledgeGraphPage({
 
                 <div className="sm:col-span-4">
                   <select
-                    aria-label="Điểm đích"
+                    aria-label={t("Điểm đích")}
                     value={pathEndId}
                     onChange={(e) => setPathEndId(e.target.value)}
                     className="w-full rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2.5 text-xs font-medium text-[#1F2421] focus:border-[#C59B27] focus:bg-white focus:outline-none"
                   >
                     {sortedNodesForSelect.map((n) => (
                       <option key={n.id} value={n.id}>
-                        B: {n.label}
+                        B: {t(n.label)}
                       </option>
                     ))}
                   </select>
@@ -454,7 +459,7 @@ export function KnowledgeGraphPage({
                     className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1F2421] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#1F2421]/90 transition-colors cursor-pointer"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                    Tìm liên kết
+                    {t("Tìm liên kết")}
                   </button>
                 </div>
               </div>
@@ -464,7 +469,7 @@ export function KnowledgeGraphPage({
           {/* 6 Entity Filter Chips */}
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#1F2421]/10">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#1F2421]/60 mr-1">
-              Lọc theo loại:
+              {t("Lọc theo loại:")}
             </span>
             {FILTER_CHIPS.map((chip) => {
               const active = activeFilterType === chip.id;
@@ -493,7 +498,7 @@ export function KnowledgeGraphPage({
                       style={{ backgroundColor: active ? '#C59B27' : chipColor }}
                     />
                   )}
-                  {chip.label}
+                  {t(chip.label)}
                 </button>
               );
             })}

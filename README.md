@@ -12,7 +12,6 @@ Nâng cấp từ đề tài *"Nghiên cứu giải pháp tích hợp hệ thốn
 
 - `backend/`: FastAPI server (`main.py`, `data.py`, `graph_rag.py`, `ticketing.py`, `analytics.py`, `vision.py`)
 - `frontend/`: React + TypeScript + Vite + Tailwind CSS + Recharts + QRCode
-- `docs/BAO_CAO_DE_TAI_NANG_CAP.md`: Báo cáo đề tài, gợi ý tên đề tài, đặc tả module và đề cương chi tiết 4 chương.
 - `start.ps1`: Script khởi chạy đồng thời Backend (port `8000`) và Frontend (port `5173`).
 
 ## Hướng dẫn Chạy Nhanh (Windows PowerShell)

@@ -1,3 +1,4 @@
+import { useVisitorText } from '../visitorLanguage';
 import {
   ArrowRight,
   BookOpen,
@@ -19,6 +20,7 @@ interface HomePageProps {
 }
 
 export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePageProps) {
+  const t = useVisitorText();
   const featuredArtifacts = ARTIFACTS_COLLECTION.slice(0, 4);
 
   return (
@@ -28,7 +30,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
         <div className="absolute inset-0">
           <img
             src="/images/hero-vme.jpg"
-            alt="Toàn cảnh Tòa Trống Đồng Bảo tàng Dân tộc học Việt Nam bên hồ sen"
+            alt={t("Toàn cảnh Tòa Trống Đồng Bảo tàng Dân tộc học Việt Nam bên hồ sen")}
             className="h-full w-full object-cover object-center opacity-60"
           />
           <div
@@ -41,15 +43,15 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
           <div className="max-w-3xl space-y-6">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-white/20 bg-black/40 backdrop-blur-sm px-3.5 py-1.5 text-xs font-mono uppercase tracking-widest text-amber-200">
               <Globe2 className="w-3.5 h-3.5" aria-hidden="true" />
-              Bảo tàng Dân tộc học Việt Nam · Hà Nội
+              {t("Bảo tàng Dân tộc học Việt Nam · Hà Nội")}
             </div>
 
             <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.1] text-white">
-              Ký ức Sống động của 54 Dân tộc &amp; Kiến trúc Dân gian
+              {t("Ký ức Sống động của 54 Dân tộc & Kiến trúc Dân gian")}
             </h1>
 
             <p className="text-base sm:text-lg text-zinc-200 leading-relaxed max-w-2xl">
-              Khám phá không gian <strong>Tòa Trống Đồng</strong>, <strong>Tòa Cánh Diều</strong> và <strong>Vườn Kiến trúc</strong>, tra cứu cổ vật trực tiếp bằng hình ảnh, đặt vé QR và trò chuyện cùng Trợ lý Bảo tàng ở mọi trang.
+              {t("Khám phá không gian")} <strong>{t("Tòa Trống Đồng")}</strong>, <strong>{t("Tòa Cánh Diều")}</strong> {t("và")} <strong>{t("Vườn Kiến trúc")}</strong>{t(", tra cứu cổ vật trực tiếp bằng hình ảnh, đặt vé QR và trò chuyện cùng Trợ lý Bảo tàng ở mọi trang.")}
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -58,7 +60,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 onClick={() => onNavigate('trung-bay')}
                 className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-[#09090B] shadow-md hover:bg-zinc-100 transition-colors cursor-pointer"
               >
-                Khám phá Trưng bày
+                {t("Khám phá Trưng bày")}
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
@@ -67,7 +69,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 className="inline-flex items-center gap-2 rounded-lg border border-white/40 bg-black/40 backdrop-blur-sm px-5 py-3 text-sm font-semibold text-white hover:bg-white/15 transition-colors cursor-pointer"
               >
                 <Camera className="w-4 h-4 text-amber-300" aria-hidden="true" />
-                Tra cứu Cổ vật
+                {t("Tra cứu Cổ vật")}
               </button>
               <button
                 type="button"
@@ -75,22 +77,22 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 className="inline-flex items-center gap-2 rounded-lg border border-amber-300/60 bg-amber-400/15 px-5 py-3 text-sm font-semibold text-amber-200 hover:bg-amber-400/25 transition-colors cursor-pointer"
               >
                 <Ticket className="w-4 h-4" aria-hidden="true" />
-                Đặt vé Tham quan
+                {t("Đặt vé Tham quan")}
               </button>
             </div>
 
             <div className="pt-6 border-t border-white/15 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs sm:text-sm text-zinc-200">
               <div className="flex items-center gap-2.5">
                 <Clock className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-                <span>{VME_INFO.hours} (Trừ Thứ Hai)</span>
+                <span>{t(VME_INFO.hours)} {t("(Trừ Thứ Hai)")}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Ticket className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-                <span>Vé niêm yết: 40.000 ₫ / người lớn</span>
+                <span>{t("Vé niêm yết: 40.000 ₫ / người lớn")}</span>
               </div>
               <div className="flex items-center gap-2.5">
                 <MapPin className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-                <span>{VME_INFO.address}</span>
+                <span>{t(VME_INFO.address)}</span>
               </div>
             </div>
           </div>
@@ -98,15 +100,15 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
       </section>
 
       {/* Heritage Stats Strip */}
-      <section aria-label="Chỉ số di sản tiêu biểu" className="border-b border-[#E4E4E7] bg-white">
+      <section aria-label={t("Chỉ số di sản tiêu biểu")} className="border-b border-[#E4E4E7] bg-white">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
             {VME_INFO.stats.map((stat) => (
               <div key={stat.label} className="space-y-1">
                 <div className="font-serif text-3xl sm:text-4xl font-semibold text-[#09090B]">
-                  {stat.value}
+                  {t(stat.value)}
                 </div>
-                <div className="text-xs sm:text-sm text-[#475569]">{stat.label}</div>
+                <div className="text-xs sm:text-sm text-[#475569]">{t(stat.label)}</div>
               </div>
             ))}
           </div>
@@ -119,10 +121,10 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Không gian Di sản
+                {t("Không gian Di sản")}
               </div>
               <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#09090B]">
-                Ba Phân khu Trưng bày Chính
+                {t("Ba Phân khu Trưng bày Chính")}
               </h2>
             </div>
             <button
@@ -130,7 +132,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
               onClick={() => onNavigate('trung-bay')}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#18181B] hover:text-[#78350F] transition-colors cursor-pointer"
             >
-              Xem chi tiết Trưng bày &amp; 5 Ngữ hệ
+              {t("Xem chi tiết Trưng bày & 5 Ngữ hệ")}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -145,18 +147,18 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   <div className="aspect-[16/10] overflow-hidden bg-[#E8ECF0]">
                     <img
                       src={space.image}
-                      alt={space.imageAlt}
+                      alt={t(space.imageAlt)}
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                     />
                   </div>
                   <div className="p-6 space-y-2">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
-                      {space.code}
+                      {t(space.code)}
                     </div>
-                    <h3 className="font-serif text-xl font-semibold text-[#09090B]">{space.name}</h3>
-                    <p className="text-xs font-medium text-[#475569]">{space.subtitle}</p>
+                    <h3 className="font-serif text-xl font-semibold text-[#09090B]">{t(space.name)}</h3>
+                    <p className="text-xs font-medium text-[#475569]">{t(space.subtitle)}</p>
                     <p className="text-sm text-[#3F3F46] line-clamp-3 leading-relaxed pt-1">
-                      {space.summary}
+                      {t(space.summary)}
                     </p>
                   </div>
                 </div>
@@ -174,7 +176,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                     }}
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#18181B] hover:text-[#78350F] cursor-pointer"
                   >
-                    Khám phá phân khu
+                    {t("Khám phá phân khu")}
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -190,10 +192,10 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Hiện vật Tiêu biểu
+                {t("Hiện vật Tiêu biểu")}
               </div>
               <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#09090B]">
-                Hồ sơ Bộ Sưu tập Văn hóa
+                {t("Hồ sơ Bộ Sưu tập Văn hóa")}
               </h2>
             </div>
             <button
@@ -201,7 +203,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
               onClick={() => onNavigate('suu-tap')}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#18181B] hover:text-[#78350F] transition-colors cursor-pointer"
             >
-              Xem toàn bộ Sưu tập
+              {t("Xem toàn bộ Sưu tập")}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -216,7 +218,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   <div className="aspect-[4/3] overflow-hidden bg-[#F4F4F5] p-2 flex items-center justify-center relative">
                     <img
                       src={item.image}
-                      alt={item.name}
+                      alt={t(item.name)}
                       className="max-h-full max-w-full object-contain rounded"
                     />
                     <span className="absolute top-3 left-3 rounded bg-white/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#18181B] shadow-xs">
@@ -225,11 +227,11 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   </div>
                   <div className="p-5 space-y-1.5">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
-                      Dân tộc {item.ethnicGroup}
+                      {t(`Dân tộc ${item.ethnicGroup}`)}
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-[#09090B]">{item.name}</h3>
+                    <h3 className="font-serif text-lg font-semibold text-[#09090B]">{t(item.name)}</h3>
                     <p className="text-xs text-[#475569] leading-relaxed line-clamp-2">
-                      {item.shortNote}
+                      {t(item.shortNote)}
                     </p>
                   </div>
                 </div>
@@ -240,7 +242,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                    Xem trang hiện vật
+                    {t("Xem trang hiện vật")}
                   </button>
                 </div>
               </article>
@@ -254,13 +256,13 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
             <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-              Tiện ích Tham quan
+              {t("Tiện ích Tham quan")}
             </div>
             <h2 className="font-serif text-3xl font-semibold tracking-tight text-[#09090B]">
-              Dịch vụ Hỗ trợ Du khách
+              {t("Dịch vụ Hỗ trợ Du khách")}
             </h2>
             <p className="text-sm sm:text-base text-[#475569]">
-              Tra cứu nhanh hiện vật, đặt vé trực tuyến và hỏi đáp thông tin trong suốt chuyến tham quan.
+              {t("Tra cứu nhanh hiện vật, đặt vé trực tuyến và hỏi đáp thông tin trong suốt chuyến tham quan.")}
             </p>
           </div>
 
@@ -271,10 +273,10 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   <Camera className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <h3 className="font-serif text-xl font-semibold text-[#09090B]">
-                  Tra cứu Cổ vật qua Ảnh
+                  {t("Tra cứu Cổ vật qua Ảnh")}
                 </h3>
                 <p className="text-sm text-[#475569] leading-relaxed">
-                  Chụp hoặc tải ảnh hiện vật trước tủ kính để tìm hiểu dân tộc, ngữ hệ và câu chuyện văn hóa.
+                  {t("Chụp hoặc tải ảnh hiện vật trước tủ kính để tìm hiểu dân tộc, ngữ hệ và câu chuyện văn hóa.")}
                 </p>
               </div>
               <button
@@ -282,7 +284,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 onClick={() => onNavigate('tra-cuu-co-vat')}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
               >
-                Mở trang Tra cứu Cổ vật
+                {t("Mở trang Tra cứu Cổ vật")}
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -293,10 +295,10 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   <Ticket className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <h3 className="font-serif text-xl font-semibold text-[#09090B]">
-                  Đặt vé &amp; Thẻ QR Tham quan
+                  {t("Đặt vé & Thẻ QR Tham quan")}
                 </h3>
                 <p className="text-sm text-[#475569] leading-relaxed">
-                  Chọn loại vé niêm yết (40.000 ₫ / 20.000 ₫ / 10.000 ₫), khung giờ tham quan và nhận thẻ QR nhanh.
+                  {t("Chọn loại vé niêm yết (40.000 ₫ / 20.000 ₫ / 10.000 ₫), khung giờ tham quan và nhận thẻ QR nhanh.")}
                 </p>
               </div>
               <button
@@ -304,7 +306,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 onClick={() => onNavigate('dat-ve')}
                 className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
               >
-                Đi tới trang Đặt vé
+                {t("Đi tới trang Đặt vé")}
                 <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
@@ -315,10 +317,10 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   <MessageSquare className="w-5 h-5" aria-hidden="true" />
                 </span>
                 <h3 className="font-serif text-xl font-semibold text-[#09090B]">
-                  Trợ lý Hỏi đáp &amp; Giọng nói
+                  {t("Trợ lý Hỏi đáp & Giọng nói")}
                 </h3>
                 <p className="text-sm text-[#475569] leading-relaxed">
-                  Hỏi đáp bằng văn bản, giọng nói (Việt · Anh · Pháp) hoặc gửi ảnh hiện vật bất cứ lúc nào.
+                  {t("Hỏi đáp bằng văn bản, giọng nói (Việt · Anh · Pháp) hoặc gửi ảnh hiện vật bất cứ lúc nào.")}
                 </p>
               </div>
               <button
@@ -327,7 +329,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#18181B] bg-white px-4 py-2.5 text-xs font-semibold text-[#18181B] hover:bg-[#F4F4F5] cursor-pointer"
               >
                 <Mic className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
-                Mở Trợ lý Bảo tàng ngay
+                {t("Mở Trợ lý Bảo tàng ngay")}
               </button>
             </div>
           </div>

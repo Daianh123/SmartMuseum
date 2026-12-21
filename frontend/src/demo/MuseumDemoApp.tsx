@@ -1,3 +1,4 @@
+import { LanguageContext, useVisitorText, readLanguage, type VisitorLanguage } from './visitorLanguage';
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Landmark, Lock, MapPin, Menu, Phone, Ticket, X } from 'lucide-react';
 import { GlobalChatbotWidget } from './GlobalChatbotWidget';
@@ -42,11 +43,12 @@ const VisitInfoPage = lazy(() =>
 );
 
 function SubpageFallback() {
+  const t = useVisitorText();
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 flex items-center justify-center">
       <div className="flex items-center gap-3 rounded-xl border border-[#E4E4E7] bg-white px-5 py-3 shadow-xs">
         <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#E4E4E7] border-t-[#78350F]" />
-        <span className="text-sm text-[#475569]">Đang tải nội dung trang...</span>
+        <span className="text-sm text-[#475569]">{t("Đang tải nội dung trang...")}</span>
       </div>
     </div>
   );
@@ -104,9 +106,27 @@ interface MuseumDemoAppProps {
 }
 
 export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
+  const [activeLang, setActiveLang] = useState<VisitorLanguage>(readLanguage);
+  useEffect(() => {
+    const previousLang = document.documentElement.lang;
+    document.documentElement.lang = activeLang.toLowerCase();
+    try { localStorage.setItem('vme-visitor-language', activeLang); } catch { /* Storage may be unavailable. */ }
+    return () => { document.documentElement.lang = previousLang; };
+  }, [activeLang]);
+  return (
+    <LanguageContext.Provider value={activeLang}>
+      <VisitorSite onOpenAdmin={onOpenAdmin} activeLang={activeLang} setActiveLang={setActiveLang} />
+    </LanguageContext.Provider>
+  );
+}
+
+function VisitorSite({ onOpenAdmin, activeLang, setActiveLang }: MuseumDemoAppProps & {
+  activeLang: VisitorLanguage;
+  setActiveLang: (language: VisitorLanguage) => void;
+}) {
+  const t = useVisitorText();
   const [routeState, setRouteState] = useState(resolveVisitorRouteFromHash);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeLang, setActiveLang] = useState<'VI' | 'EN' | 'FR'>('VI');
 
   // Global Multimodal Chatbot state — persists across every subpage
   const [chatbotOpen, setChatbotOpen] = useState(false);
@@ -138,11 +158,11 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
 
   const currentRouteMeta =
     VISITOR_ROUTES.find((r) => r.id === activePage) ?? VISITOR_ROUTES[0];
-  const currentPageLabel = activeArtifact ? activeArtifact.name : currentRouteMeta.pageTitle;
+  const currentPageLabel = t(activeArtifact ? activeArtifact.name : currentRouteMeta.pageTitle);
 
   useEffect(() => {
-    document.title = `${currentPageLabel} — Bảo tàng Dân tộc học Việt Nam`;
-  }, [currentPageLabel]);
+    document.title = `${currentPageLabel} — ${t(VME_INFO.brand)}`;
+  }, [currentPageLabel, t]);
 
   const navigateToPage = useCallback((page: VisitorPageId) => {
     const target = VISITOR_ROUTES.find((r) => r.id === page) ?? VISITOR_ROUTES[0];
@@ -194,7 +214,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               </span>
               <span className="min-w-0">
                 <span className="block font-serif text-base sm:text-lg font-semibold tracking-tight text-[#09090B] truncate">
-                  {VME_INFO.brand}
+                  {t(VME_INFO.brand)}
                 </span>
                 <span className="block font-mono text-[10px] uppercase tracking-widest text-[#78350F]">
                   {VME_INFO.shortCode}
@@ -202,7 +222,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               </span>
             </button>
 
-            <nav aria-label="Điều hướng chính" className="hidden lg:flex items-center gap-4 xl:gap-5">
+            <nav aria-label={t("Điều hướng chính")} className="hidden lg:flex items-center gap-4 xl:gap-5">
               {HEADER_NAV_IDS.map((id) => {
                 const route = VISITOR_ROUTES.find((r) => r.id === id)!;
                 const active =
@@ -224,7 +244,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                         : 'font-medium text-[#475569] hover:text-[#09090B]'
                     }`}
                   >
-                    {route.label}
+                    {t(route.label)}
                     {active && (
                       <span
                         aria-hidden="true"
@@ -236,16 +256,19 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               })}
             </nav>
 
-            <div className="hidden md:flex items-center gap-3">
+            <div className="ml-auto flex shrink-0 items-center gap-2">
               <div
                 role="group"
-                aria-label="Ngôn ngữ trưng bày"
+                aria-label={t("Ngôn ngữ trưng bày")}
                 className="inline-flex items-center rounded-lg border border-[#E4E4E7] bg-white p-0.5 text-xs font-mono"
               >
-                {(['VI', 'EN', 'FR'] as const).map((lang) => (
+                {(['VI', 'EN'] as const).map((lang) => (
                   <button
                     key={lang}
                     type="button"
+                    aria-pressed={activeLang === lang}
+                    lang={lang.toLowerCase()}
+                    aria-label={lang === 'EN' ? 'English' : 'Tiếng Việt'}
                     onClick={() => setActiveLang(lang)}
                     className={`px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
                       activeLang === lang
@@ -261,21 +284,21 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
               <button
                 type="button"
                 onClick={() => navigateToPage('dat-ve')}
-                className={`inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2 ${
+                className={`hidden md:inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-xs font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#18181B] focus-visible:ring-offset-2 ${
                   activePage === 'dat-ve'
                     ? 'bg-[#78350F] text-white'
                     : 'bg-[#18181B] text-white hover:opacity-90'
                 }`}
               >
                 <Ticket className="w-4 h-4" aria-hidden="true" />
-                Đặt vé
+                {t("Đặt vé")}
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label={mobileMenuOpen ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
+              aria-label={mobileMenuOpen ? t("Đóng menu điều hướng") : t("Mở menu điều hướng")}
               aria-expanded={mobileMenuOpen}
               className="lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#18181B] cursor-pointer"
             >
@@ -315,7 +338,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                       : 'text-[#18181B] font-medium hover:bg-[#F4F4F5]'
                   }`}
                 >
-                  {route.label}
+                  {t(route.label)}
                 </button>
               );
             })}
@@ -402,18 +425,18 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             <div className="space-y-3">
               <div className="flex items-center gap-2.5 text-white">
                 <Landmark className="w-5 h-5 text-amber-300" aria-hidden="true" />
-                <span className="font-serif text-lg font-semibold">{VME_INFO.brand}</span>
+                <span className="font-serif text-lg font-semibold">{t(VME_INFO.brand)}</span>
               </div>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Cổng thông tin điện tử dành cho khách tham quan Bảo tàng Dân tộc học Việt Nam.
+                {t("Cổng thông tin điện tử dành cho khách tham quan Bảo tàng Dân tộc học Việt Nam.")}
               </p>
             </div>
 
             <div className="space-y-2.5 text-xs sm:text-sm">
-              <div className="font-semibold text-white">Thông tin liên hệ Bảo tàng</div>
+              <div className="font-semibold text-white">{t("Thông tin liên hệ Bảo tàng")}</div>
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
-                <span>{VME_INFO.address}</span>
+                <span>{t(VME_INFO.address)}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-amber-300 shrink-0" aria-hidden="true" />
@@ -423,7 +446,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
             </div>
 
             <div className="space-y-2.5 text-xs sm:text-sm">
-              <div className="font-semibold text-white">Các trang chức năng</div>
+              <div className="font-semibold text-white">{t("Các trang chức năng")}</div>
               <div className="grid grid-cols-2 gap-2">
                 {VISITOR_ROUTES.map((route) => (
                   <button
@@ -432,7 +455,7 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                     onClick={() => navigateToPage(route.id)}
                     className="text-left text-zinc-400 hover:text-white transition-colors cursor-pointer"
                   >
-                    {route.label}
+                    {t(route.label)}
                   </button>
                 ))}
                 <button
@@ -441,15 +464,15 @@ export function MuseumDemoApp({ onOpenAdmin }: MuseumDemoAppProps) {
                   className="inline-flex items-center gap-1.5 text-left text-amber-300 hover:text-amber-200 transition-colors cursor-pointer"
                 >
                   <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Cổng Quản trị</span>
+                  <span>{t("Cổng Quản trị")}</span>
                 </button>
               </div>
             </div>
           </div>
 
           <div className="mt-10 pt-6 pb-12 sm:pb-0 sm:pr-52 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
-            <span>© Bảo tàng Dân tộc học Việt Nam</span>
-            <span>Thông tin tham khảo từ vme.org.vn, covatvietnam.info, petrotimes.vn &amp; notes.vn</span>
+            <span>{t("© Bảo tàng Dân tộc học Việt Nam")}</span>
+            <span>{t("Thông tin tham khảo từ vme.org.vn, covatvietnam.info, petrotimes.vn & notes.vn")}</span>
           </div>
         </div>
       </footer>

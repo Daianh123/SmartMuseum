@@ -1,3 +1,4 @@
+import { useVisitorText } from '../visitorLanguage';
 import { useState } from 'react';
 import { ArrowRight, Compass } from 'lucide-react';
 import { EXHIBITION_SPACES, LANGUAGE_FAMILIES } from '../vmeData';
@@ -8,6 +9,7 @@ interface ExhibitionPageProps {
 }
 
 export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
+  const t = useVisitorText();
   const [activeSpaceId, setActiveSpaceId] = useState<string>(EXHIBITION_SPACES[0].id);
   const activeSpace =
     EXHIBITION_SPACES.find((s) => s.id === activeSpaceId) ?? EXHIBITION_SPACES[0];
@@ -23,28 +25,28 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
               onClick={() => onNavigate('home')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Trang chủ
+              {t("Trang chủ")}
             </button>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#09090B]">Trưng bày</span>
+            <span className="font-semibold text-[#09090B]">{t("Trưng bày")}</span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Không gian Trưng bày Thường xuyên
+                {t("Không gian Trưng bày Thường xuyên")}
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
-                Ba Phân khu Di sản &amp; 5 Ngữ hệ Việt Nam
+                {t("Ba Phân khu Di sản & 5 Ngữ hệ Việt Nam")}
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Khám phá chi tiết từng tầng trưng bày trong Tòa Trống Đồng, Tòa Cánh Diều và 10 công trình dân gian tại Vườn Kiến trúc.
+                {t("Khám phá chi tiết từng tầng trưng bày trong Tòa Trống Đồng, Tòa Cánh Diều và 10 công trình dân gian tại Vườn Kiến trúc.")}
               </p>
             </div>
 
             <div
               role="tablist"
-              aria-label="Chọn khu vực trưng bày"
+              aria-label={t("Chọn khu vực trưng bày")}
               className="inline-flex flex-wrap gap-2 rounded-xl border border-[#E4E4E7] bg-white p-1.5"
             >
               {EXHIBITION_SPACES.map((space) => {
@@ -62,7 +64,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                         : 'text-[#475569] hover:text-[#09090B] hover:bg-[#F4F4F5]'
                     }`}
                   >
-                    {space.name}
+                    {t(space.name)}
                   </button>
                 );
               })}
@@ -79,32 +81,32 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
             <div className="overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] aspect-[4/3]">
               <img
                 src={activeSpace.image}
-                alt={activeSpace.imageAlt}
+                alt={t(activeSpace.imageAlt)}
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
               <span className="font-mono uppercase tracking-wider text-[#78350F]">
-                {activeSpace.code}
+                {t(activeSpace.code)}
               </span>
-              <span>{activeSpace.areaLabel}</span>
+              <span>{t(activeSpace.areaLabel)}</span>
             </div>
           </div>
 
           <div className="lg:col-span-6 space-y-6">
             <div className="space-y-2">
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#09090B]">
-                {activeSpace.name}
+                {t(activeSpace.name)}
               </h2>
-              <p className="text-sm font-medium text-[#78350F]">{activeSpace.subtitle}</p>
+              <p className="text-sm font-medium text-[#78350F]">{t(activeSpace.subtitle)}</p>
               <p className="text-sm sm:text-base text-[#3F3F46] leading-relaxed pt-1">
-                {activeSpace.summary}
+                {t(activeSpace.summary)}
               </p>
             </div>
 
             <div className="space-y-2.5">
               <div className="text-xs font-mono uppercase tracking-wider text-[#475569]">
-                Điểm nhấn tư liệu &amp; trưng bày
+                {t("Điểm nhấn tư liệu & trưng bày")}
               </div>
               <ul className="space-y-2 text-sm text-[#27272A]">
                 {activeSpace.highlights.map((h) => (
@@ -113,7 +115,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                       className="mt-2 h-1.5 w-1.5 rounded-full bg-[#78350F] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{h}</span>
+                    <span>{t(h)}</span>
                   </li>
                 ))}
               </ul>
@@ -121,7 +123,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
 
             <div className="space-y-3 pt-2 border-t border-[#E4E4E7]">
               <div className="text-xs font-mono uppercase tracking-wider text-[#475569]">
-                {activeSpace.zonesTitle}
+                {t(activeSpace.zonesTitle)}
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {activeSpace.zones.map((z) => (
@@ -129,7 +131,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     key={z}
                     className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-xs font-medium text-[#18181B]"
                   >
-                    {z}
+                    {t(z)}
                   </div>
                 ))}
               </div>
@@ -140,7 +142,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     onClick={() => onNavigate('toa-trong-dong')}
                     className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    <span>Khám phá Kiến trúc Tòa Trống Đồng (15 ảnh &amp; Sơ đồ)</span>
+                    <span>{t("Khám phá Kiến trúc Tòa Trống Đồng (15 ảnh & Sơ đồ)")}</span>
                     <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   </button>
                 </div>
@@ -152,7 +154,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     onClick={() => onNavigate('hien-vat-toa-canh-dieu')}
                     className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    <span>Xem 13 ảnh &amp; Hiện vật Tòa Cánh Diều</span>
+                    <span>{t("Xem 13 ảnh & Hiện vật Tòa Cánh Diều")}</span>
                     <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   </button>
                 </div>
@@ -164,7 +166,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     onClick={() => onNavigate('vuon-kien-truc')}
                     className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                   >
-                    <span>Khám phá Vườn Kiến trúc Dân gian (9 ảnh &amp; 10 ngôi nhà)</span>
+                    <span>{t("Khám phá Vườn Kiến trúc Dân gian (9 ảnh & 10 ngôi nhà)")}</span>
                     <ArrowRight className="w-4 h-4 text-amber-300" aria-hidden="true" />
                   </button>
                 </div>
@@ -178,10 +180,10 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Các Nhóm Ngôn ngữ
+                {t("Các Nhóm Ngôn ngữ")}
               </div>
               <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#09090B]">
-                5 Ngữ hệ của 54 Dân tộc Việt Nam
+                {t("5 Ngữ hệ của 54 Dân tộc Việt Nam")}
               </h2>
             </div>
             <button
@@ -189,7 +191,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
               onClick={() => onNavigate('suu-tap')}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#18181B] hover:text-[#78350F] cursor-pointer"
             >
-              Xem Bộ Sưu tập Hiện vật
+              {t("Xem Bộ Sưu tập Hiện vật")}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -207,19 +209,19 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     </span>
                     <Compass className="w-4 h-4 text-[#475569]" aria-hidden="true" />
                   </div>
-                  <h3 className="font-serif text-xl font-semibold text-[#09090B]">{fam.name}</h3>
-                  <div className="text-xs font-semibold text-[#27272A]">{fam.groups}</div>
+                  <h3 className="font-serif text-xl font-semibold text-[#09090B]">{t(fam.name)}</h3>
+                  <div className="text-xs font-semibold text-[#27272A]">{t(fam.groups)}</div>
                   <p className="text-xs text-[#475569] leading-relaxed">
-                    <strong className="text-[#09090B]">Dân tộc tiêu biểu:</strong>{' '}
-                    {fam.representativePeoples}
+                    <strong className="text-[#09090B]">{t("Dân tộc tiêu biểu:")}</strong>{' '}
+                    {t(fam.representativePeoples)}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-[#E4E4E7] space-y-2 text-xs">
                   <div className="text-[#475569]">
-                    <strong className="text-[#09090B]">Phân bố:</strong> {fam.distribution}
+                    <strong className="text-[#09090B]">{t("Phân bố:")}</strong> {t(fam.distribution)}
                   </div>
-                  <div className="text-[#3F3F46] italic">{fam.culturalTrait}</div>
+                  <div className="text-[#3F3F46] italic">{t(fam.culturalTrait)}</div>
                 </div>
               </article>
             ))}
