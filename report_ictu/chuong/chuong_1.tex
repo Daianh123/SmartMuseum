@@ -1,0 +1,82 @@
+\chapter{TỔNG QUAN VỀ ĐỀ TÀI}
+
+\section{Bối cảnh và tính cấp thiết của đề tài}
+Chuyển đổi số trong lĩnh vực văn hóa -- di sản là một định hướng lớn của Việt Nam giai đoạn 2021--2030. Các bảo tàng không còn chỉ là nơi lưu giữ hiện vật mà phải trở thành không gian trải nghiệm tương tác, có khả năng phục vụ khách trong nước và quốc tế bằng nhiều ngôn ngữ, đồng thời bảo đảm an toàn tuyệt đối cho hiện vật. Bảo tàng Dân tộc học Việt Nam (VME) là một trường hợp điển hình: bảo tàng có ba khu trưng bày chính (Tòa Trống Đồng, Tòa Cánh Diều và Vườn Kiến trúc), lưu giữ hơn 15.000 hiện vật của 54 dân tộc thuộc 5 ngữ hệ, và đón lượng khách lớn vào cuối tuần khi có biểu diễn múa rối nước.
+
+Qua khảo sát quy trình vận hành, có thể chỉ ra bốn nhóm vấn đề chính:
+\begin{enumerate}
+  \item \textbf{Giám sát an ninh hiện vật còn thủ công.} Hệ thống camera CCTV chỉ ghi hình; việc phát hiện khách chạm hoặc vượt rào bảo vệ hoàn toàn phụ thuộc vào sự chú ý của nhân viên trực màn hình.
+  \item \textbf{Thiếu công cụ điều tiết luồng khách.} Ban quản lý không có số liệu thời gian thực về mật độ khách tại từng khu, nên khó điều phối thuyết minh viên hoặc phân luồng khi một khu bị quá tải cục bộ.
+  \item \textbf{Đặt vé và soát vé rời rạc.} Khách phải mua vé tại quầy; thông tin đoàn, phí thuyết minh và số lượng khách theo khung giờ không được tổng hợp tập trung.
+  \item \textbf{Thuyết minh một chiều.} Nội dung giới thiệu chủ yếu là bảng chữ tĩnh, chưa hỗ trợ khách đặt câu hỏi tự do bằng văn bản, giọng nói hoặc hình ảnh, càng chưa thể trả lời các câu hỏi cần liên kết nhiều mảnh tri thức (ví dụ: ``những hiện vật nào thuộc ngữ hệ Môn -- Khơ-me?'').
+
+\end{enumerate}
+
+Bốn nhóm vấn đề này liên quan chặt chẽ với nhau. Khi một khu đông khách, nguy cơ hiện vật bị chạm tăng lên, thuyết minh viên phục vụ không xuể và nhân viên an ninh cũng khó bao quát mọi góc. Nếu mỗi vấn đề được giải quyết bằng một phần mềm riêng, dữ liệu bị chia cắt và nhân viên phải theo dõi nhiều màn hình cùng lúc. Vì vậy đề tài hướng tới một hệ thống thống nhất, trong đó số liệu từ camera, đơn đặt vé và kho tri thức được dùng chung giữa các chức năng.
+
+Trong khi đó, các tiến bộ gần đây của học sâu đã mở ra lời giải khả thi với chi phí thấp: các mô hình ước lượng tư thế người gọn nhẹ như YOLOv8n-pose có thể chạy ngay trên trình duyệt qua WebAssembly; các mô hình phân loại ảnh hiện đại như ConvNeXt đạt độ chính xác cao chỉ với vài chục nghìn ảnh nhờ học chuyển giao, và sau khi lượng tử hóa cũng đủ nhỏ để chạy trên trình duyệt; các mô hình ngôn ngữ lớn (LLM), mô hình thị giác -- ngôn ngữ (VLM), nhận dạng tiếng nói Whisper và tổng hợp tiếng nói đã được cung cấp dưới dạng dịch vụ suy luận tại biên (Cloudflare Workers AI). Việc kết hợp các thành phần này vào một hệ thống web thống nhất cho bảo tàng là cần thiết và có tính thời sự.
+
+\section{Lý do chọn đề tài}
+Đề tài \textbf{``Xây dựng hệ thống web tích hợp thông minh hỗ trợ quản lý, đặt vé, giám sát hiện vật và thuyết minh tự động cho bảo tàng''} được lựa chọn vì các lý do sau:
+\begin{itemize}
+  \item \textbf{Tính thực tiễn:} đề tài giải quyết trực tiếp bốn nhóm vấn đề nêu trên cho một bảo tàng cụ thể (VME), với dữ liệu thật về giá vé, giờ mở cửa, không gian trưng bày và 17 hiện vật tiêu biểu.
+  \item \textbf{Tính liên ngành của học máy:} bài toán đòi hỏi phối hợp nhiều nhánh học máy khác nhau --- phân loại ảnh, phát hiện và ước lượng tư thế, ước lượng mật độ, truy xuất thông tin, đồ thị tri thức, mô hình ngôn ngữ và xử lý tiếng nói --- là cơ hội để vận dụng tổng hợp kiến thức chuyên ngành.
+  \item \textbf{Tính khả thi về hạ tầng:} toàn bộ hệ thống có thể triển khai trên nền tảng biên (Cloudflare Pages, Workers, Workers AI, D1) với chi phí vận hành gần như bằng không ở quy mô thử nghiệm, phần suy luận thị giác chạy trực tiếp trên thiết bị người dùng: YOLOv8n-pose trên máy của nhân viên giám sát, ConvNeXt-Tiny trên trình duyệt của du khách.
+  \item \textbf{Tính riêng tư:} xử lý ảnh ngay trên thiết bị giúp hình ảnh camera không phải rời máy giám sát, và ảnh du khách chụp chỉ được gửi lên máy chủ khi mô hình tại chỗ không đủ tự tin.
+\end{itemize}
+
+\section{Mục tiêu nghiên cứu}
+\subsection{Mục tiêu tổng quát}
+Xây dựng một hệ thống web hoàn chỉnh, triển khai thực tế tại \url{https://smartmuseum.pages.dev}, gồm \emph{Cổng du khách} và \emph{Cổng quản trị}, trong đó các kỹ thuật học máy được tích hợp vào năm module chức năng phục vụ quản lý, đặt vé, giám sát hiện vật, phân tích luồng khách và thuyết minh tự động.
+
+\subsection{Mục tiêu cụ thể}
+\begin{enumerate}
+  \item Phát hiện người và 17 khớp xương theo chuẩn COCO bằng YOLOv8n-pose chạy trong Web Worker trên trình duyệt; xác định chính xác bộ phận cơ thể chạm vào vùng bảo vệ hiện vật (ROI) bằng phép kiểm tra điểm -- hình chữ nhật và thuật toán cắt đoạn thẳng Liang--Barsky.
+  \item Theo vết khách qua các khung hình, tính thời gian lưu lại, số khách duy nhất và xây dựng bản đồ nhiệt mật độ bằng ước lượng mật độ hạt nhân Gauss (KDE).
+  \item Kết hợp luật ngưỡng xác định với LLM (Llama-3.3-70B) để phân loại mức cảnh báo và sinh khuyến nghị điều phối cho từng khu vực.
+  \item Huấn luyện mô hình phân loại hiện vật ConvNeXt-Tiny trên 230 cá thể gốm -- kim loại (41.400 ảnh), sau đó tinh chỉnh tăng lớp lên 246 lớp có bổ sung hiện vật VME, xuất sang ONNX lượng tử hóa INT8 và \textbf{triển khai ngay trên trình duyệt}, dùng mô hình thị giác -- ngôn ngữ làm tầng dự phòng cho ảnh mà ConvNeXt không đủ tin cậy.
+  \item Xây dựng trợ lý hỏi đáp đa phương thức (văn bản, giọng nói, hình ảnh) bằng ba ngôn ngữ Việt -- Anh -- Pháp, dựa trên truy xuất TF-IDF, đồ thị tri thức hai bước nhảy (GraphRAG) và LLM có ràng buộc ngữ cảnh, kèm cơ chế chặn câu hỏi ngoài phạm vi và chặn tấn công prompt injection.
+  \item Xây dựng chức năng đặt vé trực tuyến sinh mã QR, lưu trên cơ sở dữ liệu D1 và đồng bộ thông báo về Cổng quản trị.
+  \item Đánh giá định lượng toàn bộ hệ thống bằng bộ kiểm thử tự động 27 kịch bản, so sánh trước và sau tối ưu; đồng thời đánh giá thẳng thắn những giới hạn của số liệu (rò rỉ do khung hình kề nhau, tập kiểm tra VME nhỏ, các đại lượng chưa đo được).
+\end{enumerate}
+
+\section{Đối tượng và phạm vi nghiên cứu}
+\textbf{Đối tượng nghiên cứu:} các mô hình học sâu cho thị giác máy tính (ConvNeXt, YOLOv8-pose), các kỹ thuật học chuyển giao và tinh chỉnh tăng lớp, ước lượng mật độ hạt nhân, truy xuất thông tin TF-IDF, đồ thị tri thức, mô hình ngôn ngữ lớn, mô hình thị giác -- ngôn ngữ, nhận dạng và tổng hợp tiếng nói; nền tảng điện toán biên Cloudflare và thư viện ONNX Runtime Web cho suy luận trên trình duyệt.
+
+\textbf{Phạm vi nghiên cứu:}
+\begin{itemize}
+  \item Dữ liệu tri thức giới hạn ở Bảo tàng Dân tộc học Việt Nam (17 hiện vật tiêu biểu, 3 khu trưng bày, 5 ngữ hệ, 44 câu hỏi thường gặp) và bộ hỏi đáp lịch sử -- văn hóa Việt Nam (1.099 cặp hỏi đáp).
+  \item Giám sát camera được thực nghiệm trên 5 luồng video mô phỏng các khu vực của bảo tàng và ảnh/video do người dùng tải lên; chưa tích hợp trực tiếp với đầu ghi CCTV của bảo tàng.
+  \item YOLOv8n-pose được dùng với trọng số có sẵn trên COCO. Đề tài không có tập video được gán nhãn nên chỉ đo thời gian suy luận và kiểm chứng định tính, không công bố độ chính xác phát hiện người trên dữ liệu bảo tàng.
+  \item Mô hình phân loại ảnh nhận biết 230 cá thể gốm -- kim loại và 16 trong số 17 hiện vật VME (hiện vật còn lại chưa thu thập được ảnh hợp lệ).
+  \item Cổng quản trị ở mức nguyên mẫu trình diễn: đăng nhập bằng tài khoản mẫu, chưa có xác thực và phân quyền ở phía máy chủ.
+  \item Thanh toán trực tuyến không nằm trong phạm vi; hệ thống chỉ ghi nhận đặt chỗ và tính tổng chi phí dự kiến.
+\end{itemize}
+
+\section{Phương pháp nghiên cứu}
+\begin{itemize}
+  \item \textbf{Nghiên cứu tài liệu:} tìm hiểu các công trình về YOLO, ConvNeXt, Whisper, RAG/GraphRAG, thuật toán Liang--Barsky và KDE.
+  \item \textbf{Phân tích -- thiết kế hệ thống:} khảo sát nghiệp vụ bảo tàng, xác định tác nhân, yêu cầu chức năng và phi chức năng, thiết kế kiến trúc nhiều lớp.
+  \item \textbf{Thực nghiệm:} huấn luyện mô hình trên GPU (Kaggle/Colab), đo độ chính xác trên tập kiểm tra tách biệt; kiểm thử hồi quy API bằng kịch bản tự động; kiểm thử giao diện trực tiếp trên trình duyệt.
+  \item \textbf{So sánh -- đánh giá:} đối chiếu kết quả trước và sau tối ưu trên cùng bộ kiểm thử; đo lại các con số quan trọng trên hệ thống đang chạy thật và ghi rõ cỡ mẫu của từng phép đo.
+\end{itemize}
+
+\section{Đóng góp của đề tài}
+\begin{enumerate}
+  \item Một hệ thống web hoàn chỉnh đã triển khai thực tế, tích hợp bảy họ mô hình học máy vào năm module nghiệp vụ.
+  \item Một quy trình huấn luyện phân loại hiện vật có biện pháp \emph{giảm} rò rỉ dữ liệu (chia khối góc quay liên tục, kèm phân tích phần rò rỉ còn lại) và chiến lược tinh chỉnh tăng lớp chống quên (replay + khởi tạo nguyên mẫu + tốc độ học phân tầng).
+  \item Một cơ chế \textbf{nhận diện hiện vật lai hai tầng}: ConvNeXt-Tiny INT8 chạy trên trình duyệt trả kết quả trong khoảng 0,3 giây khi xác suất đạt từ 0,75 trở lên; các ảnh còn lại được chuyển cho mô hình thị giác -- ngôn ngữ. Khi tầng một đủ tin cậy, ảnh của du khách không phải tải lên máy chủ.
+  \item Một thuật toán phát hiện chạm vùng bảo vệ ở mức \emph{khung xương} (thay vì hộp bao), chỉ ra chính xác bộ phận cơ thể vi phạm.
+  \item Một kiến trúc giám sát lai \emph{luật xác định + LLM}, bảo đảm mức cảnh báo luôn tái lập được, còn LLM chỉ đảm nhận phần diễn giải.
+  \item Một bộ kiểm thử tự động 27 kịch bản cho chatbot đa phương thức, nâng tỷ lệ đạt từ 59,3\% lên 100\%.
+\end{enumerate}
+
+\section{Cấu trúc của báo cáo}
+Ngoài phần mở đầu, kết luận và tài liệu tham khảo, báo cáo gồm 5 chương:
+\begin{itemize}
+  \item \textbf{Chương 1 -- Tổng quan về đề tài:} bối cảnh, mục tiêu, phạm vi, phương pháp và đóng góp.
+  \item \textbf{Chương 2 -- Cơ sở lý thuyết và các kỹ thuật học máy:} trình bày nền tảng toán học của từng kỹ thuật được sử dụng.
+  \item \textbf{Chương 3 -- Phân tích và thiết kế hệ thống:} yêu cầu, kiến trúc, cơ sở dữ liệu, API và thiết kế chi tiết năm module cùng các pipeline xử lý.
+  \item \textbf{Chương 4 -- Dữ liệu, huấn luyện, triển khai và thực nghiệm:} mô tả dữ liệu, quá trình huấn luyện mô hình, kết quả kiểm thử và phân tích.
+  \item \textbf{Chương 5 -- Kết luận và hướng phát triển.}
+\end{itemize}

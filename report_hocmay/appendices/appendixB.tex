@@ -1,0 +1,41 @@
+% ==============================================================================
+% PHỤ LỤC B: HƯỚNG DẪN CÀI ĐẶT VÀ VẬN HÀNH
+% ==============================================================================
+
+\chapter{HƯỚNG DẪN CÀI ĐẶT VÀ VẬN HÀNH}
+\label{app:installation}
+
+\section{Yêu cầu hệ thống}
+Phần giao diện cần Node.js và npm; phần máy chủ cục bộ cần Python 3. Các lệnh dưới đây được viết cho PowerShell trên Windows. Môi trường phát triển của đề tài dùng Node.js 22 và Python 3.13. Máy người dùng cuối chỉ cần trình duyệt hỗ trợ WebAssembly SIMD; việc huấn luyện lại mô hình cần GPU, có thể dùng Kaggle hoặc Colab.
+
+\section{Chạy hệ thống trên máy cá nhân}
+Trước hết cần tải mã nguồn và cài các gói phụ thuộc (\cref{lst:install}). Tệp \texttt{requirements.txt} chỉ khai báo các gói cơ bản của máy chủ, nên các gói dùng cho nhận diện ảnh và giọng nói được cài thêm ở lệnh cuối.
+
+\begin{lstlisting}[language={}, caption={Tải mã nguồn và cài gói phụ thuộc}, label={lst:install}]
+git clone https://github.com/Daianh123/SmartMuseum.git
+cd SmartMuseum/frontend
+npm install
+cd ../backend
+pip install -r requirements.txt
+pip install numpy pillow onnxruntime networkx edge-tts faster-whisper
+\end{lstlisting}
+
+Sau đó chạy \texttt{start.ps1} ở thư mục gốc để mở đồng thời hai tiến trình, hoặc chạy riêng từng phần theo \cref{lst:run}. Giao diện có tại \url{http://localhost:5173}, tài liệu API có tại \url{http://127.0.0.1:8000/docs}.
+
+\begin{lstlisting}[language={}, caption={Khởi chạy máy chủ cục bộ và giao diện, mỗi phần trong một cửa sổ lệnh}, label={lst:run}]
+cd backend
+python -m uvicorn main:app --reload --port 8000
+
+cd frontend
+npm run dev
+\end{lstlisting}
+
+\section{Triển khai lên Cloudflare}
+Dự án Cloudflare Pages được nối với kho GitHub nên mỗi lần nhánh \texttt{main} thay đổi, hệ thống tự build và triển khai. Tệp \texttt{wrangler.jsonc} khai báo hai liên kết: \texttt{AI} cho Workers AI và \texttt{DB} cho cơ sở dữ liệu D1. Khi thay mô hình ConvNeXt, cần chạy lại kịch bản \texttt{ml/export\_convnext\_web.py} để chia tệp và cập nhật \texttt{manifest.json}.
+
+\section{Chạy lại bộ kiểm thử}
+Bộ 27 lượt kiểm thử gửi yêu cầu tới địa chỉ được chỉ định và ghi kết quả ra tệp JSON (\cref{lst:eval}).
+
+\begin{lstlisting}[language={}, caption={Chạy bộ kiểm thử hội thoại}, label={lst:eval}]
+python tests/eval/run_eval_suite.py --base-url https://smartmuseum.pages.dev --out ket_qua.json
+\end{lstlisting}

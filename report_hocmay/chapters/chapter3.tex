@@ -1,0 +1,307 @@
+% ==============================================================================
+% CHƯƠNG 3: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+% ==============================================================================
+
+\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+\label{chap:thietke}
+
+\section{Phân tích yêu cầu}
+Yêu cầu của hệ thống được suy ra từ bốn nhóm vấn đề ở \cref{chap:tongquan}. Mỗi vấn đề được gắn với một tác nhân chịu ảnh hưởng và một module xử lý: giám sát an ninh (Module 1), đặt vé (Module 2), điều tiết luồng khách (Module 3), số hóa tri thức (Module 4) và thuyết minh tự động (Module 5).
+
+\subsection{Tác nhân của hệ thống}
+
+\textbf{Du khách:} xem thông tin tham quan, tra cứu hiện vật, khám phá đồ thị tri thức, đặt vé, hỏi đáp với trợ lý bằng văn bản, giọng nói hoặc ảnh chụp.
+
+\textbf{Nhân viên quản trị / giám sát:} đăng nhập Cổng quản trị, theo dõi 5 luồng camera, chỉnh vùng bảo vệ, xem bản đồ nhiệt, tiếp nhận cảnh báo, xử lý đơn đặt vé.
+
+\textbf{Dịch vụ AI tại biên (tác nhân phụ):} các mô hình trên Workers AI được Worker gọi để sinh câu trả lời, nhận diện ảnh dự phòng, nhận dạng và tổng hợp tiếng nói.
+
+\subsection{Yêu cầu chức năng}
+\cref{tab:func-req} tóm tắt yêu cầu chức năng của năm module.
+\begin{table}[!htbp]
+\caption{Yêu cầu chức năng theo module}
+\label{tab:func-req}
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{9.6cm}}
+\toprule
+\textbf{Mã} & \textbf{Module} & \textbf{Yêu cầu} \\
+\midrule
+F1 & Thị giác \& an ninh & Phát hiện người và 17 khớp xương trên 5 camera và webcam; cho phép kéo/thay đổi kích thước ROI bằng 8 tay nắm; cảnh báo và tô đỏ bộ phận chạm ROI. \\
+F2 & Đặt vé \& QR & Chọn ngày, khung giờ, loại vé (5 hạng), số lượng, thuyết minh viên; tính tổng tiền; sinh mã \texttt{VME-yyyymmdd-slot-xxxx} và mã QR; đồng bộ đơn về Cổng quản trị kèm chuông thông báo. \\
+F3 & Luồng khách \& cảnh báo & Đếm khách, theo vết, thời gian lưu lại, bản đồ nhiệt KDE; tổng hợp số liệu mọi camera và gọi trợ lý LLM giám sát; trung tâm thông báo có tạm ẩn 5 phút theo khu. \\
+F4 & Tri thức \& số hóa & Trang hiện vật, sưu tập, cổ vật, Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc; đồ thị tri thức tương tác và hỏi đáp GraphRAG. \\
+F5 & Trợ lý đa phương thức & Hỏi đáp 3 ngôn ngữ (VI/EN/FR), nhớ ngữ cảnh nhiều lượt, nhận câu hỏi bằng giọng nói, đọc câu trả lời, tra cứu hiện vật bằng ảnh (nhận diện tại trình duyệt, có tầng dự phòng trên máy chủ); từ chối câu hỏi ngoài phạm vi và câu hỏi khai thác thông tin nội bộ. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ba tình huống sử dụng tiêu biểu cho thấy các module phối hợp với nhau:
+\begin{enumerate}
+  \item \textbf{Khách tra cứu hiện vật.} Khách chụp ảnh một bức tranh trong phòng trưng bày. Trình duyệt nhận diện ảnh, hiển thị tên, dân tộc, vị trí trưng bày; khách bấm ``Hỏi Trợ lý về cổ vật này'' để hỏi tiếp bằng giọng nói, hoặc ``Xem trên Đồ thị Tri thức'' để xem các hiện vật liên quan.
+  \item \textbf{Trưởng đoàn đặt vé.} Trưởng đoàn hỏi trợ lý chi phí cho 15 người lớn kèm thuyết minh tiếng Anh, nhận con số 900.000~đ, sau đó sang trang đặt vé, chọn ngày và khung giờ rồi nhận mã QR. Đơn xuất hiện trên chuông thông báo của Cổng quản trị trong vài giây.
+  \item \textbf{Nhân viên xử lý cảnh báo.} Một khách vươn tay qua vùng bảo vệ. Camera tô đỏ đoạn xương vi phạm, trung tâm thông báo hiện cảnh báo mức khẩn kèm hành động đề xuất. Nhân viên nhắc nhở qua loa rồi bấm ``Đã tiếp nhận'' để khu vực này không báo lại trong 5 phút.
+\end{enumerate}
+
+\subsection{Yêu cầu phi chức năng}
+
+\textbf{Hiệu năng:} suy luận YOLO không chặn luồng giao diện; câu hỏi văn bản phản hồi trung bình dưới 3 giây; câu hỏi ngoài phạm vi bị từ chối dưới 300 ms; nhận diện ảnh tại trình duyệt dưới 1 giây sau khi mô hình đã tải.
+
+\textbf{Chi phí và triển khai:} chạy hoàn toàn trên hạ tầng serverless; mỗi tệp tĩnh không vượt giới hạn 25 MiB của Cloudflare Pages; mô hình lớn chỉ được tải khi người dùng thực sự cần.
+
+\textbf{Tin cậy:} mọi lời gọi LLM đều có phương án dự phòng xác định; mức cảnh báo an ninh không phụ thuộc vào LLM; nếu mô hình trên trình duyệt lỗi hoặc quá 10 giây, ảnh được tự động chuyển sang tầng dự phòng.
+
+\textbf{An toàn:} không tiết lộ thông tin quản trị; không bịa dữ kiện; giao diện du khách không hiển thị thuật ngữ kỹ thuật.
+
+\textbf{Riêng tư:} khung hình camera được xử lý ngay trên trình duyệt của nhân viên, Worker chỉ nhận số liệu tổng hợp (không nhận ảnh). Ảnh du khách tra cứu chỉ được tải lên khi ConvNeXt trên trình duyệt có xác suất dưới 0,75 hoặc không chạy được.
+
+\section{Kiến trúc tổng thể}
+Hệ thống được tổ chức thành bốn tầng (\cref{fig:arch}):
+\begin{enumerate}
+  \item \textbf{Tầng trình duyệt:} ứng dụng React một trang; hai Web Worker chạy bằng ONNX Runtime Web --- một cho YOLOv8n-pose ở Cổng quản trị, một cho ConvNeXt-Tiny INT8 ở trang tra cứu ảnh và trợ lý hội thoại; bộ phân tích luồng khách (theo vết, KDE, Liang--Barsky) chạy trên luồng chính.
+  \item \textbf{Tầng API tại biên:} một Cloudflare Worker duy nhất (\texttt{frontend/worker/index.ts}) được gắn vào Pages Functions qua tuyến \texttt{/api/[[path]]}, chứa toàn bộ logic truy xuất, chấm điểm, luật và gọi mô hình.
+  \item \textbf{Tầng mô hình:} Workers AI cung cấp LLM, VLM (dự phòng cho nhận diện ảnh), STT và TTS qua binding \texttt{AI}.
+  \item \textbf{Tầng dữ liệu:} cơ sở tri thức JSON đóng gói cùng Worker (\texttt{vmeKnowledge.json}, \texttt{vimuseumQa.json}) và cơ sở dữ liệu D1 cho đơn đặt vé.
+\end{enumerate}
+
+Song song, thư mục \texttt{backend/} chứa một nguyên mẫu FastAPI chạy cục bộ (GraphRAG trên đồ thị mở rộng 1.372 nút, phân loại ảnh bằng ConvNeXt ONNX INT8, faster-whisper, edge-tts); giao diện tự chuyển sang backend này khi chạy ở \texttt{localhost}. Backend cục bộ tự chạy ConvNeXt trên máy chủ nên cần nhận ảnh gốc; giao diện kiểm tra địa chỉ API để quyết định gửi ảnh hay chỉ gửi kết quả dự đoán.
+
+Nguyên tắc phân chia công việc giữa các tầng là: \emph{việc gì chạy được trên thiết bị người dùng thì không đưa lên máy chủ, việc gì tính được bằng luật thì không giao cho LLM}. Cách chia này có ba lợi ích. Thứ nhất, chi phí máy chủ hầu như không tăng theo số camera hay số ảnh nhận diện tại chỗ. Thứ hai, dữ liệu nhạy cảm ít phải truyền qua mạng. Thứ ba, khi dịch vụ AI bên ngoài gián đoạn, phần giám sát và nhận diện tại chỗ vẫn hoạt động, còn các chức năng dùng LLM chuyển sang câu trả lời dự phòng dựng từ kho tri thức. Điểm yếu là tốc độ phụ thuộc vào cấu hình máy người dùng, và lần đầu sử dụng phải tải mô hình.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.9cm, text width=3.4cm},
+  lay/.style={draw, dashed, rounded corners=4pt, inner sep=6pt},
+  >=stealth]
+  \node[box] (spa) at (0,0) {SPA React\\Cổng du khách \& quản trị};
+  \node[box] (ww) at (5.4,0) {Web Worker (WASM)\\YOLOv8n-pose};
+  \node[box] (cn) at (0,2.1) {Web Worker (WASM)\\ConvNeXt-Tiny INT8};
+  \node[box] (an) at (10.8,0) {Phân tích luồng khách\\Tracker, KDE, Liang--Barsky};
+  \node[box] (wk) at (5.4,-2.4) {Cloudflare Worker\\13 endpoint \texttt{/api/*}};
+  \node[box] (llm) at (0,-4.8) {Llama-3.3-70B\\(hỏi đáp, giám sát)};
+  \node[box] (vlm) at (5.4,-4.8) {Llama-4-Scout\\(ảnh khó, dự phòng)};
+  \node[box] (sp) at (10.8,-4.8) {Whisper / Aura-1\\(STT / TTS)};
+  \node[box] (kb) at (0,-2.4) {Tri thức JSON\\FAQ, 1.099 QA, đồ thị};
+  \node[box] (d1) at (10.8,-2.4) {Cloudflare D1\\\texttt{ticket\_bookings}};
+  \draw[<->] (spa) -- (ww);
+  \draw[<->] (spa) -- node[right,font=\scriptsize]{ảnh / top-5} (cn);
+  \draw[->] (ww) -- node[above=1pt,font=\scriptsize]{khung xương} (an);
+  \draw[<->] (spa) -- node[left=6pt,font=\scriptsize,pos=0.55]{HTTPS JSON} (wk);
+  \draw[->] (an) -- node[right=6pt,font=\scriptsize,pos=0.55]{số liệu} (wk);
+  \draw[<->] (wk) -- (kb);
+  \draw[<->] (wk) -- (d1);
+  \draw[<->] (wk) -- (llm);
+  \draw[<->] (wk) -- (vlm);
+  \draw[<->] (wk) -- (sp);
+  \node[lay, fit=(cn)(spa)(ww)(an), label={[font=\scriptsize]above:Tầng trình duyệt}] {};
+  \node[lay, fit=(llm)(vlm)(sp), label={[font=\scriptsize]below:Tầng mô hình -- Workers AI}] {};
+\end{tikzpicture}
+\caption{Kiến trúc tổng thể của hệ thống SmartMuseum}
+\label{fig:arch}
+\end{figure}
+
+\section{Thiết kế API}
+Mọi API dùng chung tiền tố \texttt{/api}, trao đổi dữ liệu bằng JSON; các endpoint nhận tệp (ảnh, âm thanh) dùng thêm \texttt{multipart/form-data}. \cref{tab:api} liệt kê các endpoint.
+\begin{table}[!htbp]
+\caption{Danh mục API của Cloudflare Worker}
+\label{tab:api}
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{7.8cm}}
+\toprule
+\textbf{Phương thức} & \textbf{Đường dẫn} & \textbf{Chức năng} \\
+\midrule
+GET & \texttt{/api/health} & Kiểm tra trạng thái dịch vụ \\
+GET & \texttt{/api/vision/status} & Trạng thái mô hình nhận diện và số lớp (có cache 300 s) \\
+POST & \texttt{/api/vision/classify} & Nhận kết quả top-5 của trình duyệt (\texttt{local\_predictions}) hoặc tệp ảnh (gọi VLM); trả về ứng viên và bậc tin cậy \\
+GET & \texttt{/api/graph} & Trả về đồ thị tri thức (nút, cạnh) cho trang đồ thị \\
+POST & \texttt{/api/graphrag/query} & Hỏi đáp trên đồ thị, trả về câu trả lời và các bộ ba đã duyệt \\
+POST & \texttt{/api/chat/multimodal} & Trợ lý đa phương thức (văn bản, ảnh hoặc \texttt{local\_predictions}, lịch sử hội thoại) \\
+POST & \texttt{/api/chat/stt} & Nhận dạng tiếng nói (Whisper, VAD) \\
+POST & \texttt{/api/chat/tts} & Tổng hợp tiếng nói (Aura-1 cho EN; trả 204 cho VI/FR) \\
+POST & \texttt{/api/admin/camera-monitor} & Phân tích số liệu camera và sinh cảnh báo \\
+GET / POST & \texttt{/api/tickets} & Liệt kê / tạo đơn đặt vé \\
+POST & \texttt{/api/tickets/mark-read} & Đánh dấu đơn đã xem \\
+PATCH & \texttt{/api/tickets/:code} & Cập nhật trạng thái đơn (ví dụ: đã check-in) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Hai kiểu yêu cầu của \texttt{/api/vision/classify}.} Khi ConvNeXt trên trình duyệt đủ tin cậy, yêu cầu chỉ gồm một đoạn JSON vài trăm byte:
+\begin{quote}\small
+\texttt{\{"local\_predictions": [\{"class\_id": "vme\_tranh\_dong\_ho", "prob": 0.92\}, ...],}\\
+\texttt{ "inference\_ms": 330\}}
+\end{quote}
+Ngược lại, yêu cầu mang tệp ảnh đã nén. Hai nhánh trả về cùng một cấu trúc: \texttt{model\_name}, \texttt{inference\_ms}, \texttt{confidence\_tier}, \texttt{top1\_prediction}, \texttt{top\_predictions}, \texttt{similar\_suggestions}; nhờ đó giao diện không cần biết kết quả đến từ mô hình nào.
+
+\textbf{Xử lý lỗi.} Worker trả 400 khi thiếu trường bắt buộc hoặc JSON hỏng, 502 khi dịch vụ nhận dạng tiếng nói lỗi, 204 khi máy chủ không có giọng đọc cho ngôn ngữ yêu cầu. Lỗi từ LLM và VLM được bắt tại chỗ và thay bằng câu trả lời dự phòng, nên người dùng không thấy thông báo lỗi kỹ thuật.
+
+\section{Thiết kế cơ sở dữ liệu và cơ sở tri thức}
+
+\subsection{Bảng đặt vé trên D1}
+Bảng \texttt{ticket\_bookings} được tạo tự động khi Worker nhận yêu cầu đầu tiên (\texttt{CREATE TABLE IF NOT EXISTS}). Mọi câu lệnh đều truyền tham số qua \texttt{bind}, không ghép chuỗi, nhằm tránh lỗi chèn mã SQL. Lược đồ bảng được trình bày ở \cref{tab:d1}.
+\begin{table}[!htbp]
+\caption{Lược đồ bảng \texttt{ticket\_bookings}}
+\label{tab:d1}
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{8.0cm}}
+\toprule
+\textbf{Cột} & \textbf{Kiểu} & \textbf{Ý nghĩa} \\
+\midrule
+\texttt{code} & TEXT (khóa chính) & Mã vé \texttt{VME-yyyymmdd-slot-xxxx}, cũng là nội dung mã QR \\
+\texttt{visitor\_name, phone, email} & TEXT & Thông tin người đặt \\
+\texttt{visit\_date, time\_slot} & TEXT & Ngày và khung giờ tham quan \\
+\texttt{tier\_label, quantity} & TEXT, INTEGER & Hạng vé và số lượng \\
+\texttt{total\_amount\_vnd} & INTEGER & Tổng tiền (vé + thuyết minh) \\
+\texttt{guide\_lang, has\_guide} & TEXT, INTEGER & Ngôn ngữ thuyết minh (\texttt{none/vi/foreign}) \\
+\texttt{status} & TEXT & Mặc định ``Chờ check-in'' \\
+\texttt{is\_read, created\_at} & INTEGER, TEXT & Trạng thái đã xem trên chuông thông báo; thời điểm đặt \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Đơn đặt vé có vòng đời đơn giản: tạo mới với trạng thái ``Chờ check-in'' và \texttt{is\_read = 0}; chuyển \texttt{is\_read = 1} khi nhân viên mở chuông thông báo; đổi trạng thái khi khách vào cổng. Mã vé vừa là khóa chính vừa là nội dung QR nên soát vé chỉ cần một phép tra cứu; nếu mã trùng, Worker sinh lại bốn ký tự cuối.
+
+\subsection{Cơ sở tri thức}
+Trợ lý và đồ thị dùng năm nguồn tri thức (\cref{tab:kb}).
+\begin{table}[!htbp]
+\caption{Các nguồn tri thức của trợ lý}
+\label{tab:kb}
+\centering
+\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{10.2cm}}
+\toprule
+\textbf{Nguồn} & \textbf{Nội dung} \\
+\midrule
+\texttt{vmeKnowledge.json} & Hồ sơ bảo tàng, 5 hạng vé, phí thuyết minh (200.000~đ tiếng Việt, 300.000~đ ngoại ngữ, tối đa 30 khách/thuyết minh viên), 3 không gian trưng bày, 5 ngữ hệ, 17 hiện vật, 6 siêu lớp gốm -- kim loại, 44 câu hỏi thường gặp, hướng dẫn sử dụng website, 4 lộ trình tham quan, 89 cạnh tri thức, 68 bí danh chống lỗi nhận dạng giọng nói. \\
+\texttt{vimuseumQa.json} & 1.099 cặp hỏi đáp lịch sử -- văn hóa (400 hiện vật, 300 nhân vật, 149 sự kiện, 250 câu ngoài phạm vi) kèm đồ thị lõi 28 nút -- 38 cạnh về Bảo vật quốc gia. \\
+Đồ thị biên (\texttt{/api/graph}) & Đồ thị 58 nút, 67 cạnh dựng trong Worker từ 3 khu trưng bày, 5 ngữ hệ, 17 hiện vật VME, hiện vật Tòa Cánh Diều và các thực thể liên quan; trang đồ thị hiển thị 71 thực thể và 139 quan hệ. \\
+\texttt{extended\_kg.json} (backend) & Đồ thị mở rộng 1.372 nút (602 hiện vật, 446 nhân vật, 154 phòng trưng bày, 123 sự kiện, 38 chất liệu, 9 triều đại) và 1.703 cạnh, kèm chỉ mục 676 câu hỏi. \\
+\texttt{knowledge\_base/} & Pipeline sinh 318 đoạn tri thức (\texttt{rag\_chunks.jsonl}) và đồ thị 50 nút -- 89 cạnh. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Mỗi hiện vật trong \texttt{vmeKnowledge.json} có mã định danh, tên, dân tộc, ngữ hệ, chất liệu, vị trí trưng bày, mô tả đầy đủ và tóm tắt bằng ba ngôn ngữ, từ khóa tiếng Anh -- Pháp và trường \texttt{vision\_class\_id}. Trường cuối nối kho tri thức với mô hình thị giác: khi ConvNeXt trả về lớp \texttt{vme\_tranh\_dong\_ho}, Worker tra ngược ra hồ sơ hiện vật \texttt{tranh-dong-ho} để lấy nội dung thuyết minh. Hiện vật ``Lồng đựng gà xin dâu của người Pà Thẻn'' không có lớp tương ứng do thiếu ảnh, nên chỉ tra cứu được bằng văn bản hoặc giọng nói.
+
+Hai kho tri thức được dùng theo thứ tự ưu tiên: kho VME trước, bộ hỏi đáp 1.099 câu chỉ dùng khi kho VME không có dữ kiện. Thứ tự này tránh để kiến thức lịch sử chung lấn át thông tin chính thức của bảo tàng, chẳng hạn vị trí trưng bày.
+
+\section{Thiết kế chi tiết các module}
+
+\subsection{Module 1 -- Thị giác máy tính và an ninh hiện vật}
+\textbf{Luồng xử lý mỗi khung hình:}
+\begin{enumerate}
+  \item Luồng chính lấy khung hình từ thẻ \texttt{<video>}/ảnh, vẽ lên canvas, chuyển \texttt{ImageData} sang Web Worker (một Worker dùng chung cho 5 camera).
+  \item Worker letterbox về $416\times416$, chuẩn hóa về $[0,1]$, chạy phiên ONNX (\texttt{wasm}, 1 luồng, tối ưu đồ thị mức \texttt{all}), giải mã tensor $[1,56,3549]$, lọc ngưỡng và NMS 0,45, trả về danh sách người kèm 17 khớp.
+  \item (Tùy chọn) SAHI hai lát cho khung hình ngang, gộp lại bằng NMS.
+  \item Luồng chính tính điểm neo sàn, cập nhật bộ theo vết, bản đồ nhiệt, và kiểm tra chạm ROI cho từng người (khớp trong ROI hoặc đoạn xương cắt ROI theo Liang--Barsky).
+  \item Vẽ khung xương, ROI (xanh/đỏ), nhãn bộ phận vi phạm; cập nhật số liệu cho Module 3.
+\end{enumerate}
+
+ROI mặc định là $(0{,}32;\ 0{,}56) - (0{,}68;\ 0{,}94)$ (tọa độ chuẩn hóa) và có thể kéo thả, thay đổi kích thước bằng 8 tay nắm trên trình soạn ROI. Cấu hình ROI của từng camera được lưu trong \texttt{localStorage} nên giữ nguyên sau khi tải lại trang.
+
+\textbf{Dùng chung một phiên suy luận.} Nếu mỗi camera mở một phiên ONNX riêng, trình duyệt phải giữ năm bản mô hình trong bộ nhớ và các phiên tranh nhau CPU. Hệ thống tạo đúng một Web Worker; các yêu cầu được nối vào một hàng đợi, yêu cầu sau chỉ gửi đi khi yêu cầu trước đã xong. Mảng điểm ảnh được \emph{chuyển quyền sở hữu} sang Worker thay vì sao chép, tránh nhân đôi khoảng 2 MB dữ liệu cho mỗi khung hình ($3\times416\times416$ số thực 4 byte). Nếu Worker gặp sự cố, mọi yêu cầu đang chờ được báo lỗi và phiên mới được tạo ở lần gọi sau.
+
+\textbf{Điều kiện báo động.} Một khách chỉ bị tính là chạm ROI khi có khớp với độ tin cậy từ $0{,}28$ trở lên nằm trong ROI, hoặc đoạn xương nối hai khớp như vậy cắt ROI. Khớp bị che khuất có độ tin cậy thấp nên không gây báo động sai, nhưng cũng có nghĩa là bàn tay bị che hoàn toàn sẽ không được phát hiện. Ngoài ra, phép kiểm tra được thực hiện trên mặt phẳng ảnh: một khách đứng \emph{phía trước} hiện vật theo hướng nhìn của camera có thể chồng lên ROI dù không hề chạm. Vì vậy góc đặt camera và vị trí ROI cần được chọn sao cho đường tới hiện vật ít bị che, ưu tiên góc nhìn từ trên xuống hoặc từ bên cạnh.
+
+\subsection{Module 2 -- Đặt vé trực tuyến và mã QR}
+Tổng tiền được tính $T = n \cdot p_{\text{hạng}} + g$, với $p$ thuộc $\{40.000;\ 20.000;\ 10.000;\ 20.000;\ 0\}$~đ cho người lớn, sinh viên, học sinh, đối tượng giảm 50\% và miễn vé; $g$ là phí thuyết minh (200.000~đ hoặc 300.000~đ). Đơn được ghi vào D1 qua \texttt{POST /api/tickets}, đồng thời lưu bản sao \texttt{localStorage} để dùng khi mất mạng. Cổng quản trị đồng bộ đơn mỗi 5 giây và lắng nghe sự kiện \texttt{storage}; chuông thông báo hiển thị số đơn chưa đọc. Khi tạo đơn, Worker kiểm tra các trường bắt buộc (họ tên, ngày, khung giờ, hạng vé) và giới hạn số lượng trong khoảng 1--30 khách mỗi đơn, tương ứng quy định tối đa 30 khách cho một thuyết minh viên.
+
+Ở phiên bản hiện tại, tổng tiền được tính ở giao diện rồi gửi kèm đơn; Worker chưa tính lại từ hạng vé và số lượng. Vì hệ thống chưa thu tiền trực tuyến nên điều này chưa gây thiệt hại, nhưng bắt buộc phải bổ sung trước khi tích hợp thanh toán.
+
+Trong trợ lý hội thoại, câu hỏi kiểu ``đoàn 15 người lớn thuê thuyết minh tiếng Anh hết bao nhiêu?'' được xử lý bằng hàm \texttt{computeTicketEstimate}: nhận diện số khách và hạng vé bằng biểu thức chính quy (có tham chiếu 4 lượt hội thoại gần nhất), số thuyết minh viên $\lceil n/30 \rceil$, rồi trả kết quả ngay, không qua LLM. Ví dụ, đoàn 45 sinh viên thuê thuyết minh tiếng Anh cần $\lceil 45/30\rceil = 2$ thuyết minh viên, tổng chi phí là $45\times20.000 + 2\times300.000 = 1.500.000$~đ.
+
+\subsection{Module 3 -- Phân tích luồng khách và trợ lý LLM giám sát}
+Mỗi camera gửi một bản ghi số liệu: mã camera/khu, số khách hiện tại, sức chứa, tỷ lệ lấp đầy, số thuyết minh viên, thời gian lưu lại trung bình, cờ YOLO trực tiếp, số lần chạm ROI và các điểm nóng (tối đa 12 camera mỗi lần). Endpoint \texttt{/api/admin/camera-monitor}:
+\begin{enumerate}
+  \item áp luật ngưỡng (\cref{sec:hybrid}) để gán mức cho từng khu;
+  \item sắp các cảnh báo khẩn theo số lần chạm ROI rồi theo tỷ lệ lấp đầy, gợi ý khu vắng nhất để phân luồng;
+  \item gửi bản tóm tắt cho Llama-3.3-70B ($T = 0{,}2$, tối đa 900 token, lời nhắc buộc trả JSON) để viết tiêu đề, phân tích và hành động đề xuất;
+  \item hợp nhất kết quả theo từng mã camera: chỉ ba trường tiêu đề, phân tích và hành động được lấy từ LLM; mức cảnh báo, số khách và tỷ lệ lấp đầy luôn lấy từ luật và số liệu gốc.
+\end{enumerate}
+
+Phía giao diện, trợ lý giám sát quét tự động định kỳ và có nút ``Quét LLM ngay''; cảnh báo hiển thị trong trung tâm thông báo trên thanh tiêu đề (không bật popup che màn hình), phát chuông chỉ với khu mới; nhân viên có thể ``Đã tiếp nhận'' để tạm ẩn khu đó 5 phút (lưu trong \texttt{localStorage}).
+
+Thiết kế ``tạm ẩn theo khu'' nhằm chống mệt mỏi cảnh báo: nếu cùng một khu báo liên tục, nhân viên sẽ dần bỏ qua mọi thông báo. Tạm ẩn chỉ áp dụng cho khu đã được tiếp nhận; các khu khác vẫn báo bình thường, và sau 5 phút khu đó được báo lại nếu tình trạng chưa được giải quyết.
+
+\subsection{Module 4 -- Đồ thị tri thức và số hóa di sản}
+Trang đồ thị tri thức tải \texttt{GET /api/graph}, hiển thị nút theo loại và vị trí cố định; khi người dùng hỏi, \texttt{POST /api/graphrag/query} trả về câu trả lời cùng danh sách nút hạt giống, nút đã duyệt và cạnh đã đi qua để tô sáng trên đồ thị, giúp người dùng kiểm chứng nguồn. Các trang số hóa (Sưu tập, Cổ vật, Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc, chi tiết hiện vật) được tải lười theo tuyến.
+
+Trang đồ thị còn cho phép tìm thực thể có dấu hoặc không dấu, lọc theo loại (hiện vật, dân tộc -- triều đại, nhân vật, sự kiện, chất liệu, không gian trưng bày) và tìm đường nối giữa hai thực thể bất kỳ. Từ trang chi tiết hiện vật, nút ``Xem trên Đồ thị Tri thức'' mở thẳng đồ thị tại đúng nút qua địa chỉ \texttt{\#/knowledge-graph?node=<mã>}.
+
+\subsection{Module 5 -- Trợ lý đa phương thức}\label{sec:module5}
+\textbf{Pipeline văn bản} (\texttt{/api/chat/multimodal}):
+\begin{enumerate}
+  \item \textbf{Chặn bảo mật:} nếu câu hỏi khớp mẫu prompt injection $\Rightarrow$ từ chối (\texttt{security\_guard}).
+  \item \textbf{Chấm điểm hiện vật:} bí danh nhận dạng giọng nói $+25$, hiện vật đính kèm $+100$, tên $+30$, mã hiện vật $+30$, từ khóa EN/FR $+10$, trùng từ ($\ge 2$ từ) $+4$/từ.
+  \item \textbf{Giải quyết đồng tham chiếu:} nếu không thấy hiện vật nào nhưng câu hỏi chứa ``nó'', ``ở đâu'', ``chất liệu''\ldots, lấy hiện vật được nhắc gần nhất (\texttt{active\_artifact\_id}) trong lịch sử hội thoại.
+  \item \textbf{Chấm điểm FAQ:} cụm thẻ nhiều từ $+14$, một từ $+7$, token $+2$, ngưỡng $6$.
+  \item \textbf{Dựng ngữ cảnh có căn cứ} theo ý định: \texttt{artifact\_detail}, \texttt{ethnic\_query}, \texttt{language\_family\_query}, \texttt{faq}, \texttt{ticket\_calculation}, \texttt{general}.
+  \item \textbf{Chặn ngoài phạm vi:} nếu không có thuật ngữ bảo tàng và truy xuất TF-IDF trên 1.099 QA cho lớp \texttt{oos} với điểm $\ge 0{,}35$ $\Rightarrow$ từ chối lịch sự.
+  \item \textbf{Dự phòng tri thức mở rộng:} nếu kho VME không có dữ kiện, truy xuất TF-IDF trên 1.099 QA và đồ thị lõi.
+  \item \textbf{Sinh câu trả lời:} Llama-3.3-70B ($T = 0{,}25$, 450 token), trả lời đủ mọi ý trong câu hỏi, đúng ngôn ngữ người dùng; trả kèm thẻ hiện vật liên quan và câu hỏi gợi ý.
+\end{enumerate}
+
+\textbf{Pipeline ảnh} dùng chung cho trang tra cứu (\texttt{/api/vision/classify}) và ảnh gửi trong hội thoại (\texttt{/api/chat/multimodal}), hiện thực \cref{eq:cascade} theo sơ đồ ở \cref{fig:cascade}.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  b/.style={draw, rounded corners=2pt, align=center, font=\footnotesize, minimum height=0.95cm, text width=3.5cm},
+  d/.style={draw, rounded corners=12pt, align=center, font=\footnotesize, text width=2.9cm, minimum height=1.1cm, fill=yellow!12},
+  lay/.style={draw, dashed, rounded corners=4pt, inner sep=6pt}, >=stealth]
+  \node[b] (img) at (0,0) {Ảnh du khách chụp\\hoặc tải lên};
+  \node[b] (cnn) at (5,0) {ConvNeXt-Tiny INT8\\246 lớp (Web Worker)};
+  \node[d] (dec) at (10,0) {$\hat{p} \ge 0{,}75$ ?};
+  \node[b] (json) at (3,-2.5) {Gửi JSON top-5\\(không gửi ảnh)};
+  \node[b] (comp) at (10,-2.5) {Nén ảnh $\le 768$ px\\JPEG, chất lượng 0,82};
+  \node[b] (map) at (3,-5.1) {Ánh xạ lớp $\to$ hiện vật,\\gộp siêu lớp gốm};
+  \node[b] (vlm) at (10,-5.1) {Llama-4-Scout\\30 mã lớp cho phép};
+  \node[b, text width=8.6cm] (fin) at (6.5,-7.4) {Hậu xử lý chung: bỏ trùng, chuẩn hóa tổng, gán bậc tin cậy\\$\ge 0{,}90$ cao \; $> 0{,}50$ gợi ý tương tự \; còn lại thấp};
+  \draw[->] (img) -- (cnn);
+  \draw[->] (cnn) -- (dec);
+  \draw[->] (dec) -- node[above,sloped,font=\scriptsize]{đúng} (json);
+  \draw[->] (dec) -- node[right,font=\scriptsize,align=left]{sai, lỗi hoặc\\quá 10 giây} (comp);
+  \draw[->] (json) -- (map);
+  \draw[->] (comp) -- (vlm);
+  \draw[->] (map) -- (fin);
+  \draw[->] (vlm) -- (fin);
+  \node[lay, fit=(img)(cnn)(dec)(json)(comp), label={[font=\scriptsize]above:Trình duyệt}] {};
+  \node[lay, fit=(map)(vlm)(fin), label={[font=\scriptsize]below:Cloudflare Worker và Workers AI}] {};
+\end{tikzpicture}
+\caption{Quy trình nhận diện ảnh hai tầng: ConvNeXt trên trình duyệt, VLM dự phòng}
+\label{fig:cascade}
+\end{figure}
+
+\emph{Tầng một -- trên trình duyệt.} Tệp mô hình 32,4 MiB được chia thành hai phần 20,0 MiB và 12,4 MiB. Web Worker tải tệp \texttt{manifest.json} (danh sách phần, tổng số byte, phiên bản băm, 246 tên lớp, tham số tiền xử lý), tải song song các phần, ghép lại, kiểm tra tổng số byte rồi mới tạo phiên suy luận. Phiên bản băm được gắn vào địa chỉ tải nên các phần nằm trong bộ nhớ đệm của trình duyệt cho tới khi mô hình thay đổi. Mô hình chỉ được tải khi người dùng mở trang tra cứu ảnh hoặc đính kèm ảnh trong hội thoại; khách chỉ xem thông tin không phải tải 34 MB này.
+
+\emph{Tầng hai -- trên máy chủ.} Ảnh được nén về cạnh dài tối đa 768 px rồi gửi cho Llama-4-Scout ($T = 0{,}1$, tối đa 260 token) cùng danh sách 30 mã cho phép: 17 hiện vật VME, 7 lớp mở rộng (trong đó có \texttt{out\_of\_catalog}) và 6 siêu lớp gốm -- kim loại. Mô hình phải mô tả vật thể trước rồi mới chọn mã; ứng viên có mã ngoài danh sách bị loại. Lời nhắc hướng dẫn mô hình đặt \texttt{out\_of\_catalog} ở hạng nhất với độ tin cậy không quá 0,45 khi vật không khớp mã nào. Đây là \emph{chỉ dẫn trong lời nhắc}, không phải phép kiểm tra trong mã nguồn; mã nguồn chỉ bảo đảm rằng khi hạng nhất là \texttt{out\_of\_catalog} thì kết quả luôn thuộc bậc thấp.
+
+\emph{Hậu xử lý chung.} Với kết quả từ trình duyệt, các lớp \texttt{vme\_*} được ánh xạ sang hồ sơ hiện vật; các cá thể gốm như \texttt{ceramic\_pots\_34} được gộp về siêu lớp bằng cách cộng xác suất, vì du khách cần biết ``chum, nồi gốm'' chứ không cần số thứ tự cá thể trong bộ dữ liệu. Chẳng hạn nếu top-5 có \texttt{ceramic\_pots\_34} $0{,}78$ và \texttt{ceramic\_pots\_12} $0{,}06$ thì siêu lớp chum, nồi gốm nhận $0{,}84$. Nếu tổng độ tin cậy lớn hơn 1, các giá trị được chuẩn hóa lại. Mức tin cậy được chia ba bậc: \emph{cao} ($\ge 0{,}90$ và không thuộc \texttt{out\_of\_catalog}) --- trả lời chắc chắn kèm mô tả, chất liệu, vị trí; \emph{gợi ý tương tự} ($> 0{,}50$) --- nêu độ tương đồng và đề xuất hiện vật gần nhất; \emph{thấp} --- chỉ mô tả trực quan và hướng dẫn tới trang sưu tập.
+
+Hai ngưỡng $0{,}75$ và $0{,}90$ có vai trò khác nhau: ngưỡng thứ nhất quyết định \emph{mô hình nào} trả lời, ngưỡng thứ hai quyết định \emph{cách diễn đạt} câu trả lời. Một ảnh đạt $0{,}80$ được trả lời ngay tại trình duyệt, nhưng dưới dạng gợi ý chứ không khẳng định.
+
+Trong hội thoại, câu trả lời cho ảnh được dựng từ mẫu theo bậc tin cậy và hồ sơ hiện vật, không gọi thêm LLM. Phiên bản hiện tại chưa dùng nội dung câu hỏi gõ kèm ảnh; người dùng cần hỏi tiếp ở lượt sau, khi hệ thống đã nhớ hiện vật vừa nhận diện.
+
+\textbf{Pipeline giọng nói:} trình duyệt ghi âm $\rightarrow$ \texttt{/api/chat/stt} (Whisper, VAD) $\rightarrow$ văn bản đi qua pipeline văn bản; câu trả lời được làm sạch markdown, cắt 700 ký tự rồi gửi \texttt{/api/chat/tts}; với tiếng Việt và tiếng Pháp, Worker trả HTTP 204 để trình duyệt đọc bằng giọng địa phương.
+
+\section{Thiết kế giao diện}
+Giao diện chia thành hai cổng dùng chung một ứng dụng React nhưng khác phong cách: Cổng du khách dùng nền sáng, chữ có chân gợi không khí bảo tàng; Cổng quản trị dùng nền tối để đỡ mỏi mắt khi theo dõi màn hình lâu.
+
+\textbf{Cổng du khách} gồm các tuyến: Trang chủ, Tham quan (\texttt{\#/tham-quan}), Trưng bày, Tòa Trống Đồng, Tòa Cánh Diều, Vườn Kiến trúc, Sưu tập, Cổ vật, Tra cứu cổ vật bằng ảnh (\texttt{\#/tra-cuu-co-vat}), Đồ thị tri thức (\texttt{\#/knowledge-graph}), Đặt vé (\texttt{\#/dat-ve}); trợ lý hội thoại là widget nổi có mặt ở mọi trang (\cref{fig:ui-home}).
+
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_home.jpg}{Trang chủ Cổng du khách, nút trợ lý nằm ở góc dưới bên phải}{fig:ui-home}
+
+Trang tra cứu ảnh (\cref{fig:ui-lookup}) đặt ảnh bên trái và kết quả bên phải: tên hiện vật, dân tộc, ngữ hệ, vị trí, giá trị văn hóa và danh sách ứng viên kèm độ tin cậy. Giao diện không nhắc tên mô hình hay thuật ngữ kỹ thuật. Kết quả trong hình do ConvNeXt trên trình duyệt trả về; ảnh lấy từ bộ dữ liệu VME nên chỉ minh họa giao diện, không phải bằng chứng về độ chính xác.
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_lookup.jpg}{Trang tra cứu hiện vật qua ảnh}{fig:ui-lookup}
+
+Trang đặt vé (\cref{fig:ui-booking}) cập nhật thẻ vé và tổng tiền ngay khi người dùng thay đổi lựa chọn. Trang đồ thị (\cref{fig:ui-graph}) làm nổi nút đang chọn cùng các nút liên quan và làm mờ phần còn lại.
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_booking.jpg}{Trang đặt vé với thẻ vé điện tử và mã QR xem trước}{fig:ui-booking}
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_graph.jpg}{Trang đồ thị tri thức tại nút ``Sách lá buông''}{fig:ui-graph}
+
+\textbf{Cổng quản trị} (\texttt{\#/admin}) gồm bảng điều khiển, lưới 5 camera YOLO (\cref{fig:ui-cams}), phân tích webcam (\cref{fig:ui-analyzer}), sơ đồ mặt bằng luồng khách, trình soạn ROI, trợ lý LLM giám sát (\cref{fig:ui-llm}) và quản lý đơn vé. Mỗi lớp hiển thị (nhiệt, khung người, khung xương, quỹ đạo, ROI) bật tắt độc lập để nhân viên chỉ xem thông tin cần thiết. Các hình của Cổng quản trị được chụp trên bản chạy cục bộ, khi đó nội dung cảnh báo do tầng luật sinh.
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_admin3.jpg}{Lưới 5 camera với khung xương, vùng ROI và bản đồ nhiệt}{fig:ui-cams}
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_admin1.jpg}{Phân tích lưu lượng trên một ảnh Vườn Kiến trúc}{fig:ui-analyzer}
+\insertfigure[width=0.66\linewidth, frame=0.4pt]{figures/chapter3/ui_admin2.jpg}{Trợ lý giám sát tổng hợp cảnh báo của 5 khu vực}{fig:ui-llm}

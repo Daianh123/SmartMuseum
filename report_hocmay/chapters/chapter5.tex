@@ -1,0 +1,69 @@
+% ==============================================================================
+% CHƯƠNG 5: KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN
+% ==============================================================================
+
+\chapter{KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN}
+\label{chap:ketluan}
+
+\section{Kết quả đạt được}
+Đề tài đã xây dựng và triển khai thực tế hệ thống SmartMuseum cho Bảo tàng Dân tộc học Việt Nam, đạt các mục tiêu đề ra:
+\begin{enumerate}
+  \item \textbf{Giám sát an ninh hiện vật ở mức khung xương:} YOLOv8n-pose chạy trên trình duyệt cho 5 camera; phát hiện chạm vùng bảo vệ bằng kiểm tra khớp và cắt đoạn xương Liang--Barsky, chỉ ra chính xác bộ phận vi phạm; ROI chỉnh được trực tiếp bằng 8 tay nắm.
+  \item \textbf{Phân tích luồng khách:} theo vết tâm, thời gian lưu lại, số khách duy nhất, bản đồ nhiệt KDE Gauss có suy giảm theo thời gian; SAHI tùy chọn cho khách ở xa.
+  \item \textbf{Cảnh báo lai luật -- LLM:} mức cảnh báo xác định và tái lập được, LLM viết phân tích và khuyến nghị; trung tâm thông báo có tạm ẩn 5 phút theo khu.
+  \item \textbf{Mô hình phân loại hiện vật:} ConvNeXt-Tiny đạt \textbf{98,58\% top-1} trên 230 cá thể trong điều kiện chụp có kiểm soát; tinh chỉnh tăng lớp lên 246 lớp giữ được 98,37\% trên lớp cũ và đạt 67,86\% trên 28 ảnh hiện vật VME; bản INT8 nhỏ hơn 3,3 lần mà hầu như không đổi dự đoán.
+  \item \textbf{Nhận diện ảnh hai tầng đang chạy thật:} ConvNeXt INT8 chạy trên trình duyệt với thời gian suy luận trung vị 0,33 giây; ảnh có xác suất dưới 0,75 được chuyển cho VLM. Ở ngưỡng này không ảnh nào trong 53 ảnh ngoài danh mục bị nhận nhầm, và ảnh đủ tin cậy không phải tải lên máy chủ.
+  \item \textbf{Trợ lý đa phương thức 3 ngôn ngữ:} văn bản, giọng nói (Whisper/Aura-1), ảnh (ConvNeXt, dự phòng Llama-4-Scout); truy xuất TF-IDF, GraphRAG 2 bước, hội thoại nhiều lượt, chặn ngoài phạm vi và prompt injection; bộ kiểm thử 27 lượt đạt \textbf{27/27 PASS} (từ 16/27).
+  \item \textbf{Đặt vé trực tuyến:} 5 hạng vé, phí thuyết minh, mã QR, lưu D1, đồng bộ thông báo về Cổng quản trị.
+\end{enumerate}
+
+\section{Đánh giá ưu điểm và hạn chế}
+\subsection{Ưu điểm}
+
+\textbf{Chi phí thấp, dễ nhân rộng:} toàn bộ hệ thống serverless; YOLOv8n-pose và ConvNeXt đều chạy trên thiết bị người dùng nên không tốn chi phí GPU máy chủ.
+
+\textbf{Bảo vệ riêng tư:} hình ảnh camera không rời khỏi trình duyệt; Worker chỉ nhận số liệu tổng hợp. Ảnh du khách tra cứu được xử lý tại chỗ khi mô hình đủ tin cậy.
+
+\textbf{Tin cậy và giải thích được:} mức cảnh báo và tính tiền vé do luật xác định; câu trả lời GraphRAG kèm các bộ ba nguồn để đối chiếu; mọi lời gọi LLM đều có phương án dự phòng.
+
+\textbf{Quy trình học máy chặt chẽ:} chia tập theo khối góc quay để giảm rò rỉ, chọn mô hình theo điểm cân bằng, đánh giá cả mức cá thể và siêu lớp, tách riêng kết quả của lớp cũ và lớp mới.
+
+\textbf{Được kiểm thử định lượng:} bộ kiểm thử hồi quy tự động, có số liệu trước/sau tối ưu.
+
+\subsection{Hạn chế}
+
+\textbf{Dữ liệu VME còn ít:} 16 lớp, 183 ảnh, độ chính xác top-1 mới 67,86\% và mô hình quá khớp trên các lớp này; tập kiểm tra quá nhỏ (28 ảnh) để kết luận chắc chắn.
+
+\textbf{Đánh giá 230 lớp còn rò rỉ một phần:} khung kiểm tra nằm sát khung huấn luyện và cùng điều kiện chụp, nên 98,58\% không đại diện cho ảnh chụp ngoài thực tế; ba cá thể sai toàn bộ chưa được làm rõ nguyên nhân.
+
+\textbf{Độ phủ của tầng một còn thấp:} ở ngưỡng 0,75 chỉ khoảng một phần tư ảnh VME được trả lời tại trình duyệt; phần còn lại phải chờ VLM với trung vị khoảng 15 giây và phụ thuộc dịch vụ bên ngoài. Độ chính xác của toàn hệ thống hai tầng chưa được đo.
+
+\textbf{Lần đầu nhận diện phải tải khoảng 34 MB:} trên mạng di động chậm, bước này có thể vượt giới hạn 10 giây và ảnh sẽ được chuyển sang VLM.
+
+\textbf{Theo vết đơn giản:} bộ ghép tâm tham lam dễ đổi định danh khi khách đi sát nhau hoặc bị che khuất; chưa có đặc trưng ngoại hình (Re-ID).
+
+\textbf{YOLOv8n-pose dùng trọng số COCO:} chưa tinh chỉnh và chưa đo độ chính xác trên dữ liệu camera thật của bảo tàng (góc cao, ánh sáng yếu, đám đông). Phép kiểm tra chạm ROI thực hiện trên mặt phẳng ảnh nên có thể báo nhầm khi khách đứng chắn trước hiện vật.
+
+\textbf{Truy xuất từ vựng:} TF-IDF không hiểu từ đồng nghĩa và diễn đạt lại; chưa có đánh giá định lượng Recall@k trên 173 câu kiểm tra.
+
+\textbf{Tổng hợp giọng nói tiếng Việt} phụ thuộc giọng có sẵn trên thiết bị người dùng.
+
+\textbf{Bảo mật Cổng quản trị ở mức trình diễn:} đăng nhập được kiểm tra ở phía trình duyệt bằng tài khoản mẫu; các API quản trị và danh sách đơn đặt vé (có họ tên, số điện thoại, email) chưa yêu cầu xác thực ở máy chủ. Hệ thống không được dùng với dữ liệu khách thật trước khi khắc phục điểm này.
+
+\textbf{Chưa tích hợp} đầu ghi CCTV thật, máy quét QR tại cổng và thanh toán trực tuyến.
+
+\section{Hướng phát triển}
+\begin{enumerate}
+  \item Thu thập ảnh VME chụp trực tiếp tại bảo tàng (nhiều góc, có tủ kính), mở rộng lên đủ 17 lớp với ít nhất 100 ảnh/lớp, giữ riêng một phiên chụp để kiểm tra; từ đó hiệu chỉnh lại ngưỡng trên tập độc lập và đo độ chính xác của toàn hệ thống hai tầng.
+  \item Đánh giá lại mô hình 230 lớp với vùng đệm giữa các khối hoặc giữ nguyên một đoạn góc quay để kiểm tra; rà soát ba cá thể sai toàn bộ; thu nhỏ mô hình bằng chưng cất tri thức để giảm dung lượng tải lần đầu.
+  \item Bổ sung xác thực phía máy chủ, phân quyền nhân viên và nhật ký thao tác cho Cổng quản trị; tính lại tổng tiền ở Worker trước khi lưu đơn.
+  \item Thay bộ theo vết tâm bằng ByteTrack/DeepSORT; gán nhãn một tập video ngắn để đo mAP và tỷ lệ báo đúng, báo nhầm của cảnh báo ROI, sau đó tinh chỉnh YOLOv8-pose trên dữ liệu này; dự báo lưu lượng theo chuỗi thời gian từ số liệu tích lũy.
+  \item Kết hợp truy xuất lai: TF-IDF/BM25 với mô hình nhúng đa ngữ (ví dụ BGE-M3) chạy trên Workers AI và Vectorize, đánh giá bằng Recall@k và MRR.
+  \item Bổ sung soát vé QR tại cổng bằng camera điện thoại, cập nhật trạng thái check-in qua \texttt{PATCH /api/tickets/:code}; tích hợp cổng thanh toán.
+  \item Mở rộng đồ thị tri thức mở rộng 1.372 nút từ backend lên môi trường biên (D1 hoặc KV) để GraphRAG trực tuyến trả lời được nhiều chủ đề lịch sử hơn.
+\end{enumerate}
+
+\section{Lời kết}
+Đề tài cho thấy việc kết hợp nhiều kỹ thuật học máy --- từ phân loại ảnh, ước lượng tư thế, hình học tính toán, ước lượng mật độ đến truy xuất tri thức và mô hình ngôn ngữ lớn --- trên nền tảng điện toán biên là khả thi, hiệu quả về chi phí và mang lại giá trị thực tiễn cho công tác quản lý, bảo vệ hiện vật và phục vụ khách tham quan bảo tàng. Kinh nghiệm rút ra là dùng mô hình học sâu cho phần \emph{nhận thức}, dùng luật xác định cho phần \emph{quyết định quan trọng}, và dùng LLM cho phần \emph{diễn đạt} --- trên nền dữ liệu đã được kiểm soát chặt chẽ.
+
+Bài học thứ hai là về cách đọc số liệu. Một con số tổng hợp như 98,24\% có thể đúng mà vẫn gây hiểu nhầm nếu không tách riêng nhóm lớp quan trọng và không nêu cỡ mẫu. Với hệ thống này, ưu tiên hàng đầu tiếp theo là dữ liệu ảnh chụp thật tại bảo tàng.

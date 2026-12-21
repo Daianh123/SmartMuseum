@@ -1,0 +1,114 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[utf8]{vietnam}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{fit,positioning}
+\usepackage{fancyhdr}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{caption}
+\usepackage{enumitem}
+\usepackage{etoolbox}
+\makeatletter
+\setlength{\@fptop}{0pt} % trang chỉ có hình/bảng: xếp từ đầu trang
+% giảm khoảng trống phía trên tiêu đề chương
+\patchcmd{\@makechapterhead}{\vspace*{50\p@}}{\vspace*{4\p@}}{}{}
+\patchcmd{\@makechapterhead}{\vskip 40\p@}{\vskip 22\p@}{}{}
+\patchcmd{\@makeschapterhead}{\vspace*{50\p@}}{\vspace*{4\p@}}{}{}
+\patchcmd{\@makeschapterhead}{\vskip 40\p@}{\vskip 22\p@}{}{}
+\makeatother
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}\setcounter{totalnumber}{5}
+\setlist{topsep=3pt,partopsep=0pt,itemsep=2pt,parsep=1pt}
+\usepackage{hyperref}
+
+\geometry{
+  a4paper,
+  left=3.0cm,
+  right=2.0cm,
+  top=2.0cm,
+  bottom=2.0cm
+}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue
+}
+
+\setstretch{1.3}
+\sloppy
+\captionsetup[table]{position=top, labelfont=bf}
+\captionsetup[figure]{position=bottom, labelfont=bf}
+
+\pagestyle{fancy}
+\fancyhf{}
+\chead{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \chead{\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+\begin{document}
+
+% --- TRANG BÌA (KHÔNG ĐÁNH SỐ) ---
+\pagenumbering{gobble}
+\input{bia/bia_chinh}
+\clearpage
+\input{bia/bia_phu}
+\clearpage
+
+% --- PHẦN ĐẦU (SỐ LA MÃ) ---
+\pagenumbering{roman}
+\setcounter{page}{1}
+\input{chuong/loi_cam_doan}
+\clearpage
+\input{chuong/loi_cam_on}
+\clearpage
+\input{chuong/tu_viet_tat}
+\clearpage
+
+{\small\setstretch{0.95}\tableofcontents}
+\clearpage
+{\small\setstretch{0.86}\setlength{\parskip}{0pt}\listoftables
+\begingroup\let\clearpage\relax\listoffigures\endgroup}
+\clearpage
+
+% --- NỘI DUNG CHÍNH (SỐ Ả RẬP) ---
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chuong/chuong_1}
+\clearpage
+\input{chuong/chuong_2}
+\clearpage
+\input{chuong/chuong_3}
+\clearpage
+\input{chuong/chuong_4}
+\clearpage
+\input{chuong/chuong_5}
+\clearpage
+
+% --- TÀI LIỆU THAM KHẢO ---
+\renewcommand{\bibname}{TÀI LIỆU THAM KHẢO}
+\addcontentsline{toc}{chapter}{TÀI LIỆU THAM KHẢO}
+\bibliographystyle{abbrv}
+{\setstretch{1.1}\bibliography{Tai_lieu_tham_khao/tai_lieu}}
+\clearpage
+
+% --- NHẬN XÉT CỦA GIÁO VIÊN HƯỚNG DẪN ---
+\input{chuong/nhan_xet_gvhd}
+
+\end{document}
