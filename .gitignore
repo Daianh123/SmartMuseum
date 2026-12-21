@@ -24,3 +24,12 @@ Thumbs.db
 ml/outputs*/*.pt
 ml/outputs*/*.pth
 *.ckpt
+
+# Reports, slides and other documents (kept locally only)
+/docs/
+/report_*/
+*.pdf
+*.doc
+*.docx
+*.ppt
+*.pptx
