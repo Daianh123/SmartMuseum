@@ -1,3 +1,4 @@
+import { useVisitorText } from '../visitorLanguage';
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
@@ -30,6 +31,7 @@ export function ArtifactDetailPage({
   onAskChatbotAboutArtifact,
   onOpenKnowledgeGraph,
 }: ArtifactDetailPageProps) {
+  const t = useVisitorText();
   const images = artifact.galleryImages.length > 0 ? artifact.galleryImages : [artifact.image];
   const [activeImage, setActiveImage] = useState<string>(images[0]);
 
@@ -63,7 +65,7 @@ export function ArtifactDetailPage({
               onClick={() => onNavigate('home')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Trang chủ
+              {t("Trang chủ")}
             </button>
             <span aria-hidden="true">/</span>
             <button
@@ -71,11 +73,11 @@ export function ArtifactDetailPage({
               onClick={() => onNavigate('suu-tap')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Sưu tập Hiện vật
+              {t("Sưu tập Hiện vật")}
             </button>
             <span aria-hidden="true">/</span>
             <span className="font-semibold text-[#09090B] truncate max-w-[260px] sm:max-w-none">
-              {artifact.name}
+              {t(artifact.name)}
             </span>
           </nav>
 
@@ -86,7 +88,7 @@ export function ArtifactDetailPage({
               className="inline-flex items-center gap-1.5 rounded-lg border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-semibold text-[#18181B] hover:border-[#18181B] transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Quay lại Bộ Sưu tập (17 hiện vật)
+              {t("Quay lại Bộ Sưu tập (17 hiện vật)")}
             </button>
 
             <span className="font-mono text-xs rounded-md bg-[#18181B] text-white px-3 py-1.5 tracking-wider">
@@ -102,7 +104,7 @@ export function ArtifactDetailPage({
             <div className="overflow-hidden rounded-2xl border border-[#E4E4E7] bg-[#F4F4F5] p-3 sm:p-5 flex items-center justify-center min-h-[300px] sm:min-h-[420px]">
               <img
                 src={activeImage}
-                alt={artifact.name}
+                alt={t(artifact.name)}
                 className="max-h-[460px] w-auto max-w-full object-contain rounded-lg"
               />
             </div>
@@ -143,15 +145,15 @@ export function ArtifactDetailPage({
           <div className="lg:col-span-6 rounded-2xl border border-[#E4E4E7] bg-white p-6 sm:p-8 space-y-6 shadow-xs">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#78350F]">
-                <span>Dân tộc {artifact.ethnicGroup}</span>
+                <span>{t("Dân tộc")} {artifact.ethnicGroup}</span>
                 <span aria-hidden="true">•</span>
-                <span>{artifact.category}</span>
+                <span>{t(artifact.category)}</span>
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B] leading-tight">
-                {artifact.name}
+                {t(artifact.name)}
               </h1>
               <p className="text-sm sm:text-base text-[#475569] leading-relaxed">
-                {artifact.shortNote}
+                {t(artifact.shortNote)}
               </p>
             </div>
 
@@ -159,8 +161,8 @@ export function ArtifactDetailPage({
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#78350F] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <div className="font-semibold text-[#09090B]">Vị trí trưng bày / Lưu giữ</div>
-                  <div className="text-[#475569] mt-0.5">{artifact.location}</div>
+                  <div className="font-semibold text-[#09090B]">{t("Vị trí trưng bày / Lưu giữ")}</div>
+                  <div className="text-[#475569] mt-0.5">{t(artifact.location)}</div>
                 </div>
               </div>
               <div className="flex items-start gap-2.5">
@@ -169,28 +171,28 @@ export function ArtifactDetailPage({
                   aria-hidden="true"
                 />
                 <div>
-                  <div className="font-semibold text-[#09090B]">Ngữ hệ</div>
-                  <div className="text-[#475569] mt-0.5">{artifact.languageFamily}</div>
+                  <div className="font-semibold text-[#09090B]">{t("Ngữ hệ")}</div>
+                  <div className="text-[#475569] mt-0.5">{t(artifact.languageFamily)}</div>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 sm:col-span-2">
                 <Calendar className="w-4 h-4 text-[#78350F] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <div className="font-semibold text-[#09090B]">Phân loại / Bối cảnh</div>
+                  <div className="font-semibold text-[#09090B]">{t("Phân loại / Bối cảnh")}</div>
                   <div className="text-[#475569] mt-0.5">{artifact.eraOrYear}</div>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 sm:col-span-2">
                 <Layers className="w-4 h-4 text-[#78350F] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <div className="font-semibold text-[#09090B]">Chất liệu &amp; Kỹ thuật chế tác</div>
+                  <div className="font-semibold text-[#09090B]">{t("Chất liệu & Kỹ thuật chế tác")}</div>
                   <div className="text-[#475569] mt-0.5">{artifact.material}</div>
                 </div>
               </div>
             </div>
 
             <div className="rounded-xl border-l-4 border-[#78350F] bg-[#FEFCE8]/70 p-4 text-xs sm:text-sm text-[#3F3F46]">
-              <strong className="text-[#09090B] block mb-1">Giá trị văn hóa – lịch sử</strong>
+              <strong className="text-[#09090B] block mb-1">{t("Giá trị văn hóa – lịch sử")}</strong>
               {artifact.culturalMeaning}
             </div>
 
@@ -201,7 +203,7 @@ export function ArtifactDetailPage({
                 className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-5 py-3 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4 text-amber-300" aria-hidden="true" />
-                Hỏi Trợ lý Bảo tàng về hiện vật này
+                {t("Hỏi Trợ lý Bảo tàng về hiện vật này")}
               </button>
 
               {onOpenKnowledgeGraph && (
@@ -211,7 +213,7 @@ export function ArtifactDetailPage({
                   className="inline-flex items-center gap-2 rounded-xl border border-[#C59B27] bg-[#FEF9E7] px-4 py-3 text-xs font-semibold text-[#1F2421] hover:bg-[#C59B27]/20 transition-colors cursor-pointer"
                 >
                   <Network className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
-                  Xem trên Đồ thị Tri thức
+                  {t("Xem trên Đồ thị Tri thức")}
                 </button>
               )}
 
@@ -222,7 +224,7 @@ export function ArtifactDetailPage({
                 className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-3 text-xs font-semibold text-[#18181B] hover:border-[#18181B] transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
-                Xem bài gốc trên vme.org.vn
+                {t("Xem bài gốc trên vme.org.vn")}
               </a>
             </div>
           </div>
@@ -235,7 +237,7 @@ export function ArtifactDetailPage({
               <div className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
                 <h2 className="font-serif text-2xl font-semibold text-[#09090B]">
-                  Giới thiệu Hiện vật
+                  {t("Giới thiệu Hiện vật")}
                 </h2>
               </div>
               {artifact.authorCredit && (
@@ -259,10 +261,10 @@ export function ArtifactDetailPage({
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div className="space-y-1">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Khám phá Tiếp
+                {t("Khám phá Tiếp")}
               </div>
               <h2 className="font-serif text-2xl font-semibold text-[#09090B]">
-                Hiện vật Liên quan trong Bộ Sưu tập
+                {t("Hiện vật Liên quan trong Bộ Sưu tập")}
               </h2>
             </div>
 
@@ -271,7 +273,7 @@ export function ArtifactDetailPage({
               onClick={() => onNavigate('suu-tap')}
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#18181B] hover:text-[#78350F] cursor-pointer"
             >
-              Xem tất cả 17 hiện vật
+              {t("Xem tất cả 17 hiện vật")}
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -286,7 +288,7 @@ export function ArtifactDetailPage({
                   <div className="aspect-[4/3] bg-[#F4F4F5] p-2 flex items-center justify-center relative">
                     <img
                       src={rel.image}
-                      alt={rel.name}
+                      alt={t(rel.name)}
                       className="max-h-full max-w-full object-contain rounded"
                     />
                     <span className="absolute top-3 left-3 rounded bg-white/95 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#18181B] shadow-xs">
@@ -295,10 +297,10 @@ export function ArtifactDetailPage({
                   </div>
                   <div className="p-5 space-y-1.5">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
-                      Dân tộc {rel.ethnicGroup}
+                      {t("Dân tộc")} {rel.ethnicGroup}
                     </div>
-                    <h3 className="font-serif text-lg font-semibold text-[#09090B]">{rel.name}</h3>
-                    <p className="text-xs text-[#475569] line-clamp-2">{rel.shortNote}</p>
+                    <h3 className="font-serif text-lg font-semibold text-[#09090B]">{t(rel.name)}</h3>
+                    <p className="text-xs text-[#475569] line-clamp-2">{t(rel.shortNote)}</p>
                   </div>
                 </div>
                 <div className="px-5 pb-5">
@@ -308,7 +310,7 @@ export function ArtifactDetailPage({
                     className="inline-flex items-center gap-1.5 rounded-lg bg-[#18181B] px-3 py-2 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
-                    Xem trang hiện vật
+                    {t("Xem trang hiện vật")}
                   </button>
                 </div>
               </article>

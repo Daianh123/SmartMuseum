@@ -1,3 +1,4 @@
+import { useVisitorText } from '../visitorLanguage';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
@@ -39,6 +40,7 @@ function getCategoryIcon(id: AntiqueCategoryId) {
 }
 
 export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
+  const t = useVisitorText();
   const [activeCategory, setActiveCategory] = useState<'all' | AntiqueCategoryId>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArticle, setSelectedArticle] = useState<AntiqueArticleEntry | null>(null);
@@ -95,22 +97,22 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               onClick={() => onNavigate('home')}
               className="hover:text-[#09090B] cursor-pointer"
             >
-              Trang chủ
+              {t("Trang chủ")}
             </button>
             <span aria-hidden="true">/</span>
-            <span className="font-semibold text-[#09090B]">Cổ vật &amp; Bảo vật</span>
+            <span className="font-semibold text-[#09090B]">{t("Cổ vật & Bảo vật")}</span>
           </nav>
 
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
             <div className="max-w-2xl space-y-2.5">
               <div className="font-mono text-xs uppercase tracking-widest text-[#78350F]">
-                Chuyên trang Nghiên cứu Cổ ngoạn
+                {t("Chuyên trang Nghiên cứu Cổ ngoạn")}
               </div>
               <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-[#09090B]">
-                Cổ vật Việt Nam, Bảo vật Quốc gia &amp; Đấu giá Quốc tế
+                {t("Cổ vật Việt Nam, Bảo vật Quốc gia & Đấu giá Quốc tế")}
               </h1>
               <p className="text-base text-[#475569] leading-relaxed">
-                Hệ thống hóa 4 chuyên mục trọng tâm gồm Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật tham khảo từ cổng tư liệu{' '}
+                {t("Hệ thống hóa 4 chuyên mục trọng tâm gồm Bảo vật Quốc gia, Cổ vật Việt Nam, Cổ vật nước ngoài và Đấu giá Cổ vật tham khảo từ cổng tư liệu")}{' '}
                 <span className="font-semibold text-[#09090B]">covatvietnam.info</span>.
               </p>
             </div>
@@ -122,14 +124,14 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                   aria-hidden="true"
                 />
                 <label htmlFor="covat-search" className="sr-only">
-                  Tìm cổ vật, niên đại, chất liệu
+                  {t("Tìm cổ vật, niên đại, chất liệu")}
                 </label>
                 <input
                   id="covat-search"
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Tìm cổ vật, niên đại, đấu giá..."
+                  placeholder={t("Tìm cổ vật, niên đại, đấu giá...")}
                   className="w-full h-11 rounded-xl border border-[#E4E4E7] bg-white pl-10 pr-3.5 text-sm text-[#09090B] placeholder:text-[#94A3B8] focus:border-[#18181B] focus:outline-none"
                 />
               </div>
@@ -140,7 +142,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-white px-4 py-3 text-xs font-semibold text-[#18181B] hover:border-[#18181B] transition-colors"
               >
-                <span>Nguồn: covatvietnam.info</span>
+                <span>{t("Nguồn: covatvietnam.info")}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
               </a>
             </div>
@@ -150,7 +152,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
         {/* 4 Category Filter Tabs */}
         <div
           role="tablist"
-          aria-label="Phân loại chuyên mục cổ vật"
+          aria-label={t("Phân loại chuyên mục cổ vật")}
           className="flex flex-wrap gap-2"
         >
           <button
@@ -164,7 +166,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 : 'border border-[#E4E4E7] bg-white text-[#27272A] hover:border-[#18181B]/40'
             }`}
           >
-            <span>Tất cả</span>
+            <span>{t("Tất cả")}</span>
             <span
               className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
                 activeCategory === 'all'
@@ -194,7 +196,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 <span className={active ? 'text-amber-300' : 'text-[#78350F]'}>
                   {getCategoryIcon(cat.id)}
                 </span>
-                <span>{cat.label}</span>
+                <span>{t(cat.label)}</span>
                 <span
                   className={`rounded-full px-2 py-0.5 font-mono text-[11px] ${
                     active ? 'bg-white/15 text-amber-200' : 'bg-[#F4F4F5] text-[#475569]'
@@ -216,10 +218,10 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 <span>{activeCategoryMeta.shortCode}</span>
               </div>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#09090B]">
-                {activeCategoryMeta.label}
+                {t(activeCategoryMeta.label)}
               </h2>
               <p className="text-sm text-[#475569] leading-relaxed max-w-3xl">
-                {activeCategoryMeta.description}
+                {t(activeCategoryMeta.description)}
               </p>
             </div>
 
@@ -229,7 +231,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] px-4 py-2.5 text-xs font-semibold text-[#18181B] hover:border-[#18181B] shrink-0"
             >
-              <span>Xem chuyên mục gốc</span>
+              <span>{t("Xem chuyên mục gốc")}</span>
               <ExternalLink className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
             </a>
           </div>
@@ -239,7 +241,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
         {filteredArticles.length === 0 ? (
           <div className="rounded-2xl border border-[#E4E4E7] bg-white p-10 text-center space-y-3">
             <p className="text-sm text-[#475569]">
-              Không tìm thấy mục cổ vật phù hợp với từ khóa "{searchQuery}".
+              {t("Không tìm thấy mục cổ vật phù hợp với từ khóa \"")}{searchQuery}".
             </p>
             <button
               type="button"
@@ -249,7 +251,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               }}
               className="inline-flex items-center rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white cursor-pointer"
             >
-              Xem toàn bộ 4 chuyên mục
+              {t("Xem toàn bộ 4 chuyên mục")}
             </button>
           </div>
         ) : (
@@ -265,7 +267,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#F4F4F5] border-b border-[#E4E4E7]">
                       <img
                         src={item.image}
-                        alt={item.imageAlt}
+                        alt={t(item.imageAlt)}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
@@ -281,11 +283,11 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                       </div>
                       <div className="space-y-1">
                         <h3 className="font-serif text-xl font-semibold text-[#09090B] leading-snug">
-                          {item.title}
+                          {t(item.title)}
                         </h3>
-                        <p className="text-xs font-medium text-[#78350F]">{item.subtitle}</p>
+                        <p className="text-xs font-medium text-[#78350F]">{t(item.subtitle)}</p>
                       </div>
-                      <p className="text-sm text-[#475569] leading-relaxed">{item.summary}</p>
+                      <p className="text-sm text-[#475569] leading-relaxed">{t(item.summary)}</p>
                     </div>
                   </div>
 
@@ -299,7 +301,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                         <span>{item.locationOrHouse}</span>
                       </div>
                       <div className="font-mono text-[11px] text-[#27272A]">
-                        Chất liệu: {item.material}
+                        {t("Chất liệu:")} {item.material}
                       </div>
                     </div>
 
@@ -309,7 +311,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                       className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 transition-opacity cursor-pointer"
                     >
                       <Sparkles className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                      <span>Đọc chi tiết</span>
+                      <span>{t("Đọc chi tiết")}</span>
                     </button>
                   </div>
                 </article>
@@ -322,13 +324,13 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
         <section className="rounded-2xl border border-[#E4E4E7] bg-[#18181B] text-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div className="max-w-2xl space-y-2">
             <div className="font-mono text-xs uppercase tracking-widest text-amber-300">
-              Kết nối Tra cứu Hiện vật &amp; Tư liệu Gốc
+              {t("Kết nối Tra cứu Hiện vật & Tư liệu Gốc")}
             </div>
             <h2 className="font-serif text-2xl font-semibold">
-              Bạn có ảnh chụp cổ vật cần đối chiếu hoặc muốn đọc thêm bài viết chuyên sâu?
+              {t("Bạn có ảnh chụp cổ vật cần đối chiếu hoặc muốn đọc thêm bài viết chuyên sâu?")}
             </h2>
             <p className="text-sm text-zinc-300 leading-relaxed">
-              Dùng công cụ Tra cứu Cổ vật qua Ảnh để nhận diện nhanh hiện vật, hoặc truy cập trực tiếp kho tư liệu tại covatvietnam.info.
+              {t("Dùng công cụ Tra cứu Cổ vật qua Ảnh để nhận diện nhanh hiện vật, hoặc truy cập trực tiếp kho tư liệu tại covatvietnam.info.")}
             </p>
           </div>
 
@@ -339,7 +341,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-xs font-semibold text-[#09090B] hover:bg-zinc-100 cursor-pointer"
             >
               <Camera className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
-              <span>Tra cứu Cổ vật qua Ảnh</span>
+              <span>{t("Tra cứu Cổ vật qua Ảnh")}</span>
             </button>
             <a
               href="http://www.covatvietnam.info/"
@@ -347,7 +349,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-4 py-3 text-xs font-semibold text-white hover:bg-white/10"
             >
-              <span>Mở covatvietnam.info</span>
+              <span>{t("Mở covatvietnam.info")}</span>
               <ExternalLink className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
             </a>
           </div>
@@ -379,15 +381,15 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                   id="antique-modal-title"
                   className="font-serif text-2xl font-semibold text-[#09090B]"
                 >
-                  {selectedArticle.title}
+                  {t(selectedArticle.title)}
                 </h2>
-                <p className="text-xs font-medium text-[#78350F]">{selectedArticle.subtitle}</p>
+                <p className="text-xs font-medium text-[#78350F]">{t(selectedArticle.subtitle)}</p>
               </div>
 
               <button
                 type="button"
                 onClick={() => setSelectedArticle(null)}
-                aria-label="Đóng cửa sổ chi tiết"
+                aria-label={t("Đóng cửa sổ chi tiết")}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E4E4E7] text-[#475569] hover:text-[#09090B] hover:bg-[#F4F4F5] cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -398,28 +400,28 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               <div className="aspect-[16/9] w-full overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#F4F4F5]">
                 <img
                   src={selectedArticle.image}
-                  alt={selectedArticle.imageAlt}
+                  alt={t(selectedArticle.imageAlt)}
                   className="h-full w-full object-cover"
                 />
               </div>
               <figcaption className="text-[11px] text-[#475569] italic">
-                {selectedArticle.imageAlt}
+                {t(selectedArticle.imageAlt)}
               </figcaption>
             </figure>
 
             <div className="grid sm:grid-cols-2 gap-3 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs">
               <div>
-                <span className="text-[#475569]">Niên đại / Bối cảnh:</span>
+                <span className="text-[#475569]">{t("Niên đại / Bối cảnh:")}</span>
                 <div className="font-semibold text-[#09090B] mt-0.5">{selectedArticle.period}</div>
               </div>
               <div>
-                <span className="text-[#475569]">Địa điểm / Đơn vị:</span>
+                <span className="text-[#475569]">{t("Địa điểm / Đơn vị:")}</span>
                 <div className="font-semibold text-[#09090B] mt-0.5">
                   {selectedArticle.locationOrHouse}
                 </div>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-[#475569]">Chất liệu &amp; Đặc điểm:</span>
+                <span className="text-[#475569]">{t("Chất liệu & Đặc điểm:")}</span>
                 <div className="font-semibold text-[#09090B] mt-0.5">
                   {selectedArticle.material}
                 </div>
@@ -434,7 +436,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
 
             <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 space-y-2">
               <div className="text-xs font-semibold uppercase tracking-wider text-[#78350F] font-mono">
-                Điểm nổi bật cần ghi nhớ
+                {t("Điểm nổi bật cần ghi nhớ")}
               </div>
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[#27272A]">
                 {selectedArticle.highlights.map((hl, idx) => (
@@ -463,7 +465,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 className="inline-flex items-center gap-2 rounded-xl bg-[#18181B] px-4 py-2.5 text-xs font-semibold text-white hover:opacity-90 cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5 text-amber-300" aria-hidden="true" />
-                <span>Hỏi Trợ lý Bảo tàng</span>
+                <span>{t("Hỏi Trợ lý Bảo tàng")}</span>
               </button>
             </div>
           </div>

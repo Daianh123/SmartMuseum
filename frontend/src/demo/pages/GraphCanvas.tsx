@@ -1,3 +1,4 @@
+import { useVisitorText } from '../visitorLanguage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Compass,
@@ -83,6 +84,7 @@ export function GraphCanvas({
   onHoverNode,
   focusRequest,
 }: GraphCanvasProps) {
+  const t = useVisitorText();
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [draggedPositions, setDraggedPositions] = useState<
     Record<string, { x: number; y: number }>
@@ -321,10 +323,10 @@ export function GraphCanvas({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1F2421]/10 bg-[#F9F8F6] px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs text-[#1F2421]">
           <Compass className="w-4 h-4 text-[#C59B27]" aria-hidden="true" />
-          <span className="font-semibold">Bản đồ Mạng lưới Tri thức</span>
+          <span className="font-semibold">{t("Bản đồ Mạng lưới Tri thức")}</span>
           <span className="hidden sm:inline text-[#1F2421]/50">•</span>
           <span className="hidden sm:inline text-[#1F2421]/70">
-            Kéo nút để sắp xếp · Cuộn chuột để phóng to/thu nhỏ · Di chuột xem liên kết mở rộng
+            {t("Kéo nút để sắp xếp · Cuộn chuột để phóng to/thu nhỏ · Di chuột xem liên kết mở rộng")}
           </span>
         </div>
 
@@ -332,8 +334,8 @@ export function GraphCanvas({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(2.2, Number((z * 1.15).toFixed(2))))}
-            title="Phóng to"
-            aria-label="Phóng to đồ thị"
+            title={t("Phóng to")}
+            aria-label={t("Phóng to đồ thị")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F2421]/15 bg-white text-[#1F2421] hover:border-[#C59B27] transition-colors cursor-pointer"
           >
             <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
@@ -341,8 +343,8 @@ export function GraphCanvas({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.55, Number((z * 0.85).toFixed(2))))}
-            title="Thu nhỏ"
-            aria-label="Thu nhỏ đồ thị"
+            title={t("Thu nhỏ")}
+            aria-label={t("Thu nhỏ đồ thị")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#1F2421]/15 bg-white text-[#1F2421] hover:border-[#C59B27] transition-colors cursor-pointer"
           >
             <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
@@ -351,21 +353,21 @@ export function GraphCanvas({
             <button
               type="button"
               onClick={() => centerOnNode(selectedNodeId, 1.25)}
-              title="Căn giữa thực thể đang chọn"
+              title={t("Căn giữa thực thể đang chọn")}
               className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#1F2421]/15 bg-white px-2.5 text-[11px] font-medium text-[#1F2421] hover:border-[#C59B27] transition-colors cursor-pointer"
             >
               <Maximize2 className="w-3 h-3 text-[#C59B27]" aria-hidden="true" />
-              <span className="hidden sm:inline">Căn giữa</span>
+              <span className="hidden sm:inline">{t("Căn giữa")}</span>
             </button>
           )}
           <button
             type="button"
             onClick={handleResetView}
-            title="Đặt lại góc nhìn ban đầu"
+            title={t("Đặt lại góc nhìn ban đầu")}
             className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#1F2421]/15 bg-white px-2.5 text-[11px] font-medium text-[#1F2421] hover:border-[#1F2421] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" aria-hidden="true" />
-            <span>Reset góc nhìn</span>
+            <span>{t("Reset góc nhìn")}</span>
           </button>
         </div>
       </div>
@@ -382,7 +384,7 @@ export function GraphCanvas({
           onWheel={handleWheel}
           className="h-full w-full touch-none cursor-grab active:cursor-grabbing"
           role="img"
-          aria-label="Sân khấu Đồ thị Tri thức Bảo tàng tương tác"
+          aria-label={t("Sân khấu Đồ thị Tri thức Bảo tàng tương tác")}
         >
           <defs>
             <pattern id="kg-dot-grid" width="28" height="28" patternUnits="userSpaceOnUse">
@@ -659,7 +661,7 @@ export function GraphCanvas({
                       fill={isSelected ? '#FFFFFF' : '#1F2421'}
                       pointerEvents="none"
                     >
-                      {node.label}
+                      {t(node.label)}
                     </text>
                   </g>
                 </g>
@@ -673,27 +675,27 @@ export function GraphCanvas({
           <div className="pointer-events-auto inline-flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-xl border border-[#1F2421]/12 bg-white/94 backdrop-blur-xs px-3 py-2 text-[11px] text-[#1F2421] shadow-xs">
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span className="h-3.5 w-3.5 rounded-full border-2 border-[#C59B27] bg-[#FEF9E7]" />
-              Hiện vật
+              {t("Hiện vật")}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span className="h-3 w-3 rounded-full bg-[#2C4A3E]" />
-              Dân tộc / Triều đại
+              {t("Dân tộc / Triều đại")}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span className="h-3 w-3 rounded-full bg-[#9E2A2B]" />
-              Sự kiện / Lễ hội
+              {t("Sự kiện / Lễ hội")}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span className="h-3 w-3 rounded-[3px] bg-[#1F2421]" />
-              Không gian trưng bày
+              {t("Không gian trưng bày")}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span className="h-2.5 w-2.5 rounded-full bg-[#7F5539]" />
-              Chất liệu
+              {t("Chất liệu")}
             </span>
             <span className="inline-flex items-center gap-1.5 font-medium">
               <span className="h-2.5 w-2.5 rounded-full bg-[#5C677D]" />
-              Nhân vật
+              {t("Nhân vật")}
             </span>
           </div>
 
