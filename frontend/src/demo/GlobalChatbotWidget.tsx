@@ -11,7 +11,7 @@ import {
   Volume2,
   X,
 } from 'lucide-react';
-import { API_BASE_URL } from './apiConfig';
+import { API_ACCEPTS_LOCAL_PREDICTIONS, API_BASE_URL } from './apiConfig';
 import { resizeImageForVision } from './imageUtils';
 import {
   CONVNEXT_ACCEPT_THRESHOLD,
@@ -450,15 +450,17 @@ export function GlobalChatbotWidget({
       if (currentImage?.file) {
         // On-device ConvNeXt-Tiny INT8 first: when confident, send only its top-5 (no image upload).
         let sentLocal = false;
-        try {
-          const local = await classifyWithConvNext(currentImage.file, 5);
-          if (local.top[0] && local.top[0].prob >= CONVNEXT_ACCEPT_THRESHOLD) {
-            formData.append('local_predictions', JSON.stringify(local.top));
-            formData.append('local_inference_ms', String(Math.round(local.inferenceMs)));
-            sentLocal = true;
+        if (API_ACCEPTS_LOCAL_PREDICTIONS) {
+          try {
+            const local = await classifyWithConvNext(currentImage.file, 5);
+            if (local.top[0] && local.top[0].prob >= CONVNEXT_ACCEPT_THRESHOLD) {
+              formData.append('local_predictions', JSON.stringify(local.top));
+              formData.append('local_inference_ms', String(Math.round(local.inferenceMs)));
+              sentLocal = true;
+            }
+          } catch {
+            // Model unavailable or not ready yet: fall back to the server vision model.
           }
-        } catch {
-          // Model unavailable or not ready yet: fall back to the server vision model.
         }
         if (!sentLocal) {
           const optimized = await resizeImageForVision(currentImage.file, currentImage.name);
@@ -514,7 +516,9 @@ export function GlobalChatbotWidget({
     if (!file) return;
     const url = URL.createObjectURL(file);
     setUploadedChatImage({ file, name: file.name, url });
-    preloadConvNext().catch(() => undefined); // warm up the on-device model while the user types
+    if (API_ACCEPTS_LOCAL_PREDICTIONS) {
+      preloadConvNext().catch(() => undefined); // warm up the on-device model while the user types
+    }
     e.target.value = '';
   };
 
