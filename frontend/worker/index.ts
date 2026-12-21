@@ -2540,8 +2540,13 @@ async function handleGraphRagQuery(env: WorkerEnv, request: Request): Promise<Re
   }
 
   const tx = (value: string) => (isEnglish ? translate(value) : value);
+  // Object notes are long Vietnamese texts, so English answers use the curated English summary.
+  const summaryOf = (n: EdgeGraphNode) => {
+    const art = isEnglish ? ARTIFACTS_BY_ID.get(n.id) : undefined;
+    return art ? `${art.summary_en} Materials: ${translate(art.material)}.` : tx(n.summary);
+  };
   const factsText = [
-    ...seedNodes.map((n) => `• ${tx(n.label)} (${tx(n.subtitle ?? n.type)}): ${tx(n.summary)}`),
+    ...seedNodes.map((n) => `• ${tx(n.label)} (${tx(n.subtitle ?? n.type)}): ${summaryOf(n)}`),
     ...triples
       .slice(0, 10)
       .map((t) => `• [${tx(t.source)}] — ${tx(t.relation)} → [${tx(t.target)}]: ${tx(t.fact)}`),
