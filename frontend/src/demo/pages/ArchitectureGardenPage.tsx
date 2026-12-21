@@ -1,4 +1,5 @@
 import { useVisitorText } from '../visitorLanguage';
+import { matchesQuery } from '../visitorTranslate';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -52,9 +53,9 @@ export function ArchitectureGardenPage({
       if (activeGroup !== 'all' && p.groupId !== activeGroup) return false;
       if (!q) return true;
       return (
-        p.title.toLowerCase().includes(q) ||
-        p.caption.toLowerCase().includes(q) ||
-        p.credit.toLowerCase().includes(q)
+        matchesQuery(p.title, q) ||
+        matchesQuery(p.caption, q) ||
+        matchesQuery(p.credit, q)
       );
     });
   }, [activeGroup, searchQuery]);
@@ -169,7 +170,7 @@ export function ArchitectureGardenPage({
             >
               <img
                 src={ARCHITECTURE_GARDEN_DATA.overview.heroImage}
-                alt={ARCHITECTURE_GARDEN_DATA.overview.heroAlt}
+                alt={t(ARCHITECTURE_GARDEN_DATA.overview.heroAlt)}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <span className="absolute bottom-3 right-3 rounded-lg bg-[#18181B]/85 px-2.5 py-1 text-[11px] font-medium text-white">
@@ -177,7 +178,7 @@ export function ArchitectureGardenPage({
               </span>
             </button>
             <p className="text-xs text-[#475569] italic leading-relaxed">
-              {ARCHITECTURE_GARDEN_DATA.overview.heroAlt} · {ARCHITECTURE_GARDEN_DATA.overview.heroCredit}
+              {t(ARCHITECTURE_GARDEN_DATA.overview.heroAlt)} · {t(ARCHITECTURE_GARDEN_DATA.overview.heroCredit)}
             </p>
 
             <div className="grid grid-cols-2 gap-3 pt-2">
@@ -208,7 +209,7 @@ export function ArchitectureGardenPage({
 
             <div className="space-y-3 text-sm sm:text-base text-[#27272A] leading-relaxed">
               {ARCHITECTURE_GARDEN_DATA.overview.introParagraphs.map((para, i) => (
-                <p key={i}>{para}</p>
+                <p key={i}>{t(para)}</p>
               ))}
             </div>
 
@@ -226,7 +227,7 @@ export function ArchitectureGardenPage({
                     key={item}
                     className="rounded-lg border border-[#E4E4E7] bg-white px-2.5 py-2 text-[11px] font-medium text-[#18181B]"
                   >
-                    {item}
+                    {t(item)}
                   </div>
                 ))}
               </div>
@@ -389,7 +390,7 @@ export function ArchitectureGardenPage({
               {filteredPhotos.map((photo) => {
                 const groupLabel = ARCHITECTURE_GARDEN_GROUPS.find(
                   (g) => g.id === photo.groupId
-                )?.label;
+                )?.label ?? '';
                 return (
                   <article
                     key={photo.id}
@@ -405,7 +406,7 @@ export function ArchitectureGardenPage({
                         />
                         <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-[#78350F] shadow-xs">
                           <Trees className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{groupLabel}</span>
+                          <span>{t(groupLabel)}</span>
                         </span>
                       </div>
                       <div className="p-5 pb-3 space-y-2">
@@ -420,7 +421,7 @@ export function ArchitectureGardenPage({
 
                     <div className="px-5 pb-5 space-y-3">
                       <div className="font-mono text-[11px] text-[#78350F] truncate">
-                        {photo.credit}
+                        {t(photo.credit)}
                       </div>
                       <button
                         type="button"
@@ -500,7 +501,7 @@ export function ArchitectureGardenPage({
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-semibold text-[#78350F]">
                   <Trees className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    {ARCHITECTURE_GARDEN_GROUPS.find((g) => g.id === selectedPhoto.groupId)?.label}
+                    {t(ARCHITECTURE_GARDEN_GROUPS.find((g) => g.id === selectedPhoto.groupId)?.label ?? '')}
                   </span>
                 </span>
                 <h2
@@ -531,7 +532,7 @@ export function ArchitectureGardenPage({
               </div>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
                 <span>{t(selectedPhoto.caption)}</span>
-                <span className="font-mono text-[11px] text-[#78350F]">{selectedPhoto.credit}</span>
+                <span className="font-mono text-[11px] text-[#78350F]">{t(selectedPhoto.credit)}</span>
               </figcaption>
             </figure>
 

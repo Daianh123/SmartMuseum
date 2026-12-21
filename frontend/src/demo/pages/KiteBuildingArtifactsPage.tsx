@@ -1,4 +1,5 @@
 import { useVisitorText } from '../visitorLanguage';
+import { matchesQuery } from '../visitorTranslate';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Building2,
@@ -91,13 +92,13 @@ export function KiteBuildingArtifactsPage({
       if (activeCountry !== 'all' && item.country !== activeCountry) return false;
       if (!q) return true;
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.originalCaption.toLowerCase().includes(q) ||
-        item.country.toLowerCase().includes(q) ||
-        item.material.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.catalogCode.toLowerCase().includes(q) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(q))
+        matchesQuery(item.title, q) ||
+        matchesQuery(item.originalCaption, q) ||
+        matchesQuery(item.country, q) ||
+        matchesQuery(item.material, q) ||
+        matchesQuery(item.summary, q) ||
+        matchesQuery(item.catalogCode, q) ||
+        item.tags.some((tag) => matchesQuery(tag, q))
       );
     });
   }, [activeTheme, activeCountry, searchQuery]);
@@ -213,12 +214,12 @@ export function KiteBuildingArtifactsPage({
             <div className="overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#F4F4F5] aspect-[16/11]">
               <img
                 src={KITE_BUILDING_OVERVIEW.heroImage}
-                alt={KITE_BUILDING_OVERVIEW.heroImageAlt}
+                alt={t(KITE_BUILDING_OVERVIEW.heroImageAlt)}
                 className="h-full w-full object-cover"
               />
             </div>
             <p className="text-xs text-[#475569] italic leading-relaxed">
-              {KITE_BUILDING_OVERVIEW.heroImageAlt} {t("· Ảnh:")} {KITE_BUILDING_OVERVIEW.sourceName}
+              {t(KITE_BUILDING_OVERVIEW.heroImageAlt)} {t("· Ảnh:")} {KITE_BUILDING_OVERVIEW.sourceName}
             </p>
 
             <div className="grid grid-cols-2 gap-3 pt-2">
@@ -249,7 +250,7 @@ export function KiteBuildingArtifactsPage({
 
             <div className="space-y-3 text-sm text-[#27272A] leading-relaxed">
               {KITE_BUILDING_OVERVIEW.introParagraphs.map((para, idx) => (
-                <p key={idx}>{para}</p>
+                <p key={idx}>{t(para)}</p>
               ))}
             </div>
 
@@ -259,8 +260,8 @@ export function KiteBuildingArtifactsPage({
                 <p>“{t(KITE_BUILDING_OVERVIEW.quote.text)}”</p>
               </div>
               <footer className="pl-6 text-xs text-[#475569]">
-                <strong className="text-[#09090B]">{KITE_BUILDING_OVERVIEW.quote.author}</strong> —{' '}
-                {KITE_BUILDING_OVERVIEW.quote.role}
+                <strong className="text-[#09090B]">{t(KITE_BUILDING_OVERVIEW.quote.author)}</strong> —{' '}
+                {t(KITE_BUILDING_OVERVIEW.quote.role)}
               </footer>
             </blockquote>
           </div>
@@ -357,7 +358,7 @@ export function KiteBuildingArtifactsPage({
                       : 'border border-[#E4E4E7] bg-white text-[#475569] hover:text-[#09090B]'
                   }`}
                 >
-                  {country}
+                  {t(country)}
                 </button>
               );
             })}
@@ -370,7 +371,7 @@ export function KiteBuildingArtifactsPage({
             <div className="space-y-1.5">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
                 {getThemeIcon(activeThemeMeta.id)}
-                <span>{activeThemeMeta.shortCode}</span>
+                <span>{t(activeThemeMeta.shortCode)}</span>
               </div>
               <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#09090B]">
                 {t(activeThemeMeta.label)}
@@ -430,23 +431,23 @@ export function KiteBuildingArtifactsPage({
                       />
                       <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-[#78350F] shadow-xs">
                         {getThemeIcon(item.themeId)}
-                        <span>{themeMeta?.label}</span>
+                        <span>{t(themeMeta?.label ?? '')}</span>
                       </span>
                       <span className="absolute top-3 right-3 inline-flex items-center rounded-full bg-[#18181B]/90 backdrop-blur-xs px-2.5 py-1 text-[11px] font-semibold text-white shadow-xs">
-                        {item.country}
+                        {t(item.country)}
                       </span>
                     </div>
 
                     <div className="p-6 pb-4 space-y-2.5">
                       <div className="font-mono text-[11px] text-[#78350F] truncate">
-                        {item.catalogCode} · {item.country}
+                        {item.catalogCode} · {t(item.country)}
                       </div>
                       <div className="space-y-1">
                         <h3 className="font-serif text-xl font-semibold text-[#09090B] leading-snug">
                           {t(item.title)}
                         </h3>
                         <p className="text-xs italic text-[#78350F]">
-                          “{item.originalCaption}”
+                          “{t(item.originalCaption)}”
                         </p>
                       </div>
                       <p className="text-sm text-[#475569] leading-relaxed">{t(item.summary)}</p>
@@ -463,7 +464,7 @@ export function KiteBuildingArtifactsPage({
                         <span>{t(item.location)}</span>
                       </div>
                       <div className="font-mono text-[11px] text-[#27272A]">
-                        {t("Đặc điểm:")} {item.material}
+                        {t("Đặc điểm:")} {t(item.material)}
                       </div>
                     </div>
 
@@ -535,10 +536,10 @@ export function KiteBuildingArtifactsPage({
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-semibold text-[#78350F]">
                     {getThemeIcon(selectedItem.themeId)}
-                    <span>{KITE_THEMES.find((t) => t.id === selectedItem.themeId)?.label}</span>
+                    <span>{t(KITE_THEMES.find((theme) => theme.id === selectedItem.themeId)?.label ?? '')}</span>
                   </span>
                   <span className="inline-flex items-center rounded-full bg-[#18181B] px-2.5 py-1 text-[11px] font-semibold text-white">
-                    {selectedItem.country}
+                    {t(selectedItem.country)}
                   </span>
                   <span className="font-mono text-[11px] text-[#475569]">
                     {selectedItem.catalogCode}
@@ -550,7 +551,7 @@ export function KiteBuildingArtifactsPage({
                 >
                   {t(selectedItem.title)}
                 </h2>
-                <p className="text-xs italic text-[#78350F]">“{selectedItem.originalCaption}”</p>
+                <p className="text-xs italic text-[#78350F]">“{t(selectedItem.originalCaption)}”</p>
               </div>
 
               <button
@@ -572,8 +573,8 @@ export function KiteBuildingArtifactsPage({
                 />
               </div>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">
-                <span className="italic">{selectedItem.originalCaption}</span>
-                <span className="font-mono">{selectedItem.photoCredit}</span>
+                <span className="italic">{t(selectedItem.originalCaption)}</span>
+                <span className="font-mono">{t(selectedItem.photoCredit)}</span>
               </figcaption>
             </figure>
 
@@ -584,17 +585,17 @@ export function KiteBuildingArtifactsPage({
               </div>
               <div>
                 <span className="text-[#475569]">{t("Quốc gia / Khu vực:")}</span>
-                <div className="font-semibold text-[#09090B] mt-0.5">{selectedItem.country}</div>
+                <div className="font-semibold text-[#09090B] mt-0.5">{t(selectedItem.country)}</div>
               </div>
               <div className="sm:col-span-2">
                 <span className="text-[#475569]">{t("Chất liệu & Đặc điểm:")}</span>
-                <div className="font-semibold text-[#09090B] mt-0.5">{selectedItem.material}</div>
+                <div className="font-semibold text-[#09090B] mt-0.5">{t(selectedItem.material)}</div>
               </div>
             </div>
 
             <div className="space-y-3 text-sm text-[#27272A] leading-relaxed">
               {selectedItem.details.map((para, idx) => (
-                <p key={idx}>{para}</p>
+                <p key={idx}>{t(para)}</p>
               ))}
             </div>
 
@@ -604,7 +605,7 @@ export function KiteBuildingArtifactsPage({
               </div>
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[#27272A]">
                 {selectedItem.highlights.map((hl, idx) => (
-                  <li key={idx}>{hl}</li>
+                  <li key={idx}>{t(hl)}</li>
                 ))}
               </ul>
             </div>

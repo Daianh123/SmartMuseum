@@ -110,7 +110,7 @@ export function ArtifactDetailPage({
             </div>
 
             {artifact.imageCaption && (
-              <p className="text-xs italic text-[#475569] px-1">{artifact.imageCaption}</p>
+              <p className="text-xs italic text-[#475569] px-1">{t(artifact.imageCaption)}</p>
             )}
 
             {images.length > 1 && (
@@ -122,7 +122,7 @@ export function ArtifactDetailPage({
                       key={imgUrl}
                       type="button"
                       onClick={() => setActiveImage(imgUrl)}
-                      aria-label={`Xem ảnh ${idx + 1} của ${artifact.name}`}
+                      aria-label={t(`Xem ảnh ${idx + 1} của ${artifact.name}`)}
                       className={`h-16 w-20 overflow-hidden rounded-xl border bg-[#F4F4F5] p-1 cursor-pointer transition-all ${
                         selected
                           ? 'border-[#18181B] ring-2 ring-[#18181B]/20'
@@ -131,7 +131,7 @@ export function ArtifactDetailPage({
                     >
                       <img
                         src={imgUrl}
-                        alt={`${artifact.name} — góc ${idx + 1}`}
+                        alt={t(`${artifact.name} — góc ${idx + 1}`)}
                         className="h-full w-full object-contain"
                       />
                     </button>
@@ -145,7 +145,7 @@ export function ArtifactDetailPage({
           <div className="lg:col-span-6 rounded-2xl border border-[#E4E4E7] bg-white p-6 sm:p-8 space-y-6 shadow-xs">
             <div className="space-y-2.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#78350F]">
-                <span>{t("Dân tộc")} {artifact.ethnicGroup}</span>
+                <span>{t(`Dân tộc ${artifact.ethnicGroup}`)}</span>
                 <span aria-hidden="true">•</span>
                 <span>{t(artifact.category)}</span>
               </div>
@@ -179,21 +179,21 @@ export function ArtifactDetailPage({
                 <Calendar className="w-4 h-4 text-[#78350F] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <div className="font-semibold text-[#09090B]">{t("Phân loại / Bối cảnh")}</div>
-                  <div className="text-[#475569] mt-0.5">{artifact.eraOrYear}</div>
+                  <div className="text-[#475569] mt-0.5">{t(artifact.eraOrYear)}</div>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 sm:col-span-2">
                 <Layers className="w-4 h-4 text-[#78350F] shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
                   <div className="font-semibold text-[#09090B]">{t("Chất liệu & Kỹ thuật chế tác")}</div>
-                  <div className="text-[#475569] mt-0.5">{artifact.material}</div>
+                  <div className="text-[#475569] mt-0.5">{t(artifact.material)}</div>
                 </div>
               </div>
             </div>
 
             <div className="rounded-xl border-l-4 border-[#78350F] bg-[#FEFCE8]/70 p-4 text-xs sm:text-sm text-[#3F3F46]">
               <strong className="text-[#09090B] block mb-1">{t("Giá trị văn hóa – lịch sử")}</strong>
-              {artifact.culturalMeaning}
+              {t(artifact.culturalMeaning)}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -243,14 +243,14 @@ export function ArtifactDetailPage({
               {artifact.authorCredit && (
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#475569]">
                   <UserCheck className="w-3.5 h-3.5 text-[#78350F]" aria-hidden="true" />
-                  {artifact.authorCredit}
+                  {t(artifact.authorCredit)}
                 </span>
               )}
             </div>
 
             <div className="space-y-4 text-sm sm:text-base leading-relaxed text-[#27272A]">
               {artifact.fullContent.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
+                <p key={index}>{t(paragraph)}</p>
               ))}
             </div>
           </div>
@@ -297,7 +297,7 @@ export function ArtifactDetailPage({
                   </div>
                   <div className="p-5 space-y-1.5">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
-                      {t("Dân tộc")} {rel.ethnicGroup}
+                      {t(`Dân tộc ${rel.ethnicGroup}`)}
                     </div>
                     <h3 className="font-serif text-lg font-semibold text-[#09090B]">{t(rel.name)}</h3>
                     <p className="text-xs text-[#475569] line-clamp-2">{t(rel.shortNote)}</p>

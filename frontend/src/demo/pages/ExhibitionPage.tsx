@@ -115,7 +115,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                       className="mt-2 h-1.5 w-1.5 rounded-full bg-[#78350F] shrink-0"
                       aria-hidden="true"
                     />
-                    <span>{h}</span>
+                    <span>{t(h)}</span>
                   </li>
                 ))}
               </ul>
@@ -131,7 +131,7 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     key={z}
                     className="rounded-lg border border-[#E4E4E7] bg-[#FAFAFA] px-3 py-2 text-xs font-medium text-[#18181B]"
                   >
-                    {z}
+                    {t(z)}
                   </div>
                 ))}
               </div>
@@ -210,18 +210,18 @@ export function ExhibitionPage({ onNavigate }: ExhibitionPageProps) {
                     <Compass className="w-4 h-4 text-[#475569]" aria-hidden="true" />
                   </div>
                   <h3 className="font-serif text-xl font-semibold text-[#09090B]">{t(fam.name)}</h3>
-                  <div className="text-xs font-semibold text-[#27272A]">{fam.groups}</div>
+                  <div className="text-xs font-semibold text-[#27272A]">{t(fam.groups)}</div>
                   <p className="text-xs text-[#475569] leading-relaxed">
                     <strong className="text-[#09090B]">{t("Dân tộc tiêu biểu:")}</strong>{' '}
-                    {fam.representativePeoples}
+                    {t(fam.representativePeoples)}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-[#E4E4E7] space-y-2 text-xs">
                   <div className="text-[#475569]">
-                    <strong className="text-[#09090B]">{t("Phân bố:")}</strong> {fam.distribution}
+                    <strong className="text-[#09090B]">{t("Phân bố:")}</strong> {t(fam.distribution)}
                   </div>
-                  <div className="text-[#3F3F46] italic">{fam.culturalTrait}</div>
+                  <div className="text-[#3F3F46] italic">{t(fam.culturalTrait)}</div>
                 </div>
               </article>
             ))}

@@ -509,7 +509,7 @@ export function GraphCanvas({
                       <rect
                         x={-(edge.relation.length * 2.75 + 6)}
                         y={-8}
-                        width={edge.relation.length * 5.5 + 12}
+                        width={t(edge.relation).length * 5.5 + 12}
                         height={15}
                         rx={4}
                         fill="#FFFFFF"
@@ -525,7 +525,7 @@ export function GraphCanvas({
                         fontWeight={600}
                         fill="#1F2421"
                       >
-                        {edge.relation}
+                        {t(edge.relation)}
                       </text>
                     </g>
                   )}
@@ -642,9 +642,9 @@ export function GraphCanvas({
                   {/* Readable Node Label Pill */}
                   <g transform={`translate(0, ${radius + 14})`}>
                     <rect
-                      x={-(Math.min(node.label.length, 28) * 3.15 + 10)}
+                      x={-(Math.min(t(node.label).length, 28) * 3.15 + 10)}
                       y={-10}
-                      width={Math.min(node.label.length, 28) * 6.3 + 20}
+                      width={Math.min(t(node.label).length, 28) * 6.3 + 20}
                       height={19}
                       rx={5}
                       fill={isSelected ? '#1F2421' : '#FFFFFF'}

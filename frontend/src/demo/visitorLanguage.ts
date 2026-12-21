@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import catalogue from './visitorEnglish.json';
+import { translate } from './visitorTranslate';
 
 export type VisitorLanguage = 'VI' | 'EN';
 export const LanguageContext = createContext<VisitorLanguage>('VI');
@@ -10,8 +10,6 @@ export function readLanguage(): VisitorLanguage {
   catch { return 'VI'; }
 }
 
-const english: Record<string, string> = catalogue;
-const translate = (value: string) => english[value] ?? value;
 const original = (value: string) => value;
 
 export function useVisitorText() {

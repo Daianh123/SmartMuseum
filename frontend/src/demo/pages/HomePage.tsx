@@ -227,7 +227,7 @@ export function HomePage({ onNavigate, onSelectArtifact, onOpenChatbot }: HomePa
                   </div>
                   <div className="p-5 space-y-1.5">
                     <div className="font-mono text-[11px] uppercase tracking-wider text-[#78350F]">
-                      {t("Dân tộc")} {item.ethnicGroup}
+                      {t(`Dân tộc ${item.ethnicGroup}`)}
                     </div>
                     <h3 className="font-serif text-lg font-semibold text-[#09090B]">{t(item.name)}</h3>
                     <p className="text-xs text-[#475569] leading-relaxed line-clamp-2">

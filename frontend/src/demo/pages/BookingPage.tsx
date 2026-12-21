@@ -327,7 +327,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
                   {t("Vé Tham quan Điện tử")}
                 </span>
                 <h2 className="font-serif text-xl font-semibold mt-1">
-                  {visitorName || 'Khách tham quan VME'}
+                  {visitorName || t("Khách tham quan VME")}
                 </h2>
               </div>
               <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 font-mono text-[11px] text-amber-200">

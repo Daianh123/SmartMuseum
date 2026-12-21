@@ -1,4 +1,5 @@
 import { useVisitorText } from '../visitorLanguage';
+import { matchesQuery } from '../visitorTranslate';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Award,
@@ -68,12 +69,12 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
       if (activeCategory !== 'all' && item.categoryId !== activeCategory) return false;
       if (!q) return true;
       return (
-        item.title.toLowerCase().includes(q) ||
-        item.subtitle.toLowerCase().includes(q) ||
-        item.period.toLowerCase().includes(q) ||
-        item.material.toLowerCase().includes(q) ||
-        item.locationOrHouse.toLowerCase().includes(q) ||
-        item.tags.some((t) => t.toLowerCase().includes(q))
+        matchesQuery(item.title, q) ||
+        matchesQuery(item.subtitle, q) ||
+        matchesQuery(item.period, q) ||
+        matchesQuery(item.material, q) ||
+        matchesQuery(item.locationOrHouse, q) ||
+        item.tags.some((tag) => matchesQuery(tag, q))
       );
     });
   }, [activeCategory, searchQuery]);
@@ -273,13 +274,13 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                       />
                       <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-[#78350F] shadow-xs">
                         {getCategoryIcon(item.categoryId)}
-                        <span>{catMeta?.label}</span>
+                        <span>{t(catMeta?.label ?? '')}</span>
                       </span>
                     </div>
 
                     <div className="p-6 pb-4 space-y-2.5">
                       <div className="font-mono text-[11px] text-[#78350F] truncate">
-                        {item.period}
+                        {t(item.period)}
                       </div>
                       <div className="space-y-1">
                         <h3 className="font-serif text-xl font-semibold text-[#09090B] leading-snug">
@@ -298,10 +299,10 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                           className="w-3.5 h-3.5 text-[#78350F] shrink-0 mt-0.5"
                           aria-hidden="true"
                         />
-                        <span>{item.locationOrHouse}</span>
+                        <span>{t(item.locationOrHouse)}</span>
                       </div>
                       <div className="font-mono text-[11px] text-[#27272A]">
-                        {t("Chất liệu:")} {item.material}
+                        {t("Chất liệu:")} {t(item.material)}
                       </div>
                     </div>
 
@@ -374,7 +375,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-semibold text-[#78350F]">
                   {getCategoryIcon(selectedArticle.categoryId)}
                   <span>
-                    {ANTIQUE_CATEGORIES.find((c) => c.id === selectedArticle.categoryId)?.label}
+                    {t(ANTIQUE_CATEGORIES.find((c) => c.id === selectedArticle.categoryId)?.label ?? '')}
                   </span>
                 </span>
                 <h2
@@ -412,25 +413,25 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
             <div className="grid sm:grid-cols-2 gap-3 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-4 text-xs">
               <div>
                 <span className="text-[#475569]">{t("Niên đại / Bối cảnh:")}</span>
-                <div className="font-semibold text-[#09090B] mt-0.5">{selectedArticle.period}</div>
+                <div className="font-semibold text-[#09090B] mt-0.5">{t(selectedArticle.period)}</div>
               </div>
               <div>
                 <span className="text-[#475569]">{t("Địa điểm / Đơn vị:")}</span>
                 <div className="font-semibold text-[#09090B] mt-0.5">
-                  {selectedArticle.locationOrHouse}
+                  {t(selectedArticle.locationOrHouse)}
                 </div>
               </div>
               <div className="sm:col-span-2">
                 <span className="text-[#475569]">{t("Chất liệu & Đặc điểm:")}</span>
                 <div className="font-semibold text-[#09090B] mt-0.5">
-                  {selectedArticle.material}
+                  {t(selectedArticle.material)}
                 </div>
               </div>
             </div>
 
             <div className="space-y-3 text-sm text-[#27272A] leading-relaxed">
               {selectedArticle.details.map((para, idx) => (
-                <p key={idx}>{para}</p>
+                <p key={idx}>{t(para)}</p>
               ))}
             </div>
 
@@ -440,7 +441,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
               </div>
               <ul className="list-disc pl-5 space-y-1 text-xs sm:text-sm text-[#27272A]">
                 {selectedArticle.highlights.map((hl, idx) => (
-                  <li key={idx}>{hl}</li>
+                  <li key={idx}>{t(hl)}</li>
                 ))}
               </ul>
             </div>
@@ -452,7 +453,7 @@ export function AntiquesPage({ onNavigate, onOpenChatbot }: AntiquesPageProps) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#78350F] hover:underline"
               >
-                <span>{selectedArticle.sourceLabel}</span>
+                <span>{t(selectedArticle.sourceLabel)}</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
 

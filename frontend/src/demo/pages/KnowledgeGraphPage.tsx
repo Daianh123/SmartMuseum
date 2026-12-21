@@ -1,4 +1,5 @@
 import { useVisitorText } from '../visitorLanguage';
+import { translate } from '../visitorTranslate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   GitCommitHorizontal,
@@ -126,7 +127,7 @@ export function KnowledgeGraphPage({
     if (!q) return [];
     return nodes.filter((n) => {
       const hay = normalizeViText(
-        `${n.label} ${n.subtitle} ${n.summary} ${(n.aliases ?? []).join(' ')}`
+        `${n.label} ${n.subtitle} ${n.summary} ${(n.aliases ?? []).join(' ')} ${translate(n.label)} ${translate(n.summary)}`
       );
       return hay.includes(q);
     });
@@ -217,6 +218,7 @@ export function KnowledgeGraphPage({
     const matchedNodes = nodes.filter(
       (n) =>
         normQ.includes(normalizeViText(n.label)) ||
+        normQ.includes(normalizeViText(translate(n.label))) ||
         n.aliases?.some((a) => normalizeViText(a).length >= 4 && normQ.includes(normalizeViText(a)))
     );
 
@@ -245,6 +247,7 @@ export function KnowledgeGraphPage({
         latencyMs: Number(Math.max(0.3, performance.now() - t0).toFixed(2)),
         title: question,
         answer: `Chưa tìm thấy thực thể khớp trực tiếp với câu hỏi “${question}” trên Đồ thị Tri thức. Quý khách hãy thử nhập tên hiện vật (Trống Paranưng, Sách lá buông, Tranh Đông Hồ, Tượng Phật Myanmar), Tòa Trống Đồng, Tòa Cánh Diều hoặc Vườn Kiến trúc.`,
+        answerEn: `No entity in the knowledge graph directly matches “${question}”. Try the name of an object (Paranưng drum, Palm-leaf manuscript, Myanmar Buddha statue), the Bronze Drum Building, the Kite Building or the Architecture Garden.`,
         triples: [],
         highlightedNodeIds: [],
         hop1NodeIds: [],

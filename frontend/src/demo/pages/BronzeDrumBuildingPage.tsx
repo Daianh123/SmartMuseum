@@ -1,4 +1,5 @@
 import { useVisitorText } from '../visitorLanguage';
+import { matchesQuery } from '../visitorTranslate';
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -64,9 +65,9 @@ export function BronzeDrumBuildingPage({
       if (activeCat !== 'all' && p.sectionId !== activeCat) return false;
       if (!q) return true;
       return (
-        p.title.toLowerCase().includes(q) ||
-        p.caption.toLowerCase().includes(q) ||
-        p.credit.toLowerCase().includes(q)
+        matchesQuery(p.title, q) ||
+        matchesQuery(p.caption, q) ||
+        matchesQuery(p.credit, q)
       );
     });
   }, [activeCat, searchQuery]);
@@ -186,7 +187,7 @@ export function BronzeDrumBuildingPage({
             >
               <img
                 src={BRONZE_DRUM_DATA.overview.heroImage}
-                alt={BRONZE_DRUM_DATA.overview.heroAlt}
+                alt={t(BRONZE_DRUM_DATA.overview.heroAlt)}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <span className="absolute bottom-3 right-3 rounded-lg bg-[#18181B]/85 px-2.5 py-1 text-[11px] font-medium text-white">
@@ -194,7 +195,7 @@ export function BronzeDrumBuildingPage({
               </span>
             </button>
             <p className="text-xs text-[#475569] italic leading-relaxed">
-              {BRONZE_DRUM_DATA.overview.heroAlt} · {BRONZE_DRUM_DATA.overview.heroCredit}
+              {t(BRONZE_DRUM_DATA.overview.heroAlt)} · {t(BRONZE_DRUM_DATA.overview.heroCredit)}
             </p>
 
             <div className="grid grid-cols-2 gap-3 pt-2">
@@ -222,7 +223,7 @@ export function BronzeDrumBuildingPage({
             </h2>
             <div className="space-y-3 text-sm sm:text-base text-[#27272A] leading-relaxed">
               {BRONZE_DRUM_DATA.overview.introParagraphs.map((para, i) => (
-                <p key={i}>{para}</p>
+                <p key={i}>{t(para)}</p>
               ))}
             </div>
           </div>
@@ -244,7 +245,7 @@ export function BronzeDrumBuildingPage({
 
           <div className="space-y-3 text-sm text-[#3F3F46] leading-relaxed max-w-4xl">
             {BRONZE_DRUM_DATA.floorPlanSection.paragraphs.map((p, idx) => (
-              <p key={idx}>{p}</p>
+              <p key={idx}>{t(p)}</p>
             ))}
           </div>
 
@@ -273,7 +274,7 @@ export function BronzeDrumBuildingPage({
                     {t(diag.title)}
                   </div>
                   <p className="text-xs text-[#475569] leading-relaxed">{t(diag.caption)}</p>
-                  <div className="font-mono text-[10px] text-[#78350F]">{diag.credit}</div>
+                  <div className="font-mono text-[10px] text-[#78350F]">{t(diag.credit)}</div>
                 </figcaption>
               </figure>
             ))}
@@ -293,7 +294,7 @@ export function BronzeDrumBuildingPage({
               </h2>
               <div className="space-y-3 text-sm text-[#3F3F46] leading-relaxed">
                 {BRONZE_DRUM_DATA.interiorSection.paragraphs.map((p, idx) => (
-                  <p key={idx}>{p}</p>
+                  <p key={idx}>{t(p)}</p>
                 ))}
               </div>
             </div>
@@ -322,7 +323,7 @@ export function BronzeDrumBuildingPage({
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-[#78350F] px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-white">
                   <Globe2 className="w-3.5 h-3.5 text-amber-200" aria-hidden="true" />
-                  <span>{BRONZE_DRUM_DATA.frenchCooperationSubsection.badge}</span>
+                  <span>{t(BRONZE_DRUM_DATA.frenchCooperationSubsection.badge)}</span>
                 </div>
                 <h3 className="font-serif text-xl sm:text-2xl font-semibold text-[#09090B] pt-1">
                   {t(BRONZE_DRUM_DATA.frenchCooperationSubsection.title)}
@@ -336,7 +337,7 @@ export function BronzeDrumBuildingPage({
             <div className="grid lg:grid-cols-12 gap-6 items-start">
               <div className="lg:col-span-7 space-y-3 text-sm text-[#27272A] leading-relaxed">
                 {BRONZE_DRUM_DATA.frenchCooperationSubsection.paragraphs.map((para, idx) => (
-                  <p key={idx}>{para}</p>
+                  <p key={idx}>{t(para)}</p>
                 ))}
                 <ul className="space-y-1.5 pt-2 text-xs sm:text-sm text-[#18181B]">
                   {BRONZE_DRUM_DATA.frenchCooperationSubsection.highlights.map((hl) => (
@@ -345,7 +346,7 @@ export function BronzeDrumBuildingPage({
                         className="mt-2 h-1.5 w-1.5 rounded-full bg-[#78350F] shrink-0"
                         aria-hidden="true"
                       />
-                      <span>{hl}</span>
+                      <span>{t(hl)}</span>
                     </li>
                   ))}
                 </ul>
@@ -390,7 +391,7 @@ export function BronzeDrumBuildingPage({
             </h3>
             <div className="grid md:grid-cols-2 gap-4 text-sm text-[#3F3F46] leading-relaxed">
               {BRONZE_DRUM_DATA.todaySection.paragraphs.map((p, idx) => (
-                <p key={idx}>{p}</p>
+                <p key={idx}>{t(p)}</p>
               ))}
             </div>
           </div>
@@ -500,7 +501,7 @@ export function BronzeDrumBuildingPage({
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredPhotos.map((photo) => {
-                const catLabel = BRONZE_DRUM_CATEGORIES.find((c) => c.id === photo.sectionId)?.label;
+                const catLabel = BRONZE_DRUM_CATEGORIES.find((c) => c.id === photo.sectionId)?.label ?? '';
                 return (
                   <article
                     key={photo.id}
@@ -516,7 +517,7 @@ export function BronzeDrumBuildingPage({
                         />
                         <span className="absolute top-3 left-3 inline-flex items-center gap-1 rounded-full bg-white/95 backdrop-blur-xs px-3 py-1 text-[11px] font-semibold text-[#78350F] shadow-xs">
                           <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>{catLabel}</span>
+                          <span>{t(catLabel)}</span>
                         </span>
                       </div>
                       <div className="p-5 pb-3 space-y-2">
@@ -531,7 +532,7 @@ export function BronzeDrumBuildingPage({
 
                     <div className="px-5 pb-5 space-y-3">
                       <div className="font-mono text-[11px] text-[#78350F] truncate">
-                        {photo.credit}
+                        {t(photo.credit)}
                       </div>
                       <button
                         type="button"
@@ -611,7 +612,7 @@ export function BronzeDrumBuildingPage({
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F4F4F5] px-3 py-1 text-[11px] font-semibold text-[#78350F]">
                   <Building2 className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>
-                    {BRONZE_DRUM_CATEGORIES.find((c) => c.id === selectedPhoto.sectionId)?.label}
+                    {t(BRONZE_DRUM_CATEGORIES.find((c) => c.id === selectedPhoto.sectionId)?.label ?? '')}
                   </span>
                 </span>
                 <h2
@@ -642,7 +643,7 @@ export function BronzeDrumBuildingPage({
               </div>
               <figcaption className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
                 <span>{t(selectedPhoto.caption)}</span>
-                <span className="font-mono text-[11px] text-[#78350F]">{selectedPhoto.credit}</span>
+                <span className="font-mono text-[11px] text-[#78350F]">{t(selectedPhoto.credit)}</span>
               </figcaption>
             </figure>
 

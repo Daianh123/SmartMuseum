@@ -1,4 +1,4 @@
-import { useVisitorText } from '../visitorLanguage';
+import { readLanguage, useVisitorText } from '../visitorLanguage';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -148,6 +148,7 @@ export function ArtifactLookupPage({
       const formData = new FormData();
       formData.append('file', optimized.blob, optimized.filename);
       formData.append('top_k', '5');
+      formData.append('language', readLanguage());
 
       const resp = await fetch(`${API_BASE_URL}/api/vision/classify`, {
         method: 'POST',
@@ -165,8 +166,8 @@ export function ArtifactLookupPage({
       setClassifyResult(null);
       setApiError(
         err instanceof Error
-          ? t("Hiện chưa kết nối được dịch vụ nhận diện ảnh. Đang hiển thị thông tin tham khảo.")
-          : t("Hiện chưa kết nối được dịch vụ nhận diện ảnh.")
+          ? 'Hiện chưa kết nối được dịch vụ nhận diện ảnh. Đang hiển thị thông tin tham khảo.'
+          : 'Hiện chưa kết nối được dịch vụ nhận diện ảnh.'
       );
     } finally {
       if (!signal?.aborted) {
@@ -193,7 +194,7 @@ export function ArtifactLookupPage({
         setApiError(
           err instanceof Error
             ? `Lỗi phân tích ảnh mẫu: ${err.message}`
-            : t("Lỗi phân tích ảnh mẫu.")
+            : 'Lỗi phân tích ảnh mẫu.'
         );
       }
     },
@@ -267,7 +268,7 @@ export function ArtifactLookupPage({
   const displayName = top1?.display_name ?? matchedArtifact?.name ?? 'Đang nhận diện hiện vật';
   const displayEthnic =
     top1?.ethnic_group ||
-    (matchedArtifact ? `Dân tộc ${matchedArtifact.ethnicGroup}` : t("Bộ sưu tập Cổ vật"));
+    (matchedArtifact ? t(`Dân tộc ${matchedArtifact.ethnicGroup}`) : t("Bộ sưu tập Cổ vật"));
   const displayLang = top1?.language_family || matchedArtifact?.languageFamily || 'Bộ sưu tập Bảo tàng';
   const displayLocation =
     top1?.location || matchedArtifact?.location || 'Kho sưu tập Bảo tàng · Trang Sưu tập';
@@ -367,7 +368,7 @@ export function ArtifactLookupPage({
                   }`}
                 >
                   <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                  {cameraPreviewActive ? t("Đang bật khung Camera") : 'Khung Camera'}
+                  {cameraPreviewActive ? t("Đang bật khung Camera") : t("Khung Camera")}
                 </button>
               </div>
             </div>
@@ -375,7 +376,7 @@ export function ArtifactLookupPage({
             <div className="relative overflow-hidden rounded-xl border border-[#E4E4E7] bg-[#18181B] aspect-[4/3] flex items-center justify-center p-2">
               <img
                 src={customPhoto?.url ?? selectedScan.image}
-                alt={customPhoto?.name ?? selectedScan.label}
+                alt={customPhoto?.name ?? t(selectedScan.label)}
                 className="max-h-full max-w-full object-contain rounded"
               />
               <div className={`absolute inset-4 sm:inset-5 rounded-lg border-2 pointer-events-none ${viewfinderBorderClass}`}>
@@ -386,9 +387,9 @@ export function ArtifactLookupPage({
                       {t("Đang tìm kiếm hiện vật...")}
                     </>
                   ) : top1 ? (
-                    `${top1.display_name} · ${top1PctLabel}`
+                    `${t(top1.display_name)} · ${top1PctLabel}`
                   ) : (
-                    `${selectedScan.bboxLabel} · ${selectedScan.confidence}`
+                    `${t(selectedScan.bboxLabel)} · ${selectedScan.confidence}`
                   )}
                 </span>
               </div>
@@ -427,7 +428,7 @@ export function ArtifactLookupPage({
                           active ? 'text-amber-200' : 'text-[#78350F]'
                         }`}
                       >
-                        {scan.galleryNote}
+                        {t(scan.galleryNote)}
                       </div>
                     </button>
                   );
@@ -441,17 +442,17 @@ export function ArtifactLookupPage({
             {apiError && (
               <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 flex items-start gap-2">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true" />
-                <span>{apiError}</span>
+                <span>{t(apiError)}</span>
               </div>
             )}
 
             <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#E4E4E7] pb-4">
               <div>
                 <span className="font-mono text-xs uppercase tracking-wider text-[#78350F]">
-                  {classifyResult?.tier_label ?? 'Hồ sơ Cổ vật Nhận diện'}
+                  {t(classifyResult?.tier_label ?? 'Hồ sơ Cổ vật Nhận diện')}
                 </span>
                 <h2 className="font-serif text-2xl font-semibold text-[#09090B] mt-1">
-                  {displayName}
+                  {t(displayName)}
                 </h2>
               </div>
 
@@ -484,7 +485,7 @@ export function ArtifactLookupPage({
                     {t("Đề xuất hiện vật tương tự")}
                   </div>
                   <p className="text-xs text-[#57534E] leading-relaxed">
-                    {classifyResult.tier_message}
+                    {t(classifyResult.tier_message)}
                   </p>
                 </div>
 
@@ -499,7 +500,7 @@ export function ArtifactLookupPage({
                           {sug.image_url ? (
                             <img
                               src={sug.image_url}
-                              alt={sug.display_name}
+                              alt={t(sug.display_name)}
                               className="w-full h-full object-cover"
                             />
                           ) : (
@@ -511,14 +512,14 @@ export function ArtifactLookupPage({
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <span className="font-semibold text-xs text-[#09090B] break-words">
-                              {sug.display_name}
+                              {t(sug.display_name)}
                             </span>
                             <span className="font-mono text-[11px] font-semibold text-[#78350F] shrink-0">
                               {sug.confidence_pct.toFixed(1)}%
                             </span>
                           </div>
                           <div className="text-[11px] text-[#475569] mt-0.5 line-clamp-1">
-                            {sug.similarity_note} · {sug.ethnic_group || sug.category}
+                            {t(sug.similarity_note)} · {t(sug.ethnic_group || sug.category)}
                           </div>
                         </div>
                       </div>
@@ -548,7 +549,7 @@ export function ArtifactLookupPage({
                   {t("Chưa nhận diện rõ hiện vật — Vui lòng thử chụp lại")}
                 </div>
                 <p className="text-xs text-rose-800 leading-relaxed">
-                  {classifyResult.tier_message}
+                  {t(classifyResult.tier_message)}
                 </p>
                 <button
                   type="button"
@@ -565,24 +566,24 @@ export function ArtifactLookupPage({
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
                 <div className="text-[#475569]">{t("Dân tộc / Nhóm hiện vật")}</div>
-                <div className="font-semibold text-[#09090B] mt-1">{displayEthnic}</div>
+                <div className="font-semibold text-[#09090B] mt-1">{t(displayEthnic)}</div>
               </div>
               <div className="rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
                 <div className="text-[#475569]">{t("Ngữ hệ / Phân loại")}</div>
-                <div className="font-semibold text-[#09090B] mt-1">{displayLang}</div>
+                <div className="font-semibold text-[#09090B] mt-1">{t(displayLang)}</div>
               </div>
               <div className="col-span-2 rounded-xl border border-[#E4E4E7] bg-[#FAFAFA] p-3.5">
                 <div className="text-[#475569]">{t("Vị trí trưng bày")}</div>
-                <div className="font-semibold text-[#09090B] mt-1">{displayLocation}</div>
+                <div className="font-semibold text-[#09090B] mt-1">{t(displayLocation)}</div>
               </div>
             </div>
 
-            <p className="text-sm text-[#3F3F46] leading-relaxed">{displayDescription}</p>
+            <p className="text-sm text-[#3F3F46] leading-relaxed">{t(displayDescription)}</p>
 
             {displayCulturalMeaning && (
               <div className="rounded-xl border-l-4 border-[#78350F] bg-[#FEFCE8]/70 p-4 text-xs sm:text-sm text-[#3F3F46]">
                 <strong className="text-[#09090B] block mb-1">{t("Giá trị văn hóa:")}</strong>
-                {displayCulturalMeaning}
+                {t(displayCulturalMeaning)}
               </div>
             )}
 
@@ -645,7 +646,7 @@ export function ArtifactLookupPage({
                           }}
                           className="font-medium text-[#18181B] hover:text-[#78350F] hover:underline truncate min-w-0"
                         >
-                          #{pred.rank} · {pred.display_name}
+                          #{pred.rank} · {t(pred.display_name)}
                         </a>
                         <span className="font-mono text-[11px] text-[#475569] shrink-0">
                           {pred.confidence_pct.toFixed(2)}%

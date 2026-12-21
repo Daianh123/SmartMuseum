@@ -1,5 +1,6 @@
 import { API_BASE_URL } from './apiConfig';
 import { ARTIFACTS_COLLECTION } from './vmeData';
+import { translate } from './visitorTranslate';
 import type { KGEdge, KGNode } from '../types';
 
 export function formatRelationLabel(relation: string): string {
@@ -52,6 +53,8 @@ export interface GraphRagReasoningResult {
   latencyMs: number;
   title: string;
   answer: string;
+  /** English version of a locally composed answer; absent for backend answers. */
+  answerEn?: string;
   triples: KnowledgeTriple[];
   highlightedNodeIds: string[];
   hop1NodeIds: string[];
@@ -1279,6 +1282,7 @@ export function runLocalTwoHopPathReasoning(
 
   // 3) Nếu cách nhau > 2 hop, tìm đường ngắn nhất bằng BFS (tối đa 4 bước) để vẫn minh họa liên thông
   let extraHopAnswer = '';
+  let extraHopAnswerEn = '';
   if (collectedEdges.length === 0) {
     const queue: Array<{ nid: string; pathEdges: KnowledgeEdge[]; pathNodes: string[] }> = [
       { nid: startId, pathEdges: [], pathNodes: [startId] },
@@ -1315,6 +1319,8 @@ export function runLocalTwoHopPathReasoning(
       });
       const chainLabels = foundPath.pathNodes.map((id) => byId.get(id)?.label ?? id).join(' → ');
       extraHopAnswer = `Hai thực thể cách nhau ${foundPath.pathEdges.length} bước bắc cầu trong Đồ thị Tri thức theo chuỗi: ${chainLabels}.`;
+      const chainLabelsEn = foundPath.pathNodes.map((id) => translate(byId.get(id)?.label ?? id)).join(' → ');
+      extraHopAnswerEn = `The two entities are ${foundPath.pathEdges.length} steps apart in the knowledge graph: ${chainLabelsEn}.`;
     }
   }
 
@@ -1331,14 +1337,23 @@ export function runLocalTwoHopPathReasoning(
 
   const highlightedNodes = Array.from(new Set([startId, endId, ...hop1Set, ...hop2Set]));
 
+  const startEn = translate(startNode.label);
+  const endEn = translate(endNode.label);
+  const factsEn = triples.map((t) => translate(t.fact));
+
   let answer: string;
+  let answerEn: string;
   if (triples.length === 0) {
+    answerEn = `No short connection (4 steps or fewer) was found between **${startEn}** and **${endEn}** in the current graph.`;
     answer = `Không tìm thấy đường liên kết ngắn (≤ 4 bước) giữa **${startNode.label}** và **${endNode.label}** trong nhánh đồ thị hiện tại.`;
   } else if (extraHopAnswer) {
+    answerEn = `${extraHopAnswerEn} In detail: ${factsEn.join(' ')}`;
     answer = `${extraHopAnswer} Cụ thể: ${triples.map((t) => t.fact).join(' ')}`;
   } else if (bridgeNames.length > 0) {
+    answerEn = `In the knowledge graph, **${startEn}** and **${endEn}** are connected through **${bridgeNames.map((name) => translate(name)).join(', ')}**. ${factsEn.slice(0, 4).join(' ')}`;
     answer = `Trên Đồ thị Tri thức, **${startNode.label}** và **${endNode.label}** được kết nối bắc cầu qua thực thể trung gian **${bridgeNames.join(', ')}**. ${triples.slice(0, 4).map((t) => t.fact).join(' ')}`;
   } else {
+    answerEn = `**${startEn}** is directly linked to **${endEn}**: ${factsEn.join(' ')}`;
     answer = `**${startNode.label}** có liên kết trực tiếp tới **${endNode.label}**: ${triples.map((t) => t.fact).join(' ')}`;
   }
 
@@ -1348,6 +1363,7 @@ export function runLocalTwoHopPathReasoning(
     latencyMs: Number(Math.max(0.4, performance.now() - t0).toFixed(2)),
     title: `${startNode.label} ↔ ${endNode.label}`,
     answer,
+    answerEn,
     triples,
     highlightedNodeIds: highlightedNodes,
     hop1NodeIds: Array.from(hop1Set),
@@ -1418,19 +1434,20 @@ export function runLocalNodeReasoning(
   }
 
   const hop1Labels = Array.from(hop1NodeIds)
-    .map((id) => byId.get(id)?.label)
-    .filter(Boolean)
+    .flatMap((id) => byId.get(id)?.label ?? [])
     .slice(0, 4);
   const hop2Labels = Array.from(hop2NodeIds)
-    .map((id) => byId.get(id)?.label)
-    .filter(Boolean)
+    .flatMap((id) => byId.get(id)?.label ?? [])
     .slice(0, 4);
 
   const parts = [`**${center.label}**: ${center.summary}`];
+  const partsEn = [`**${translate(center.label)}**: ${translate(center.summary)}`];
   if (hop1Labels.length > 0) {
+    partsEn.push(`Directly linked to: **${hop1Labels.map(translate).join(', ')}**.`);
     parts.push(`Liên kết trực tiếp với: **${hop1Labels.join(', ')}**.`);
   }
   if (hop2Labels.length > 0) {
+    partsEn.push(`Extended links to: **${hop2Labels.map(translate).join(', ')}**.`);
     parts.push(`Liên kết mở rộng tới: **${hop2Labels.join(', ')}**.`);
   }
 
@@ -1440,6 +1457,7 @@ export function runLocalNodeReasoning(
     latencyMs: Number(Math.max(0.3, performance.now() - t0).toFixed(2)),
     title: center.label,
     answer: parts.join(' '),
+    answerEn: partsEn.join(' '),
     triples,
     highlightedNodeIds: [nodeId, ...hop1NodeIds, ...hop2NodeIds],
     hop1NodeIds: Array.from(hop1NodeIds),

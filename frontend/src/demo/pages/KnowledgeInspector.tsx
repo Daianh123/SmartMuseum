@@ -1,4 +1,4 @@
-import { useVisitorText } from '../visitorLanguage';
+import { useVisitorLanguage, useVisitorText } from '../visitorLanguage';
 import { Fragment, useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -66,6 +66,8 @@ export function KnowledgeInspector({
   onOpenChatbot,
 }: KnowledgeInspectorProps) {
   const t = useVisitorText();
+  const language = useVisitorLanguage();
+  const reasoningAnswer = language === 'EN' ? reasoning.answerEn ?? t(reasoning.answer) : reasoning.answer;
   const [speakingContextKey, setSpeakingContextKey] = useState<string | null>(null);
   const [ttsSupported] = useState<boolean>(
     typeof window !== 'undefined' && 'speechSynthesis' in window
@@ -104,11 +106,11 @@ export function KnowledgeInspector({
     }
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(textToRead.replace(/\*\*/g, ''));
-    utterance.lang = 'vi-VN';
+    utterance.lang = language === 'EN' ? 'en-US' : 'vi-VN';
     utterance.rate = 0.98;
     const voices = window.speechSynthesis.getVoices();
-    const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith('vi'));
-    if (viVoice) utterance.voice = viVoice;
+    const voice = voices.find((v) => v.lang.toLowerCase().startsWith(language.toLowerCase()));
+    if (voice) utterance.voice = voice;
     utterance.onend = () => setSpeakingContextKey(null);
     utterance.onerror = () => setSpeakingContextKey(null);
     setSpeakingContextKey(currentContextKey);
@@ -218,7 +220,7 @@ export function KnowledgeInspector({
                         className="h-2 w-2 rounded-full"
                         style={{ backgroundColor: NODE_TYPE_META[selectedNode.type].color }}
                       />
-                      {NODE_TYPE_META[selectedNode.type].label}
+                      {t(NODE_TYPE_META[selectedNode.type].label)}
                     </span>
 
                     <span className="font-mono text-[10px] uppercase tracking-wider text-[#1F2421]/60">
@@ -247,7 +249,7 @@ export function KnowledgeInspector({
                       disabled={!ttsSupported}
                       onClick={() =>
                         handleToggleTts(
-                          `${selectedNode.label}. ${selectedNode.subtitle}. ${selectedNode.summary}`
+                          `${t(selectedNode.label)}. ${t(selectedNode.subtitle)}. ${t(selectedNode.summary)}`
                         )
                       }
                       className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all cursor-pointer disabled:opacity-50 ${
@@ -304,8 +306,8 @@ export function KnowledgeInspector({
                           <div className="flex items-center justify-between gap-2">
                             <span className="font-mono text-[10px] font-semibold tracking-wide text-[#7F5539]">
                               {direction === 'out'
-                                ? `${formatRelationLabel(edge.relation)} →`
-                                : `← ${formatRelationLabel(edge.relation)}`}
+                                ? `${t(formatRelationLabel(edge.relation))} →`
+                                : `← ${t(formatRelationLabel(edge.relation))}`}
                             </span>
                             <span className="text-[11px] font-semibold text-[#2C4A3E] group-hover:text-[#1F2421] inline-flex items-center gap-1">
                               {t(neighbor.label)}
@@ -313,7 +315,7 @@ export function KnowledgeInspector({
                             </span>
                           </div>
                           <p className="mt-1 text-xs text-[#1F2421]/75 leading-relaxed">
-                            {edge.fact}
+                            {t(edge.fact)}
                           </p>
                         </button>
                       ))}
@@ -382,7 +384,7 @@ export function KnowledgeInspector({
                   onChange={(e) => setQuestionInput(e.target.value)}
                   placeholder={
                     selectedNode
-                      ? `Hỏi về ${selectedNode.label}...`
+                      ? t(`Hỏi về ${selectedNode.label}...`)
                       : t("Ví dụ: Những hiện vật nào ở Tòa Cánh Diều?")
                   }
                   className="flex-1 rounded-xl border border-[#1F2421]/20 bg-[#F9F8F6] px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#1F2421]/45 focus:border-[#C59B27] focus:bg-white focus:outline-none"
@@ -403,7 +405,7 @@ export function KnowledgeInspector({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#78350F]">
                   <Sparkles className="w-3.5 h-3.5 text-[#C59B27]" aria-hidden="true" />
-                  {reasoning.engineLabel}
+                  {t(reasoning.engineLabel)}
                 </span>
               </div>
 
@@ -412,13 +414,13 @@ export function KnowledgeInspector({
               </h3>
 
               <p className="text-xs sm:text-[13px] leading-relaxed text-[#1F2421]/90">
-                {renderBoldText(reasoning.answer)}
+                {renderBoldText(reasoningAnswer)}
               </p>
 
               <button
                 type="button"
                 disabled={!ttsSupported}
-                onClick={() => handleToggleTts(reasoning.answer)}
+                onClick={() => handleToggleTts(reasoningAnswer)}
                 className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#78350F] hover:text-[#1F2421] cursor-pointer"
               >
                 <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -447,11 +449,11 @@ export function KnowledgeInspector({
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="text-xs font-semibold text-[#1F2421] leading-snug">
-                          <span>{triple.source}</span>{' '}
+                          <span>{t(triple.source)}</span>{' '}
                           <span className="font-mono text-[10px] font-bold text-[#7F5539] px-1">
-                            · {formatRelationLabel(triple.relation)} →
+                            · {t(formatRelationLabel(triple.relation))} →
                           </span>{' '}
-                          <span>{triple.target}</span>
+                          <span>{t(triple.target)}</span>
                         </div>
                         <span
                           className={`shrink-0 rounded-md px-1.5 py-0.5 font-mono text-[10px] font-bold text-white ${
@@ -461,7 +463,7 @@ export function KnowledgeInspector({
                           {t("Bước")} {triple.hop}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#1F2421]/75 leading-relaxed">{triple.fact}</p>
+                      <p className="text-[11px] text-[#1F2421]/75 leading-relaxed">{t(triple.fact)}</p>
                     </div>
                   ))}
                 </div>

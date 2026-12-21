@@ -1,5 +1,6 @@
 import rawKnowledge from './vmeKnowledge.json';
 import rawVimuseumQa from './vimuseumQa.json';
+import { translate } from '../src/demo/visitorTranslate';
 
 interface AiBinding {
   run(
@@ -867,7 +868,13 @@ function detectImageMime(bytes: Uint8Array): string {
   return 'image/jpeg';
 }
 
-async function classifyImageWithWorkersAi(env: WorkerEnv, rawBytes: Uint8Array, topK = 5) {
+async function classifyImageWithWorkersAi(
+  env: WorkerEnv,
+  rawBytes: Uint8Array,
+  topK = 5,
+  lang: 'VI' | 'EN' | 'FR' = 'VI'
+) {
+  const descriptionLanguage = lang === 'EN' ? 'English' : lang === 'FR' ? 'French' : 'Vietnamese';
   const t0 = Date.now();
   const catalogList = KB.artifacts
     .map((a) => `- "${a.id}": ${a.name} (${a.ethnic_group}, ${a.category})`)
@@ -882,13 +889,13 @@ async function classifyImageWithWorkersAi(env: WorkerEnv, rawBytes: Uint8Array, 
     .join('\n');
 
   const prompt = `You are an accurate Vietnamese & Southeast Asian museum artifact classifier.
-Step 1: Visually identify what object is ACTUALLY in the photo (material, shape, cultural type) in 1-2 short Vietnamese sentences as "visual_description".
+Step 1: Visually identify what object is ACTUALLY in the photo (material, shape, cultural type) in 1-2 short ${descriptionLanguage} sentences as "visual_description".
 Step 2: Rank top ${Math.min(5, Math.max(3, topK))} IDs ONLY from the allowed list below.
 Allowed IDs:
 ${catalogList}
 
 Respond ONLY with strict valid JSON (no markdown fences):
-{"visual_description":"Mô tả ngắn bằng tiếng Việt vật thể thực tế thấy trong ảnh.","candidates":[{"id":"<allowed_id>","confidence":0.85},{"id":"<allowed_id_2>","confidence":0.10},{"id":"<allowed_id_3>","confidence":0.05}]}
+{"visual_description":"<short ${descriptionLanguage} description of the object actually seen in the photo>","candidates":[{"id":"<allowed_id>","confidence":0.85},{"id":"<allowed_id_2>","confidence":0.10},{"id":"<allowed_id_3>","confidence":0.05}]}
 
 CRITICAL RULES:
 - Match object category strictly! NEVER map a bronze drum to ceramic_pots (use "dong_son_bronze_drum"), NEVER map a gilded/carved Buddha statue to tranh-dong-ho or textiles (use "sea_buddha_statue"), NEVER map a painting to a sculpture.
@@ -1177,7 +1184,7 @@ function computeTicketEstimate(
   const summaryText = `TÍNH TOÁN CHI PHÍ CHÍNH XÁC (BẮT BUỘC DÙNG ĐÚNG CON SỐ NÀY, KHÔNG CỘNG THIẾU TIỀN VÉ):\n${linesVi.join('\n')}`;
   const fallbackReply =
     lang === 'EN'
-      ? `Estimated total for ${count} visitors (${tierLabelVi}): Admission ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Tour guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
+      ? `Estimated total for ${count} visitors (${translate(tierLabelVi)}): Admission ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Tour guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
       : lang === 'FR'
       ? `Coût total estimé pour ${count} visiteurs : Billets ${formatVnd(ticketSubtotal)}${wantsGuide ? ` + Guide ${formatVnd(guideFee)}` : ''} = **${formatVnd(grandTotal)}**.`
       : `${linesVi.join('\n')}\n\nQuý khách có thể đặt vé trực tuyến tại mục **Đặt vé (\`#/dat-ve\`)** để nhận thẻ QR vào cổng ngay.`;
@@ -1236,6 +1243,12 @@ function findArtifactsByLanguageFamily(normQ: string): { label: string; artifact
     }
   }
   return null;
+}
+
+function listArtifactsInEnglish(artifacts: ArtifactEntry[]): string {
+  return artifacts
+    .map((a) => `• **${translate(a.name)}** (${a.catalog_code}) — ${translate(a.ethnic_group)} · ${translate(a.location)}`)
+    .join('\n');
 }
 
 function buildGroundedContext(
@@ -1313,8 +1326,12 @@ function buildGroundedContext(
     const lines = langFamilyHit.artifacts
       .map((a) => `• **${a.name}** (${a.catalog_code}) — Dân tộc ${a.ethnic_group} · ${a.location}`)
       .join('\n');
-    fallbackReply = `Trong bộ sưu tập của Bảo tàng Dân tộc học Việt Nam hiện có **${langFamilyHit.artifacts.length} hiện vật** thuộc **${langFamilyHit.label}**:\n\n${lines}`;
-    contextParts.push(fallbackReply);
+    const factText = `Trong bộ sưu tập của Bảo tàng Dân tộc học Việt Nam hiện có **${langFamilyHit.artifacts.length} hiện vật** thuộc **${langFamilyHit.label}**:\n\n${lines}`;
+    fallbackReply =
+      lang === 'EN'
+        ? `The museum’s collection has **${langFamilyHit.artifacts.length} objects** from this language group:\n\n${listArtifactsInEnglish(langFamilyHit.artifacts)}`
+        : factText;
+    contextParts.push(factText);
   } else if (askingEthnicList && !isWebsiteGuideQuery && !calc) {
     intent = 'ethnic_query';
     activeArtifactId = matchedEthnicArts[0].id;
@@ -1322,8 +1339,12 @@ function buildGroundedContext(
     const lines = matchedEthnicArts
       .map((a) => `• **${a.name}** (${a.catalog_code}) — ${a.short_note} (${a.location})`)
       .join('\n');
-    fallbackReply = `Trong bộ sưu tập hiện tại có ${matchedEthnicArts.length} hiện vật của dân tộc **${matchedEthnicArts[0].ethnic_group}**:\n\n${lines}`;
-    contextParts.push(fallbackReply);
+    const factText = `Trong bộ sưu tập hiện tại có ${matchedEthnicArts.length} hiện vật của dân tộc **${matchedEthnicArts[0].ethnic_group}**:\n\n${lines}`;
+    fallbackReply =
+      lang === 'EN'
+        ? `The collection has ${matchedEthnicArts.length} **${translate(matchedEthnicArts[0].ethnic_group)}** objects:\n\n${listArtifactsInEnglish(matchedEthnicArts)}`
+        : factText;
+    contextParts.push(factText);
   } else if (
     !calc &&
     matchedArtifacts.length > 0 &&
@@ -1346,8 +1367,8 @@ function buildGroundedContext(
     }
 
     if (lang === 'EN') {
-      fallbackReply = `${art.name} (${art.catalog_code}) — ${art.ethnic_group} (${art.language_family}).\n${art.summary_en}\nLocation: ${art.location}.`;
-      followUps = [`Where is ${art.name} displayed?`, 'What are ticket prices and opening hours?'];
+      fallbackReply = `${translate(art.name)} (${art.catalog_code}) — ${translate(art.ethnic_group)} (${translate(art.language_family)}).\n${art.summary_en}\nLocation: ${translate(art.location)}.`;
+      followUps = [`Tell me about the ${translate(art.name)}.`, 'What are ticket prices and opening hours?'];
     } else if (lang === 'FR') {
       fallbackReply = `${art.name} (${art.catalog_code}) — ${art.ethnic_group}.\n${art.summary_fr}\nLieu d'exposition : ${art.location}.`;
       followUps = ['Quels sont les horaires et tarifs ?', 'Parlez-moi du Jardin architectural.'];
@@ -1549,7 +1570,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
 
   // Image-in-Chat pipeline (incorporates visual_description + extended museum classes + user question)
   if (localVision || imageBytes) {
-    const visionRes = localVision ?? (await classifyImageWithWorkersAi(env, imageBytes!, 5));
+    const visionRes = localVision ?? (await classifyImageWithWorkersAi(env, imageBytes!, 5, language));
     const tier = visionRes.confidence_tier;
     const top1 = visionRes.top1_prediction;
     const matchedArt = top1.artifact_id ? ARTIFACTS_BY_ID.get(top1.artifact_id) : undefined;
@@ -1566,18 +1587,18 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
       ? `\n\n• **Mô tả hình ảnh:** ${visionRes.visual_description}`
       : '';
 
-    let reply = visionRes.tier_message;
+    let reply = language === 'EN' ? translate(visionRes.tier_message) : visionRes.tier_message;
     if (tier === 'high' && matchedArt) {
       reply =
         language === 'EN'
-          ? `Identified artifact (${top1.confidence_pct}%): **${matchedArt.name}** (${matchedArt.ethnic_group}). ${matchedArt.summary_en} Displayed at: ${matchedArt.location}.`
+          ? `Identified artifact (${top1.confidence_pct}%): **${translate(matchedArt.name)}** (${translate(matchedArt.ethnic_group)}). ${matchedArt.summary_en} Displayed at: ${translate(matchedArt.location)}.`
           : language === 'FR'
           ? `Objet identifié (${top1.confidence_pct}%) : **${matchedArt.name}** (${matchedArt.ethnic_group}). ${matchedArt.summary_fr} Emplacement : ${matchedArt.location}.`
           : `Ảnh khớp với **${matchedArt.name}** (${top1.confidence_pct}%).${visDescLine}\n\n${matchedArt.description}\n• **Chất liệu:** ${matchedArt.material}\n• **Vị trí trưng bày:** ${matchedArt.location}`;
     } else if (matchedExt && top1.class_id !== 'out_of_catalog' && (tier === 'high' || tier === 'suggest_similar')) {
       reply =
         language === 'EN'
-          ? `Identified as **${matchedExt.display_name}** (${top1.confidence_pct}%). ${matchedExt.short_description} Location: ${matchedExt.location}.`
+          ? `Identified as **${translate(matchedExt.display_name)}** (${top1.confidence_pct}%). ${translate(matchedExt.short_description)} Location: ${translate(matchedExt.location)}.`
           : language === 'FR'
           ? `Identifié comme **${matchedExt.display_name}** (${top1.confidence_pct}%). ${matchedExt.short_description} Emplacement : ${matchedExt.location}.`
           : `Ảnh trùng khớp với **${matchedExt.display_name}** (${top1.confidence_pct}%).${visDescLine}\n\n${matchedExt.short_description}\n• **Chất liệu:** ${matchedExt.material}\n• **Vị trí trưng bày / Tham khảo:** ${matchedExt.location}`;
@@ -1587,7 +1608,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
         : `\n• **Vị trí / Sưu tập tham khảo:** ${top1.location}`;
       reply =
         language === 'EN'
-          ? `Similarity ${top1.confidence_pct}% with **${top1.display_name}**.${visionRes.visual_description ? ` (${visionRes.visual_description})` : ''} Displayed at: ${top1.location}.`
+          ? `Similarity ${top1.confidence_pct}% with **${translate(top1.display_name)}**.${visionRes.visual_description ? ` (${visionRes.visual_description})` : ''} Displayed at: ${translate(top1.location)}.`
           : language === 'FR'
           ? `Correspondance à ${top1.confidence_pct}% avec **${top1.display_name}**. Emplacement : ${top1.location}.`
           : `Hiện vật trong ảnh có độ tương đồng ${top1.confidence_pct}% với **${top1.display_name}**.${visDescLine}${note}\n\nMời quý khách xem các hiện vật gần giống nhất bên dưới kèm đường dẫn tới trang sưu tầm.`;
@@ -1608,7 +1629,12 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
       vision_result: visionRes,
       similar_suggestions: visionRes.similar_suggestions,
       related_artifacts: relatedCards.slice(0, 4),
-      follow_up_prompts: matchedArt
+      follow_up_prompts: language === 'EN'
+        ? [
+            ...(matchedArt ? [`Tell me about the ${translate(matchedArt.name)}.`] : []),
+            'What are the opening hours and ticket prices?',
+          ]
+        : matchedArt
         ? [`${matchedArt.name} làm từ chất liệu gì?`, `${matchedArt.name} trưng bày ở đâu?`]
         : matchedExt && top1.class_id !== 'out_of_catalog'
         ? ['Hiện vật Tòa Cánh Diều trưng bày những gì?', 'Giá vé và giờ mở cửa bảo tàng?']
@@ -1634,7 +1660,10 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
       vision_result: null,
       similar_suggestions: [],
       related_artifacts: [],
-      follow_up_prompts: ['Bảo tàng mở cửa mấy giờ?', 'Hướng dẫn cách đặt vé online?'],
+      follow_up_prompts:
+        language === 'EN'
+          ? ['What are the opening hours and ticket prices?', 'How do I book tickets online?']
+          : ['Bảo tàng mở cửa mấy giờ?', 'Hướng dẫn cách đặt vé online?'],
     });
   }
 
@@ -1736,7 +1765,7 @@ Rules:
 - If the visitor asks multiple questions in one message (e.g., opening hours AND an artifact's floor/material), explicitly answer EVERY part.
 - If the facts list multiple artifacts (e.g., for an ethnic group or language family) or compare materials/details, include ALL listed items concisely.
 - NEVER invent ticket prices, dates, museum names, or gallery locations not explicitly stated in the facts.
-- NEVER mention technical/AI terms (no RAG, LLM, ONNX, model, vector, knowledge graph).`;
+${language === 'EN' ? '- Write the whole answer in English and translate Vietnamese object names, materials and places. Keep only proper names in Vietnamese.\n' : ''}- NEVER mention technical/AI terms (no RAG, LLM, ONNX, model, vector, knowledge graph).`;
 
       const aiResp = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
         messages: [
@@ -2814,6 +2843,7 @@ export default {
       try {
         let rawBytes: Uint8Array | null = null;
         let topK = 5;
+        let lang: 'VI' | 'EN' = 'VI';
         const ct = (request.headers.get('content-type') || '').toLowerCase();
         if (ct.includes('application/json')) {
           const payload = (await request.json()) as {
@@ -2845,12 +2875,13 @@ export default {
             rawBytes = base64ToUint8(String(form.get('image_base64')));
           }
           if (form.get('top_k')) topK = Number(form.get('top_k')) || 5;
+          if (form.get('language') === 'EN') lang = 'EN';
         }
 
         if (!rawBytes || rawBytes.byteLength === 0) {
           return jsonResponse({ detail: "Missing 'file' or 'image_base64'." }, 400);
         }
-        const res = await classifyImageWithWorkersAi(env, rawBytes, topK);
+        const res = await classifyImageWithWorkersAi(env, rawBytes, topK, lang);
         return jsonResponse(res);
       } catch (err) {
         return jsonResponse({ detail: `Classification error: ${String(err)}` }, 422);

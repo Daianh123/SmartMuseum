@@ -402,7 +402,7 @@ export function GlobalChatbotWidget({
     const finalText =
       content ||
       (attachedArtifact
-        ? `Hãy giới thiệu chi tiết về ${attachedArtifact.name}.`
+        ? t(`Hãy giới thiệu chi tiết về ${attachedArtifact.name}.`)
         : t("Hãy nhận diện và giới thiệu hiện vật trong ảnh đính kèm."));
 
     const resolvedMode: 'text' | 'voice' | 'multimodal' =
@@ -620,7 +620,7 @@ export function GlobalChatbotWidget({
           <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-white">
             {messages.map((msg) => {
               const isWelcome = msg.id === 'msg-welcome';
-              const displayText = isWelcome ? t(msg.text) : msg.text;
+              const displayText = msg.role === 'user' ? msg.text : t(msg.text);
               const isUser = msg.role === 'user';
               const isSpeaking = speakingMsgId === msg.id;
               const isLoadingTts = ttsLoadingId === msg.id;
@@ -643,12 +643,12 @@ export function GlobalChatbotWidget({
                         {msg.attachedImageUrl && (
                           <img
                             src={msg.attachedImageUrl}
-                            alt={msg.attachedArtifactName ?? 'Ảnh đính kèm'}
+                            alt={t(msg.attachedArtifactName ?? 'Ảnh đính kèm')}
                             className="h-9 w-9 rounded-lg object-cover shrink-0"
                           />
                         )}
                         <span className="truncate font-medium">
-                          {msg.attachedArtifactName ?? 'Ảnh hiện vật tải lên'}
+                          {t(msg.attachedArtifactName ?? 'Ảnh hiện vật tải lên')}
                         </span>
                       </div>
                     )}
@@ -675,16 +675,16 @@ export function GlobalChatbotWidget({
                                   {sug.image_url && (
                                     <img
                                       src={sug.image_url}
-                                      alt={sug.display_name}
+                                      alt={t(sug.display_name)}
                                       className="h-9 w-9 rounded object-cover shrink-0 border border-[#E4E4E7]"
                                     />
                                   )}
                                   <div className="min-w-0">
                                     <div className="text-[11px] font-semibold text-[#09090B] truncate">
-                                      {sug.display_name}
+                                      {t(sug.display_name)}
                                     </div>
                                     <div className="text-[10px] text-[#78350F] font-mono">
-                                      {sug.confidence_pct.toFixed(1)}% · {sug.ethnic_group || sug.category}
+                                      {sug.confidence_pct.toFixed(1)}% · {t(sug.ethnic_group || sug.category)}
                                     </div>
                                   </div>
                                 </div>
@@ -720,7 +720,7 @@ export function GlobalChatbotWidget({
                                 {card.image && (
                                   <img
                                     src={card.image}
-                                    alt={card.name}
+                                    alt={t(card.name)}
                                     className="h-9 w-9 rounded object-cover shrink-0 border border-[#E4E4E7]"
                                   />
                                 )}
@@ -729,7 +729,7 @@ export function GlobalChatbotWidget({
                                     {t(card.name)}
                                   </div>
                                   <div className="text-[10px] text-[#475569] truncate">
-                                    {t("Dân tộc")} {card.ethnic_group}
+                                    {t(`Dân tộc ${card.ethnic_group}`)}
                                   </div>
                                 </div>
                               </div>
@@ -756,7 +756,7 @@ export function GlobalChatbotWidget({
                         <Mic className="w-2.5 h-2.5" aria-hidden="true" /> {t("Giọng nói")}
                       </span>
                     )}
-                    <span>{isWelcome ? t(msg.timestamp) : msg.timestamp}</span>
+                    <span>{t(msg.timestamp)}</span>
                     {!isUser && (
                       <button
                         type="button"
@@ -768,7 +768,7 @@ export function GlobalChatbotWidget({
                         ) : (
                           <Volume2 className="w-3 h-3" aria-hidden="true" />
                         )}
-                        {isLoadingTts ? t("Đang tạo âm thanh...") : isSpeaking ? t("Dừng nghe") : 'Nghe'}
+                        {isLoadingTts ? t("Đang tạo âm thanh...") : isSpeaking ? t("Dừng nghe") : t("Nghe")}
                       </button>
                     )}
                   </div>
@@ -825,7 +825,7 @@ export function GlobalChatbotWidget({
                   <div className="inline-flex items-center gap-1.5 rounded-lg border border-[#78350F]/40 bg-amber-50 px-2.5 py-1 text-[11px] text-[#78350F]">
                     <img
                       src={attachedArtifact.image}
-                      alt={attachedArtifact.name}
+                      alt={t(attachedArtifact.name)}
                       className="h-4 w-4 rounded object-cover"
                     />
                     <span className="font-medium max-w-[180px] truncate">
@@ -913,7 +913,7 @@ export function GlobalChatbotWidget({
                 ) : (
                   <Mic className="w-4 h-4 text-[#78350F]" aria-hidden="true" />
                 )}
-                <span className="text-[11px]">{isRecording ? t("Dừng") : `Nói (${chatLang})`}</span>
+                <span className="text-[11px]">{isRecording ? t("Dừng") : `${t("Nói")} (${chatLang})`}</span>
               </button>
 
               <label htmlFor="global-chatbot-input" className="sr-only">
