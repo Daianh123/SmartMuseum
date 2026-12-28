@@ -46,13 +46,8 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
     setBookingError(null);
     setIsSubmitting(true);
 
-    const cleanSlot = timeSlot.slice(0, 5).replace(':', '') || '0830';
-    const rand4 = Math.random().toString(36).slice(2, 6).toUpperCase();
-    const generatedCode = `VME-${visitDate.replaceAll('-', '')}-${cleanSlot}-${rand4}`;
-
     try {
       const created = await createTicketBooking({
-        code: generatedCode,
         visitorName: cleanName,
         phone: phone.trim(),
         email: email.trim(),
@@ -66,6 +61,9 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
       });
       setQrIssuedCode(created.code);
       setConfirmedCode(created.code);
+    } catch (err) {
+      setConfirmedCode(null);
+      setBookingError((err as Error).message);
     } finally {
       setIsSubmitting(false);
     }

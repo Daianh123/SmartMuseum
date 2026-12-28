@@ -1,10 +1,9 @@
 import { API_BASE_URL } from './apiConfig';
-import type { TicketCheckinStatus, TicketOrderRecord } from './admin/adminMockData';
+import type { TicketOrderRecord } from './admin/adminMockData';
 
 export const LIVE_TICKETS_STORAGE_KEY = 'vme_live_ticket_bookings';
 
 export interface CreateTicketPayload {
-  code?: string;
   visitorName: string;
   phone?: string;
   email?: string;
@@ -43,51 +42,94 @@ function upsertLocalBooking(record: TicketOrderRecord): void {
   writeLocalBookings([record, ...existing]);
 }
 
+const ADMIN_TOKEN_KEY = 'vme_admin_token';
+
+function adminHeaders(): Record<string, string> {
+  try {
+    const token = window.sessionStorage.getItem(ADMIN_TOKEN_KEY);
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
+
+/** 'unavailable' means the server has no admin account set up or cannot be reached. */
+export async function signInAdmin(email: string, password: string): Promise<'ok' | 'rejected' | 'unavailable'> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    });
+    if (res.status === 401) return 'rejected';
+    const data = res.ok ? ((await res.json()) as { token?: string }) : null;
+    if (!data?.token) return 'unavailable';
+    window.sessionStorage.setItem(ADMIN_TOKEN_KEY, data.token);
+    return 'ok';
+  } catch {
+    return 'unavailable';
+  }
+}
+
+export function signOutAdmin(): void {
+  try {
+    window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    // Storage is blocked, so no session was saved either
+  }
+}
+
+const BOOKING_ERRORS: Record<string, string> = {
+  closed_monday: 'Bảo tàng đóng cửa vào thứ Hai. Vui lòng chọn ngày khác.',
+  invalid_date: 'Ngày tham quan không hợp lệ hoặc đã qua. Vui lòng chọn lại.',
+};
+
+/** Throws with a message for the visitor when no ticket was issued. */
 export async function createTicketBooking(payload: CreateTicketPayload): Promise<TicketOrderRecord> {
-  const cleanSlot = payload.timeSlot.slice(0, 5).replace(':', '') || '0830';
-  const rand4 = Math.random().toString(36).slice(2, 6).toUpperCase();
-  const fallbackCode =
-    payload.code?.trim() ||
-    `VME-${payload.visitDate.replaceAll('-', '')}-${cleanSlot}-${rand4}`;
-
-  const fallbackRecord: TicketOrderRecord = {
-    code: fallbackCode,
-    visitorName: payload.visitorName.trim(),
-    phone: payload.phone?.trim() ?? '',
-    email: payload.email?.trim() ?? '',
-    visitDate: payload.visitDate,
-    timeSlot: payload.timeSlot,
-    tierLabel: payload.tierLabel,
-    quantity: payload.quantity,
-    totalAmountVnd: payload.totalAmountVnd,
-    guideLang: payload.guideLang ?? 'none',
-    hasGuide: payload.hasGuide ?? (payload.guideLang !== undefined && payload.guideLang !== 'none'),
-    status: 'Chờ check-in',
-    isRead: false,
-    createdAt: new Date().toISOString(),
-    isLive: true,
-  };
-
+  let data: { ticket?: TicketOrderRecord; code?: string } | null = null;
   try {
     const res = await fetch(`${API_BASE_URL}/api/tickets`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...payload, code: fallbackCode }),
+      body: JSON.stringify(payload),
     });
-    if (res.ok) {
-      const data = (await res.json()) as { ticket?: TicketOrderRecord };
-      if (data?.ticket) {
-        const synced: TicketOrderRecord = { ...data.ticket, isLive: true };
-        upsertLocalBooking(synced);
-        return synced;
-      }
-    }
+    data = (await res.json()) as { ticket?: TicketOrderRecord; code?: string };
   } catch {
-    // Fallback to localStorage when offline or dev server has no D1 endpoint
+    // Reported below: a ticket the gate does not know about must not look valid
   }
+  if (!data?.ticket) {
+    throw new Error(BOOKING_ERRORS[data?.code ?? ''] ?? 'Chưa đặt được vé. Vui lòng kiểm tra kết nối và thử lại.');
+  }
+  const synced: TicketOrderRecord = { ...data.ticket, isLive: true };
+  upsertLocalBooking(synced);
+  return synced;
+}
 
-  upsertLocalBooking(fallbackRecord);
-  return fallbackRecord;
+export type CheckinResult = 'admitted' | 'already_used' | 'cancelled' | 'wrong_date' | 'not_found' | 'signed_out' | 'error';
+
+export const CHECKIN_MESSAGES: Record<CheckinResult, string> = {
+  admitted: 'Vé hợp lệ, mời khách vào cổng',
+  already_used: 'Vé này đã được dùng',
+  cancelled: 'Vé đã bị hủy',
+  wrong_date: 'Vé không dùng cho hôm nay',
+  not_found: 'Không tìm thấy mã vé',
+  signed_out: 'Cần đăng nhập bằng tài khoản quản trị của máy chủ để soát vé',
+  error: 'Không kết nối được máy chủ, vui lòng quét lại',
+};
+
+export async function checkInTicket(code: string): Promise<{ result: CheckinResult; ticket?: TicketOrderRecord }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/tickets/checkin`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...adminHeaders() },
+      body: JSON.stringify({ code }),
+    });
+    if (res.status === 401 || res.status === 503) return { result: 'signed_out' };
+    const data = (await res.json()) as { result?: CheckinResult; ticket?: TicketOrderRecord };
+    return { result: data.result ?? 'error', ticket: data.ticket };
+  } catch {
+    return { result: 'error' };
+  }
 }
 
 export async function fetchLiveTicketBookings(): Promise<{
@@ -100,6 +142,7 @@ export async function fetchLiveTicketBookings(): Promise<{
     const res = await fetch(`${API_BASE_URL}/api/tickets`, {
       method: 'GET',
       cache: 'no-store',
+      headers: adminHeaders(),
     });
     if (res.ok) {
       const data = (await res.json()) as {
@@ -137,30 +180,10 @@ export async function markTicketBookingsRead(code?: string): Promise<void> {
   try {
     await fetch(`${API_BASE_URL}/api/tickets/mark-read`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...adminHeaders() },
       body: JSON.stringify(code ? { code } : {}),
     });
   } catch {
     // Local read state already updated
-  }
-}
-
-export async function updateTicketBookingStatus(
-  code: string,
-  status: TicketCheckinStatus
-): Promise<void> {
-  const updated = readLocalBookings().map((r) =>
-    r.code === code ? { ...r, status, isRead: true } : r
-  );
-  writeLocalBookings(updated);
-
-  try {
-    await fetch(`${API_BASE_URL}/api/tickets/${encodeURIComponent(code)}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status, isRead: true }),
-    });
-  } catch {
-    // Local status already updated
   }
 }
