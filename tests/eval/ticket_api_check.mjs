@@ -70,6 +70,22 @@ check('Mã lạ bị chặn', (await gate('VME-KHONG-CO')).data.result === 'not_
 const race = (await Promise.all(Array.from({ length: 20 }, () => gate('VME-D')))).filter((x) => x.data.result === 'admitted').length;
 check('20 lượt quét cùng lúc chỉ cho vào một lần', race === 1, `${race} lượt được vào`);
 
+const cancel = (code) => call('POST', '/api/tickets/cancel', { code });
+make('VME-E', day(1));
+make('VME-F', day(-1));
+make('VME-G', day(0));
+r = await cancel(' vme-e ');
+check('Khách hủy được vé bằng mã, không cần đăng nhập', r.data.result === 'cancelled');
+check('Phản hồi hủy vé không lộ thông tin khách', Object.keys(r.data).join() === 'result');
+check('Trang quản trị thấy vé đã hủy', (await call('GET', '/api/tickets', null, token)).data.tickets.find((x) => x.code === 'VME-E')?.status === 'Đã hủy');
+check('Hủy lại vé đã hủy bị chặn', (await cancel('VME-E')).data.result === 'already_cancelled');
+check('Vé đã vào cổng không hủy được', (await cancel('VME-A')).data.result === 'already_used');
+check('Vé đã qua ngày không hủy được', (await cancel('VME-F')).data.result === 'expired');
+check('Hủy mã lạ bị từ chối', (await cancel('VME-KHONG-CO')).data.result === 'not_found');
+check('Hủy khi thiếu mã bị từ chối', (await cancel('  ')).status === 400);
+await cancel('VME-G');
+check('Vé khách vừa hủy không vào cổng được', (await gate('VME-G')).data.result === 'cancelled');
+
 const passed = results.filter((x) => x.dat).length;
 console.log(`${passed}/${results.length} đạt`);
 if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify(results, null, 2));

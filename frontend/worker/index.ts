@@ -2179,6 +2179,34 @@ async function handleCheckinTicket(env: WorkerEnv, request: Request): Promise<Re
   return jsonResponse({ result, ticket }, 409);
 }
 
+/** Lets a visitor cancel with only the ticket code, so the reply leaves out name and contact details. */
+async function handleCancelTicket(env: WorkerEnv, request: Request): Promise<Response> {
+  let code = '';
+  try {
+    code = String(((await request.json()) as { code?: unknown })?.code ?? '').trim().toUpperCase();
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+  if (!code) return jsonResponse({ detail: 'Missing ticket code.' }, 400);
+  if (!env.DB) return jsonResponse({ detail: 'Bookings are unavailable.' }, 503);
+
+  await ensureTicketsTable(env.DB);
+  const cancelled = await env.DB.prepare(
+    `UPDATE ticket_bookings SET status = 'Đã hủy'
+     WHERE code = ? AND status = 'Chờ check-in' AND visit_date >= ? RETURNING *`
+  )
+    .bind(code, museumToday())
+    .first<TicketDbRow>();
+  if (cancelled) return jsonResponse({ result: 'cancelled' });
+
+  const row = await env.DB.prepare('SELECT * FROM ticket_bookings WHERE code = ?').bind(code).first<TicketDbRow>();
+  if (!row) return jsonResponse({ result: 'not_found' }, 404);
+  const { status } = mapTicketRow(row);
+  const result =
+    status === 'Đã hủy' ? 'already_cancelled' : status === 'Đã vào cổng' ? 'already_used' : 'expired';
+  return jsonResponse({ result }, 409);
+}
+
 async function handleMarkTicketsRead(env: WorkerEnv, request: Request): Promise<Response> {
   let code: string | undefined;
   try {
@@ -3003,7 +3031,11 @@ export default {
       return handleAdminLogin(env, request);
     }
 
-    // Everything under /api/tickets except creating a booking is for signed-in staff.
+    if (url.pathname === '/api/tickets/cancel' && request.method === 'POST') {
+      return handleCancelTicket(env, request);
+    }
+
+    // The other /api/tickets routes, except creating a booking, are for signed-in staff.
     const isTicketRoute = url.pathname === '/api/tickets' || url.pathname.startsWith('/api/tickets/');
     if (isTicketRoute && !(url.pathname === '/api/tickets' && request.method === 'POST')) {
       const denied = await requireAdmin(env, request);

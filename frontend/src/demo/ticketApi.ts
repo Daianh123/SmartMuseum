@@ -105,6 +105,35 @@ export async function createTicketBooking(payload: CreateTicketPayload): Promise
   return synced;
 }
 
+export type CancelResult = 'cancelled' | 'already_cancelled' | 'already_used' | 'expired' | 'not_found' | 'error';
+
+export const CANCEL_MESSAGES: Record<CancelResult, string> = {
+  cancelled: 'Đã hủy vé. Mã QR này không còn dùng được để vào cổng.',
+  already_cancelled: 'Vé này đã được hủy trước đó.',
+  already_used: 'Vé này đã được dùng để vào cổng nên không thể hủy.',
+  expired: 'Vé này đã qua ngày tham quan nên không thể hủy.',
+  not_found: 'Không tìm thấy mã vé. Vui lòng kiểm tra lại mã.',
+  error: 'Chưa hủy được vé. Vui lòng kiểm tra kết nối và thử lại.',
+};
+
+export async function cancelTicketBooking(code: string): Promise<CancelResult> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/api/tickets/cancel`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+    const { result } = (await res.json()) as { result?: CancelResult };
+    if (!result || !Object.hasOwn(CANCEL_MESSAGES, result)) return 'error';
+    if (result === 'cancelled') {
+      writeLocalBookings(readLocalBookings().map((r) => (r.code === code ? { ...r, status: 'Đã hủy' } : r)));
+    }
+    return result;
+  } catch {
+    return 'error';
+  }
+}
+
 export type CheckinResult = 'admitted' | 'already_used' | 'cancelled' | 'wrong_date' | 'not_found' | 'signed_out' | 'error';
 
 export const CHECKIN_MESSAGES: Record<CheckinResult, string> = {

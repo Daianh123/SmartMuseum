@@ -1735,5 +1735,19 @@
   "Ngữ hệ Hán – Tạng (Nhóm Hán & Nhóm Tạng – Miến). Dân tộc tiêu biểu: Hoa, Ngái, Sán Dìu, Hà Nhì, La Hủ, Phù Lá, Lô Lô, Si La, Cống. Nhà trình tường đất nện chống rét, ruộng bậc thang kỳ vĩ, trống đồng Lô Lô và nghệ thuật trang phục ghép vải.": "Sino–Tibetan language family (Sinitic and Tibeto-Burman branches). Main groups: Hoa, Ngái, Sán Dìu, Hà Nhì, La Hủ, Phù Lá, Lô Lô, Si La and Cống. Known for warm rammed-earth houses, rice terraces, Lô Lô bronze drums and patchwork clothing.",
   "Bảo tàng đóng cửa vào thứ Hai. Vui lòng chọn ngày khác.": "The museum is closed on Mondays. Please choose another date.",
   "Ngày tham quan không hợp lệ hoặc đã qua. Vui lòng chọn lại.": "The visit date is invalid or in the past. Please choose again.",
-  "Chưa đặt được vé. Vui lòng kiểm tra kết nối và thử lại.": "Your ticket was not booked. Please check your connection and try again."
+  "Chưa đặt được vé. Vui lòng kiểm tra kết nối và thử lại.": "Your ticket was not booked. Please check your connection and try again.",
+  "Hủy vé đã đặt": "Cancel a booking",
+  "Nhập mã vé in dưới mã QR. Chỉ hủy được vé chưa dùng và chưa qua ngày tham quan.": "Enter the ticket code shown under your QR code. You can only cancel a ticket that is unused and whose visit date has not passed.",
+  "Mã vé cần hủy": "Ticket code to cancel",
+  "Hủy vé": "Cancel ticket",
+  "Bạn chắc chắn muốn hủy vé này? Vé đã hủy không khôi phục được:": "Cancel this ticket? A cancelled ticket cannot be restored:",
+  "Đang hủy vé...": "Cancelling…",
+  "Xác nhận hủy vé": "Yes, cancel ticket",
+  "Giữ lại vé": "Keep ticket",
+  "Đã hủy vé. Mã QR này không còn dùng được để vào cổng.": "Ticket cancelled. Its QR code no longer works at the gate.",
+  "Vé này đã được hủy trước đó.": "This ticket was already cancelled.",
+  "Vé này đã được dùng để vào cổng nên không thể hủy.": "This ticket has already been used for entry, so it cannot be cancelled.",
+  "Vé này đã qua ngày tham quan nên không thể hủy.": "The visit date has passed, so this ticket cannot be cancelled.",
+  "Không tìm thấy mã vé. Vui lòng kiểm tra lại mã.": "Ticket code not found. Please check it and try again.",
+  "Chưa hủy được vé. Vui lòng kiểm tra kết nối và thử lại.": "Your ticket was not cancelled. Please check your connection and try again."
 }
