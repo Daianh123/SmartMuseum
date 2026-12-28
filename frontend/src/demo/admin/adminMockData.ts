@@ -76,26 +76,6 @@ export interface TicketOrderRecord {
   isLive?: boolean;
 }
 
-export interface SecurityCameraZone {
-  id: string;
-  zoneName: string;
-  artifactFocus: string;
-  perimeterCm: number;
-  status: 'SAFE' | 'WARNING';
-  lastCheck: string;
-  fps: number;
-}
-
-export interface ConservationAlertLog {
-  id: string;
-  time: string;
-  cameraId: string;
-  zoneName: string;
-  detail: string;
-  severity: 'Cảnh báo' | 'Nhắc nhở';
-  acknowledged: boolean;
-}
-
 export const ADMIN_DEMO_CREDENTIALS: AdminCredentialConfig = {
   email: 'admin',
   password: '123',
@@ -364,74 +344,5 @@ export const INITIAL_TICKET_RECORDS: TicketOrderRecord[] = [
     hasGuide: false,
     status: 'Đã hủy',
     createdAt: '2026-12-09T11:30:09+07:00',
-  },
-];
-
-export const SECURITY_CAMERAS: SecurityCameraZone[] = [
-  {
-    id: 'CAM-TD-01',
-    zoneName: 'Tầng 2 · Tủ kính Sách lá buông',
-    artifactFocus: 'Sách lá buông Khơ-me (VME-ARM-01)',
-    perimeterCm: 80,
-    status: 'SAFE',
-    lastCheck: '14:32:10',
-    fps: 30,
-  },
-  {
-    id: 'CAM-TD-02',
-    zoneName: 'Tầng 2 · Cụm Nhạc cụ Chăm',
-    artifactFocus: 'Trống Paranưng Chăm (VME-MUS-03)',
-    perimeterCm: 80,
-    status: 'WARNING',
-    lastCheck: '14:32:14',
-    fps: 30,
-  },
-  {
-    id: 'CAM-CD-01',
-    zoneName: 'Tòa Cánh Diều · Sưu tập Đông Nam Á',
-    artifactFocus: 'Tranh kính Indonesia & Gốm châu Á',
-    perimeterCm: 100,
-    status: 'SAFE',
-    lastCheck: '14:32:08',
-    fps: 28,
-  },
-  {
-    id: 'CAM-VK-01',
-    zoneName: 'Vườn Kiến trúc · Nhà Rông Ba-na',
-    artifactFocus: 'Cầu thang & Sàn gỗ nguyên bản',
-    perimeterCm: 120,
-    status: 'SAFE',
-    lastCheck: '14:32:12',
-    fps: 25,
-  },
-];
-
-export const INITIAL_CONSERVATION_ALERTS: ConservationAlertLog[] = [
-  {
-    id: 'ALT-401',
-    time: '14:31:52',
-    cameraId: 'CAM-TD-02',
-    zoneName: 'Tòa Trống Đồng · Tầng 2',
-    detail: 'Phát hiện du khách đưa tay vượt vạch an toàn 80 cm quanh tủ trưng bày Trống Paranưng.',
-    severity: 'Cảnh báo',
-    acknowledged: false,
-  },
-  {
-    id: 'ALT-400',
-    time: '14:18:05',
-    cameraId: 'CAM-TD-01',
-    zoneName: 'Tòa Trống Đồng · Tầng 2',
-    detail: 'Nhắc nhở bật đèn flash điện thoại trong khu vực bảo quản Sách lá buông.',
-    severity: 'Nhắc nhở',
-    acknowledged: true,
-  },
-  {
-    id: 'ALT-399',
-    time: '11:42:19',
-    cameraId: 'CAM-VK-01',
-    zoneName: 'Vườn Kiến trúc Dân gian',
-    detail: 'Đoàn tham quan tập trung sát bậc thang Nhà Rông vượt ngưỡng 30 người tại một điểm.',
-    severity: 'Nhắc nhở',
-    acknowledged: false,
   },
 ];

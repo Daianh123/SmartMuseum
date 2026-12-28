@@ -1749,5 +1749,6 @@
   "Vé này đã được dùng để vào cổng nên không thể hủy.": "This ticket has already been used for entry, so it cannot be cancelled.",
   "Vé này đã qua ngày tham quan nên không thể hủy.": "The visit date has passed, so this ticket cannot be cancelled.",
   "Không tìm thấy mã vé. Vui lòng kiểm tra lại mã.": "Ticket code not found. Please check it and try again.",
-  "Chưa hủy được vé. Vui lòng kiểm tra kết nối và thử lại.": "Your ticket was not cancelled. Please check your connection and try again."
+  "Chưa hủy được vé. Vui lòng kiểm tra kết nối và thử lại.": "Your ticket was not cancelled. Please check your connection and try again.",
+  "Câu hỏi được lưu tối đa 90 ngày để cải thiện dịch vụ. Vui lòng không nhập thông tin cá nhân.": "Questions are kept for up to 90 days to improve our service. Please do not enter personal information."
 }
