@@ -937,6 +937,9 @@ export function GlobalChatbotWidget({
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>
             </form>
+            <p className="text-[10px] text-[#475569]">
+              {t("Câu hỏi được lưu tối đa 90 ngày để cải thiện dịch vụ. Vui lòng không nhập thông tin cá nhân.")}
+            </p>
           </div>
         </section>
       )}

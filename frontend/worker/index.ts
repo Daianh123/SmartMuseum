@@ -35,6 +35,10 @@ export interface WorkerEnv {
   ADMIN_SESSION_SECRET?: string;
 }
 
+interface ExecutionContextLike {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
 interface ArtifactEntry {
   id: string;
   catalog_code: string;
@@ -1530,7 +1534,110 @@ function buildGroundedContext(
   };
 }
 
-async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<Response> {
+/** Visitor questions are deleted after this many days. */
+const QUESTION_RETENTION_DAYS = 90;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS).toISOString();
+
+type QuestionTopic = 'visit' | 'artifact' | 'ethnic' | 'photo' | 'website' | 'history' | 'greeting' | 'blocked' | 'unanswered';
+
+const FAQ_CATEGORY_TOPICS: Record<string, QuestionTopic> = {
+  'Hướng dẫn sử dụng Website': 'website',
+  'Dịch vụ tra cứu ảnh': 'website',
+  'Dân tộc học': 'ethnic',
+  'Bộ sưu tập hiện vật': 'artifact',
+  'Kỹ thuật chế tác': 'artifact',
+  'So sánh hiện vật': 'artifact',
+  'Nhạc cụ & Tín ngưỡng': 'artifact',
+  'Nghệ thuật dân gian': 'artifact',
+};
+
+function questionTopic(intent: string, faqCategory = ''): QuestionTopic {
+  if (intent === 'faq') return FAQ_CATEGORY_TOPICS[faqCategory] ?? 'visit';
+  if (intent.startsWith('vision_')) return 'photo';
+  if (intent === 'artifact_detail') return 'artifact';
+  if (intent === 'ethnic_query' || intent === 'language_family_query') return 'ethnic';
+  if (intent.startsWith('vimuseum_qa_') || intent === 'core_kg') return 'history';
+  if (intent === 'website_guide') return 'website';
+  if (intent === 'greeting') return 'greeting';
+  if (intent === 'security_guard') return 'blocked';
+  if (intent === 'out_of_scope' || intent === 'unanswered') return 'unanswered';
+  return 'visit';
+}
+
+/** Masks emails, ticket codes (enough to cancel a booking) and phone or ID numbers. */
+function maskPersonalData(text: string): string {
+  return text
+    .replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[email]')
+    .replace(/VME-\d{8}-\d{4}-\w+/gi, '[mã vé]')
+    .replace(/(?<!\d)(?:[+0][\d\s.()-]{7,}\d|\d{9,})/g, (m) => (m.replace(/\D/g, '').length >= 9 ? '[số]' : m));
+}
+
+async function ensureQuestionsTable(db: D1DatabaseLike): Promise<void> {
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS visitor_questions (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        question TEXT NOT NULL,
+        question_key TEXT NOT NULL,
+        topic TEXT NOT NULL,
+        language TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      )`
+    )
+    .run();
+  await db
+    .prepare('CREATE INDEX IF NOT EXISTS idx_visitor_questions_created ON visitor_questions (created_at)')
+    .run();
+}
+
+/** Stores the question without any visitor identity. A failure here must never break the chat reply. */
+async function saveVisitorQuestion(
+  env: WorkerEnv,
+  message: string,
+  language: string,
+  topic: QuestionTopic
+): Promise<void> {
+  if (!env.DB) return;
+  try {
+    const question = maskPersonalData(message.replace(/\s+/g, ' ').trim()).slice(0, 300);
+    const key = normalizeVi(question).replace(/[?!.,;:]+/g, '').trim();
+    await ensureQuestionsTable(env.DB);
+    await env.DB.prepare(
+      'INSERT INTO visitor_questions (question, question_key, topic, language, created_at) VALUES (?, ?, ?, ?, ?)'
+    )
+      .bind(question, key, topic, language, new Date().toISOString())
+      .run();
+    await env.DB.prepare('DELETE FROM visitor_questions WHERE created_at < ?').bind(daysAgo(QUESTION_RETENTION_DAYS)).run();
+  } catch (err) {
+    console.error(JSON.stringify({ event: 'question_log_error', message: String(err) }));
+  }
+}
+
+async function handleQuestionStats(env: WorkerEnv, url: URL): Promise<Response> {
+  if (!env.DB) return jsonResponse({ detail: 'Statistics are unavailable.' }, 503);
+  const db = env.DB;
+  const days = Math.min(QUESTION_RETENTION_DAYS, Math.max(1, Math.trunc(Number(url.searchParams.get('days'))) || 7));
+  // Whole museum days (UTC+7), today included.
+  const since = new Date(Date.parse(`${museumToday()}T00:00:00+07:00`) - (days - 1) * DAY_MS).toISOString();
+  await ensureQuestionsTable(db);
+  const list = async (sql: string) => (await db.prepare(sql).bind(since).all<Record<string, unknown>>()).results ?? [];
+  const [byTopic, byDay, byLanguage, top, unanswered] = await Promise.all([
+    list('SELECT topic, COUNT(*) AS count FROM visitor_questions WHERE created_at >= ? GROUP BY topic ORDER BY count DESC'),
+    list("SELECT date(created_at, '+7 hours') AS day, COUNT(*) AS count FROM visitor_questions WHERE created_at >= ? GROUP BY day ORDER BY day"),
+    list('SELECT language, COUNT(*) AS count FROM visitor_questions WHERE created_at >= ? GROUP BY language ORDER BY count DESC'),
+    list("SELECT MIN(question) AS question, COUNT(*) AS count FROM visitor_questions WHERE created_at >= ? AND question_key <> '' AND topic NOT IN ('greeting', 'blocked') GROUP BY question_key ORDER BY count DESC, MAX(created_at) DESC LIMIT 10"),
+    list("SELECT MIN(question) AS question, COUNT(*) AS count, MAX(created_at) AS last_at FROM visitor_questions WHERE created_at >= ? AND question_key <> '' AND topic = 'unanswered' GROUP BY question_key ORDER BY last_at DESC LIMIT 10"),
+  ]);
+  return jsonResponse({ days, by_topic: byTopic, by_day: byDay, by_language: byLanguage, top, unanswered });
+}
+
+async function handleChatMultimodal(
+  env: WorkerEnv,
+  request: Request,
+  ctx?: ExecutionContextLike
+): Promise<Response> {
   let message = '';
   let language: 'VI' | 'EN' | 'FR' = 'VI';
   let attachedArtifactId: string | null = null;
@@ -1590,6 +1697,16 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
       if (typeof b64 === 'string' && b64) imageBytes = base64ToUint8(b64);
     }
   }
+
+  const answer = async (
+    body: { detected_intent: string } & Record<string, unknown>,
+    faqCategory?: string
+  ): Promise<Response> => {
+    const saved = saveVisitorQuestion(env, message, language, questionTopic(body.detected_intent, faqCategory));
+    if (ctx) ctx.waitUntil(saved);
+    else await saved;
+    return jsonResponse(body);
+  };
 
   const localVision = localPredictions
     ? classifyFromLocalPredictions(localPredictions, localInferenceMs, 5)
@@ -1652,7 +1769,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
           : `**Mô tả hình ảnh:** ${visionRes.visual_description}\n\nHiện vật này không nằm trong nhóm 17 hiện vật đối chiếu cố định của Bảo tàng Dân tộc học; quý khách có thể xem thêm tại **Sưu tập (\`#/suu-tap\`)**, **Hiện vật Tòa Cánh Diều (\`#/hien-vat-toa-canh-dieu\`)** hoặc **Cổ vật (\`#/co-vat\`)**.`;
     }
 
-    return jsonResponse({
+    return answer({
       reply,
       language,
       detected_intent: `vision_${tier}`,
@@ -1683,7 +1800,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
         : language === 'FR'
         ? "Désolé, je ne peux pas divulguer d'identifiants administratifs ni de détails techniques internes. Je peux toutefois vous renseigner sur les expositions, les horaires et la billetterie."
         : 'Xin lỗi quý khách, tôi không thể cung cấp thông tin đăng nhập quản trị hay chi tiết kỹ thuật nội bộ của hệ thống. Tôi rất sẵn lòng hỗ trợ quý khách về hiện vật, không gian trưng bày, giờ mở cửa và đặt vé tham quan!';
-    return jsonResponse({
+    return answer({
       reply: secReply,
       language,
       detected_intent: 'security_guard',
@@ -1740,7 +1857,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
   if (grounded.contextText && matchedArtifacts.length === 0 && !hasExplicitMuseumOrWebTerm) {
     const oosCheck = searchVimuseumFallback(message, language);
     if (oosCheck.matched && oosCheck.isOos && oosCheck.topScore >= 0.35) {
-      return jsonResponse({
+      return answer({
         reply: oosCheck.fallbackReply,
         language,
         detected_intent: 'out_of_scope',
@@ -1759,7 +1876,7 @@ async function handleChatMultimodal(env: WorkerEnv, request: Request): Promise<R
     if (!isGreeting && message.trim()) {
       const fb = searchVimuseumFallback(message, language);
       if (fb.matched && fb.isOos) {
-        return jsonResponse({
+        return answer({
           reply: fb.fallbackReply,
           language,
           detected_intent: 'out_of_scope',
@@ -1834,16 +1951,16 @@ ${language === 'EN' ? '- Write the whole answer in English and translate Vietnam
     }
   }
 
-  return jsonResponse({
+  return answer({
     reply: finalReply,
     language,
-    detected_intent: grounded.intent,
+    detected_intent: isGreetingOnly ? 'greeting' : grounded.contextText ? grounded.intent : 'unanswered',
     active_artifact_id: grounded.activeArtifactId,
     vision_result: null,
     similar_suggestions: [],
     related_artifacts: grounded.relatedCards,
     follow_up_prompts: grounded.followUps,
-  });
+  }, matchedFaqs[0]?.category);
 }
 
 async function handleChatStt(env: WorkerEnv, request: Request): Promise<Response> {
@@ -2992,7 +3109,7 @@ Cấu trúc JSON bắt buộc:
 }
 
 export default {
-  async fetch(request: Request, env: WorkerEnv): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx?: ExecutionContextLike): Promise<Response> {
     const url = new URL(request.url);
 
     if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
@@ -3029,6 +3146,10 @@ export default {
 
     if (url.pathname === '/api/admin/login' && request.method === 'POST') {
       return handleAdminLogin(env, request);
+    }
+
+    if (url.pathname === '/api/admin/questions' && request.method === 'GET') {
+      return (await requireAdmin(env, request)) ?? handleQuestionStats(env, url);
     }
 
     if (url.pathname === '/api/tickets/cancel' && request.method === 'POST') {
@@ -3113,7 +3234,7 @@ export default {
     }
 
     if (url.pathname === '/api/chat/multimodal' && request.method === 'POST') {
-      return handleChatMultimodal(env, request);
+      return handleChatMultimodal(env, request, ctx);
     }
 
     if (url.pathname === '/api/chat/stt' && request.method === 'POST') {

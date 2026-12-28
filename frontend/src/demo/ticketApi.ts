@@ -44,7 +44,7 @@ function upsertLocalBooking(record: TicketOrderRecord): void {
 
 const ADMIN_TOKEN_KEY = 'vme_admin_token';
 
-function adminHeaders(): Record<string, string> {
+export function adminHeaders(): Record<string, string> {
   try {
     const token = window.sessionStorage.getItem(ADMIN_TOKEN_KEY);
     return token ? { Authorization: `Bearer ${token}` } : {};

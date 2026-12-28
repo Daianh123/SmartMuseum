@@ -20,6 +20,7 @@ import {
   Mail,
   Map as MapIcon,
   Menu,
+  MessageSquare,
   Pause,
   Phone,
   Play,
@@ -44,14 +45,11 @@ import {
 import {
   ADMIN_DEMO_CREDENTIALS,
   HOURLY_TRAFFIC_DATA,
-  INITIAL_CONSERVATION_ALERTS,
   INITIAL_TICKET_RECORDS,
-  SECURITY_CAMERAS,
   TICKET_TIER_BREAKDOWN,
   WEEKLY_TICKET_SALES,
   ZONE_CROWD_DATA,
   splitVisitors,
-  type ConservationAlertLog,
   type HeatmapHotspot,
   type TicketCheckinStatus,
   type TicketOrderRecord,
@@ -72,6 +70,7 @@ import {
   type SafeZoneRoi,
 } from './crowdAnalyticsEngine';
 import { FloorplanFlowMap } from './FloorplanFlowMap';
+import { VisitorQuestionsTab } from './VisitorQuestionsTab';
 import {
   InteractiveRoiEditor,
   loadSavedRois,
@@ -157,7 +156,7 @@ const TIME_SLOT_ZONE_FACTORS: Record<string, number[]> = {
   'san-roi-nuoc': [0.18, 0.45, 0.96, 0.84, 0.72, 1.0, 0.92, 0.42, 0.10],
 };
 
-type AdminTab = 'traffic' | 'ticketing' | 'security';
+type AdminTab = 'traffic' | 'ticketing' | 'questions';
 
 interface AdminDashboardProps {
   onLogout: () => void;
@@ -178,10 +177,10 @@ const ADMIN_NAV_ITEMS: { id: AdminTab; label: string; subtitle: string; icon: Re
     icon: <Ticket className="w-4 h-4" aria-hidden="true" />,
   },
   {
-    id: 'security',
-    label: 'An ninh Hiện vật',
-    subtitle: 'Vùng bảo vệ 80 cm · Cảnh báo',
-    icon: <ShieldAlert className="w-4 h-4" aria-hidden="true" />,
+    id: 'questions',
+    label: 'Thống kê Câu hỏi của Khách',
+    subtitle: 'Chủ đề · Câu chưa trả lời được',
+    icon: <MessageSquare className="w-4 h-4" aria-hidden="true" />,
   },
 ];
 
@@ -225,9 +224,6 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
   );
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const headerNotificationsRef = useRef<HTMLDivElement | null>(null);
-
-  // Security alert acknowledgement state
-  const [alerts, setAlerts] = useState<ConservationAlertLog[]>(INITIAL_CONSERVATION_ALERTS);
 
   const syncLiveBookings = useCallback(async () => {
     const { tickets } = await fetchLiveTicketBookings();
@@ -699,10 +695,6 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     } catch {
       return '';
     }
-  };
-
-  const handleAcknowledgeAlert = (id: string) => {
-    setAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, acknowledged: true } : a)));
   };
 
   const filteredZones = useMemo(
@@ -2119,108 +2111,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
             </>
           )}
 
-          {/* TAB 3: ARTIFACT SECURITY & CONSERVATION MONITORING */}
-          {activeTab === 'security' && (
-            <>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {SECURITY_CAMERAS.map((cam) => {
-                  const isWarn = cam.status === 'WARNING';
-                  return (
-                    <div
-                      key={cam.id}
-                      className={`rounded-2xl border p-4 space-y-3 ${
-                        isWarn
-                          ? 'border-[#EF4444]/60 bg-[#EF4444]/10'
-                          : 'border-[#334155] bg-[#1B2336]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#F8FAFC]">
-                          <Camera className="w-4 h-4 text-[#22C55E]" aria-hidden="true" />
-                          {cam.id}
-                        </span>
-                        <span
-                          className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold ${
-                            isWarn
-                              ? 'bg-[#EF4444] text-white'
-                              : 'bg-[#22C55E]/20 text-[#22C55E]'
-                          }`}
-                        >
-                          {cam.status}
-                        </span>
-                      </div>
-                      <div>
-                        <div className="text-sm font-semibold text-[#F8FAFC]">{cam.zoneName}</div>
-                        <div className="text-xs text-[#94A3B8] mt-0.5">{cam.artifactFocus}</div>
-                      </div>
-                      <div className="pt-2 border-t border-[#334155] flex items-center justify-between font-mono text-[11px] text-[#CBD5E1]">
-                        <span>Vành đai: {cam.perimeterCm} cm</span>
-                        <span>{cam.fps} FPS</span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className="rounded-2xl border border-[#334155] bg-[#1B2336] p-5 space-y-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-sm sm:text-base font-semibold text-[#F8FAFC]">
-                      Nhật ký Nhắc nhở Nội quy Bảo tồn Hiện vật
-                    </h2>
-                    <p className="text-xs text-[#94A3B8]">
-                      Giám sát quy định Không chạm hiện vật &amp; Không bật đèn flash tại tủ kính
-                    </p>
-                  </div>
-                </div>
-
-                <div className="space-y-3">
-                  {alerts.map((alert) => (
-                    <div
-                      key={alert.id}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#334155] bg-[#0F172A]/70 p-4 text-xs"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[#94A3B8]">{alert.time}</span>
-                          <span className="font-mono text-[#22C55E]">{alert.cameraId}</span>
-                          <span
-                            className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-semibold ${
-                              alert.severity === 'Cảnh báo'
-                                ? 'bg-[#EF4444]/20 text-red-300'
-                                : 'bg-amber-500/20 text-amber-300'
-                            }`}
-                          >
-                            <AlertTriangle className="w-3 h-3" aria-hidden="true" />
-                            {alert.severity}
-                          </span>
-                        </div>
-                        <div className="font-semibold text-[#F8FAFC]">{alert.zoneName}</div>
-                        <p className="text-[#CBD5E1]">{alert.detail}</p>
-                      </div>
-
-                      <div className="shrink-0">
-                        {alert.acknowledged ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#22C55E] font-medium">
-                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                            Đã tiếp nhận
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleAcknowledgeAlert(alert.id)}
-                            className="rounded-lg border border-[#475569] bg-[#1E293B] px-3 py-2 font-medium text-[#F8FAFC] hover:bg-[#334155] cursor-pointer"
-                          >
-                            Xác nhận đã xử lý
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
+          {activeTab === 'questions' && <VisitorQuestionsTab />}
         </main>
       </div>
     </div>
