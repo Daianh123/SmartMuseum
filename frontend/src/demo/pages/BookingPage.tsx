@@ -4,7 +4,10 @@ import { AlertCircle, CheckCircle2, Mail, Phone, QrCode, Ticket, Users } from 'l
 import { QRCodeSVG } from 'qrcode.react';
 import { createTicketBooking } from '../ticketApi';
 import { OFFICIAL_BOOKING_TIERS, OFFICIAL_TICKET_TIERS } from '../vmeData';
+import { CancelTicketForm } from './CancelTicketForm';
 import type { VisitorPageId } from './visitorTypes';
+
+const SAMPLE_TICKET_CODE = 'VME-GUEST-0830-02';
 
 interface BookingPageProps {
   onNavigate: (page: VisitorPageId) => void;
@@ -21,7 +24,7 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [guideLang, setGuideLang] = useState<'none' | 'vi' | 'foreign'>('none');
-  const [qrIssuedCode, setQrIssuedCode] = useState<string>('VME-GUEST-0830-02');
+  const [qrIssuedCode, setQrIssuedCode] = useState<string>(SAMPLE_TICKET_CODE);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [confirmedCode, setConfirmedCode] = useState<string | null>(null);
@@ -46,13 +49,8 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
     setBookingError(null);
     setIsSubmitting(true);
 
-    const cleanSlot = timeSlot.slice(0, 5).replace(':', '') || '0830';
-    const rand4 = Math.random().toString(36).slice(2, 6).toUpperCase();
-    const generatedCode = `VME-${visitDate.replaceAll('-', '')}-${cleanSlot}-${rand4}`;
-
     try {
       const created = await createTicketBooking({
-        code: generatedCode,
         visitorName: cleanName,
         phone: phone.trim(),
         email: email.trim(),
@@ -66,9 +64,18 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
       });
       setQrIssuedCode(created.code);
       setConfirmedCode(created.code);
+    } catch (err) {
+      setConfirmedCode(null);
+      setBookingError((err as Error).message);
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleTicketCancelled = (code: string) => {
+    if (code !== qrIssuedCode) return;
+    setQrIssuedCode(SAMPLE_TICKET_CODE);
+    setConfirmedCode(null);
   };
 
   return (
@@ -394,6 +401,8 @@ export function BookingPage({ onNavigate }: BookingPageProps) {
             </div>
           </div>
         </div>
+
+        <CancelTicketForm onCancelled={handleTicketCancelled} />
 
         {/* Official Pricing Reference Strip */}
         <section className="rounded-2xl border border-[#E4E4E7] bg-white p-6 sm:p-8 space-y-4">

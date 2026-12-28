@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from analytics import get_realtime_analytics
+from camera_rtsp import router as camera_rtsp_router
 from data import ARTIFACTS, GALLERIES, KG_EDGES, KG_NODES
 from graph_rag import query_graph_rag
 from ticketing import checkin_ticket, create_booking, get_smart_slots, list_bookings
@@ -25,6 +26,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(camera_rtsp_router)
 
 
 class GraphRagRequest(BaseModel):

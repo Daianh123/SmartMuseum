@@ -13,6 +13,18 @@ import {
   type DetectedPersonBox,
   type SafeZoneRoi,
 } from './crowdAnalyticsEngine';
+import { CameraRtspPanel, type RtspStatus } from './CameraRtspPanel';
+import {
+  connectRtsp,
+  disconnectRtsp,
+  isRtspRegistered,
+  loadSavedRtsp,
+  rtspLiveUrl,
+  saveMaskedRtsp,
+} from './rtspGateway';
+
+const RTSP_MAX_RETRIES = 5;
+const RTSP_RETRY_DELAY_MS = 3000;
 
 export interface ZoneYoloTelemetry {
   zoneId: string;
@@ -20,6 +32,8 @@ export interface ZoneYoloTelemetry {
   mode: 'default' | 'image' | 'video';
   sourceUrl: string;
   videoFileName: string | null;
+  /** Khung hình video/RTSP mới nhất, chỉ có ở camera đang chọn (cho khung phân tích chi tiết). */
+  frameUrl?: string;
   sourceWidth: number;
   sourceHeight: number;
   boxes: DetectedPersonBox[];
@@ -44,6 +58,14 @@ interface ZoneYoloCameraFeedProps {
   scanVersion: number;
   onSelect: () => void;
   onTelemetryUpdate: (telemetry: ZoneYoloTelemetry) => void;
+}
+
+function captureFrame(video: HTMLVideoElement): string | undefined {
+  const canvas = document.createElement('canvas');
+  canvas.width = 640;
+  canvas.height = Math.round((640 * video.videoHeight) / Math.max(1, video.videoWidth));
+  canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', 0.7);
 }
 
 function computeSubzoneCounts(boxes: DetectedPersonBox[]): [number, number, number] {
@@ -78,10 +100,18 @@ export function ZoneYoloCameraFeed({
   const [localBoxes, setLocalBoxes] = useState<DetectedPersonBox[]>([]);
   const [sourceDims, setSourceDims] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
   const [feedError, setFeedError] = useState<string | null>(null);
+  const [rtspStatus, setRtspStatus] = useState<RtspStatus>('idle');
+  const [rtspMaskedUrl, setRtspMaskedUrl] = useState(() => loadSavedRtsp(zone.cameraId));
+  const [rtspError, setRtspError] = useState<string | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const videoObjUrlRef = useRef<string | null>(null);
+  // Tăng mỗi khi đổi nguồn, để bước bất đồng bộ của nguồn cũ biết mà dừng lại.
+  const sourceTokenRef = useRef(0);
+  const rtspActiveRef = useRef(false);
+  const rtspAttemptRef = useRef(0);
+  const rtspRetryTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const loopActiveRef = useRef<boolean>(false);
   const inferencingRef = useRef<boolean>(false);
@@ -104,6 +134,7 @@ export function ZoneYoloCameraFeed({
     capacity: zone.capacity,
     zoneId: zone.id,
     cameraId: zone.cameraId,
+    isSelected,
   });
   visualOptsRef.current = {
     showHeatmap,
@@ -114,9 +145,15 @@ export function ZoneYoloCameraFeed({
     capacity: zone.capacity,
     zoneId: zone.id,
     cameraId: zone.cameraId,
+    isSelected,
   };
 
   const stopVideoLoop = useCallback(() => {
+    sourceTokenRef.current += 1;
+    if (rtspRetryTimerRef.current !== null) {
+      window.clearTimeout(rtspRetryTimerRef.current);
+      rtspRetryTimerRef.current = null;
+    }
     loopActiveRef.current = false;
     inferencingRef.current = false;
     if (rafRef.current !== null) {
@@ -262,26 +299,33 @@ export function ZoneYoloCameraFeed({
     zone.capacity,
   ]);
 
-  const handleAttachVideo = async (file: File | undefined) => {
-    if (!file) return;
+  /** Phát nguồn video (tệp hoặc luồng RTSP trực tiếp) và chạy YOLO liên tục trên đó. */
+  const startVideoSource = async (
+    srcUrl: string,
+    label: string,
+    live?: { onLost: () => void }
+  ): Promise<boolean> => {
     stopVideoLoop();
+    const token = sourceTokenRef.current;
+    const isCurrent = () => sourceTokenRef.current === token;
     setFeedError(null);
     setFeedMode('video');
-    setVideoName(file.name);
+    setVideoName(label);
     setIsScanning(true);
     trackerRef.current.reset();
     heatmapRef.current.reset();
-
-    const objUrl = URL.createObjectURL(file);
-    videoObjUrlRef.current = objUrl;
+    if (!live) videoObjUrlRef.current = srcUrl;
 
     try {
       const yolo = await getSharedYoloDetector();
       const video = videoRef.current;
-      if (!video) return;
+      if (!video || !isCurrent()) return false;
 
-      video.src = objUrl;
-      video.loop = true;
+      if (live) video.crossOrigin = 'anonymous';
+      else video.removeAttribute('crossorigin');
+      video.src = srcUrl;
+      video.loop = !live;
+      video.playbackRate = 1;
       video.muted = true;
       video.playsInline = true;
       video.load();
@@ -293,7 +337,13 @@ export function ZoneYoloCameraFeed({
         };
         const onErr = () => {
           cleanup();
-          reject(new Error(`Không giải mã được "${file.name}" (cần MP4 H.264/WebM).`));
+          reject(
+            new Error(
+              live
+                ? 'Không nhận được hình từ camera.'
+                : `Không giải mã được "${label}" (cần MP4 H.264/WebM).`
+            )
+          );
         };
         const cleanup = () => {
           video.removeEventListener('loadeddata', onLoaded);
@@ -307,8 +357,19 @@ export function ZoneYoloCameraFeed({
         video.addEventListener('error', onErr, { once: true });
       });
 
+      if (!isCurrent()) return false;
       await video.play();
+      if (!isCurrent()) return false;
       setIsScanning(false);
+      if (live) {
+        const handleLost = () => {
+          video.removeEventListener('ended', handleLost);
+          video.removeEventListener('error', handleLost);
+          if (isCurrent()) live.onLost();
+        };
+        video.addEventListener('ended', handleLost);
+        video.addEventListener('error', handleLost);
+      }
 
       loopActiveRef.current = true;
       inferencingRef.current = false;
@@ -319,6 +380,12 @@ export function ZoneYoloCameraFeed({
         const v = videoRef.current;
         const c = canvasRef.current;
         if (!v || !c) return;
+
+        // Luồng trực tiếp bị trễ (tab chạy nền, mạng chậm): phát nhanh hơn để đuổi kịp hiện tại.
+        if (live && v.buffered.length > 0) {
+          const lag = v.buffered.end(v.buffered.length - 1) - v.currentTime;
+          v.playbackRate = lag > 1.5 ? 2 : lag < 0.6 ? 1 : v.playbackRate;
+        }
 
         if (
           !inferencingRef.current &&
@@ -347,7 +414,7 @@ export function ZoneYoloCameraFeed({
             enableSahi: false,
           })
             .then((boxes) => {
-              if (!loopActiveRef.current) return;
+              if (!isCurrent()) return;
               const nowMs = performance.now();
               const infMs = Math.round((nowMs - t0) * 10) / 10;
 
@@ -396,8 +463,9 @@ export function ZoneYoloCameraFeed({
                   zoneId: visualOptsRef.current.zoneId,
                   cameraId: visualOptsRef.current.cameraId,
                   mode: 'video',
-                  sourceUrl: objUrl,
-                  videoFileName: file.name,
+                  sourceUrl: srcUrl,
+                  videoFileName: label,
+                  frameUrl: visualOptsRef.current.isSelected ? captureFrame(v) : undefined,
                   sourceWidth: vw,
                   sourceHeight: vh,
                   boxes,
@@ -417,7 +485,7 @@ export function ZoneYoloCameraFeed({
             })
             .catch(() => {})
             .finally(() => {
-              inferencingRef.current = false;
+              if (isCurrent()) inferencingRef.current = false;
             });
         }
 
@@ -425,11 +493,95 @@ export function ZoneYoloCameraFeed({
       };
 
       rafRef.current = window.requestAnimationFrame(tick);
+      return true;
     } catch (err) {
+      if (!isCurrent()) return false;
       setIsScanning(false);
-      setFeedError(err instanceof Error ? err.message : 'Lỗi phát video CCTV.');
-      setFeedMode('default');
+      if (live) {
+        live.onLost();
+      } else {
+        setFeedError(err instanceof Error ? err.message : 'Lỗi phát video CCTV.');
+        setFeedMode('default');
+      }
+      return false;
     }
+  };
+
+  const playRtsp = async (): Promise<void> => {
+    rtspActiveRef.current = true;
+    const started = await startVideoSource(rtspLiveUrl(zone.cameraId), `RTSP ${zone.cameraId}`, {
+      onLost: () => {
+        if (!rtspActiveRef.current) return;
+        const next = rtspAttemptRef.current + 1;
+        rtspAttemptRef.current = next;
+        if (next > RTSP_MAX_RETRIES) {
+          stopVideoLoop();
+          rtspActiveRef.current = false;
+          setRtspStatus('idle');
+          setRtspError('Mất kết nối camera. Kiểm tra camera rồi kết nối lại.');
+          setVideoName(null);
+          setFeedMode('default');
+          return;
+        }
+        setRtspStatus('reconnecting');
+        rtspRetryTimerRef.current = window.setTimeout(() => void playRtsp(), RTSP_RETRY_DELAY_MS);
+      },
+    });
+    if (started) {
+      rtspAttemptRef.current = 0;
+      setRtspStatus('live');
+    }
+  };
+
+  const handleConnectRtsp = async (url: string): Promise<boolean> => {
+    setRtspError(null);
+    setRtspStatus('connecting');
+    try {
+      const info = await connectRtsp(zone.cameraId, url);
+      saveMaskedRtsp(zone.cameraId, info.masked_url);
+      setRtspMaskedUrl(info.masked_url);
+      rtspAttemptRef.current = 0;
+      void playRtsp();
+      return true;
+    } catch (err) {
+      setRtspStatus('idle');
+      setRtspError(err instanceof Error ? err.message : 'Không kết nối được camera.');
+      return false;
+    }
+  };
+
+  /** Rời luồng RTSP trước khi chuyển sang nguồn khác. */
+  const releaseRtsp = () => {
+    setRtspError(null);
+    if (!rtspActiveRef.current) return;
+    rtspActiveRef.current = false;
+    setRtspStatus('idle');
+    void disconnectRtsp(zone.cameraId).catch(() => {});
+  };
+
+  // Thẻ camera bị gỡ khi lọc khu, xem sơ đồ hoặc tải lại trang: nối lại nếu backend còn giữ mã.
+  const playRtspRef = useRef(playRtsp);
+  playRtspRef.current = playRtsp;
+  useEffect(() => {
+    if (!loadSavedRtsp(zone.cameraId)) return;
+    let cancelled = false;
+    isRtspRegistered(zone.cameraId)
+      .then((registered) => {
+        if (!registered || cancelled || rtspActiveRef.current) return;
+        setRtspStatus('connecting');
+        void playRtspRef.current();
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      rtspActiveRef.current = false;
+    };
+  }, [zone.cameraId]);
+
+  const handleAttachVideo = (file: File | undefined) => {
+    if (!file) return;
+    releaseRtsp();
+    void startVideoSource(URL.createObjectURL(file), file.name);
   };
 
   const handleAttachImage = (file: File | undefined) => {
@@ -437,6 +589,7 @@ export function ZoneYoloCameraFeed({
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
+        releaseRtsp();
         setCustomImageUrl(reader.result);
         setFeedMode('image');
         setVideoName(null);
@@ -446,6 +599,7 @@ export function ZoneYoloCameraFeed({
   };
 
   const handleRestoreDefault = () => {
+    releaseRtsp();
     stopVideoLoop();
     setCustomImageUrl(null);
     setVideoName(null);
@@ -519,7 +673,7 @@ export function ZoneYoloCameraFeed({
             {isWebcamBound
               ? `${zone.cameraId} · WEBCAM POSE`
               : feedMode === 'video'
-                ? `${zone.cameraId} · VIDEO POSE`
+                ? `${zone.cameraId} · ${rtspStatus === 'idle' ? 'VIDEO POSE' : 'RTSP LIVE'}`
                 : `${zone.cameraId} · YOLOv8-pose`}
           </span>
 
@@ -583,6 +737,15 @@ export function ZoneYoloCameraFeed({
 
         {feedError && <div className="text-[11px] text-red-300">{feedError}</div>}
 
+        <CameraRtspPanel
+          cameraId={zone.cameraId}
+          maskedUrl={rtspMaskedUrl}
+          status={rtspStatus}
+          error={rtspError}
+          onConnect={handleConnectRtsp}
+          onDisconnect={handleRestoreDefault}
+        />
+
         <div className="flex items-center justify-between gap-1.5 pt-1 border-t border-white/5">
           <div className="flex items-center gap-1.5">
             <button
@@ -599,7 +762,7 @@ export function ZoneYoloCameraFeed({
               accept="video/*,.mp4,.webm,.mov,.m4v"
               className="hidden"
               onChange={(e) => {
-                void handleAttachVideo(e.target.files?.[0]);
+                handleAttachVideo(e.target.files?.[0]);
                 e.target.value = '';
               }}
             />

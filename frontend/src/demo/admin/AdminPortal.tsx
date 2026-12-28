@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { signOutAdmin } from '../ticketApi';
 import { AdminDashboard } from './AdminDashboard';
 import { AdminLogin } from './AdminLogin';
 
@@ -27,6 +28,7 @@ export function AdminPortal({ onBackToVisitor }: AdminPortalProps) {
   };
 
   const handleLogout = () => {
+    signOutAdmin();
     try {
       window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
     } catch {

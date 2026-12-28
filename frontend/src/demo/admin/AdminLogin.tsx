@@ -8,6 +8,7 @@ import {
   Lock,
   ShieldCheck,
 } from 'lucide-react';
+import { signInAdmin } from '../ticketApi';
 import { ADMIN_DEMO_CREDENTIALS } from './adminMockData';
 
 interface AdminLoginProps {
@@ -21,7 +22,7 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanEmail = email.trim().toLowerCase();
     const cleanPassword = password.trim();
@@ -31,9 +32,13 @@ export function AdminLogin({ onLoginSuccess, onBackToVisitor }: AdminLoginProps)
       return;
     }
 
+    // The demo account only opens the sample dashboard; real bookings need a server session.
+    const signIn = await signInAdmin(cleanEmail, cleanPassword);
     if (
+      signIn === 'ok' ||
+      (signIn === 'unavailable' &&
       cleanEmail === ADMIN_DEMO_CREDENTIALS.email &&
-      cleanPassword === ADMIN_DEMO_CREDENTIALS.password
+      cleanPassword === ADMIN_DEMO_CREDENTIALS.password)
     ) {
       setErrorMessage(null);
       onLoginSuccess();

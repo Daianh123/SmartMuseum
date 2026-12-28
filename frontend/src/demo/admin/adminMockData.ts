@@ -103,6 +103,17 @@ export const ADMIN_DEMO_CREDENTIALS: AdminCredentialConfig = {
   roleTitle: 'Điều phối vận hành & Kiểm soát vé',
 };
 
+// Shares `total` visitors across hotspots in proportion to `counts`; the result always sums to `total`.
+export function splitVisitors(total: number, counts: number[]): number[] {
+  const sum = counts.reduce((a, b) => a + b, 0);
+  const shares = counts.map((c) => (total * (sum > 0 ? c : 1)) / (sum > 0 ? sum : counts.length));
+  const out = shares.map(Math.floor);
+  const byRemainder = shares.map((s, i) => ({ i, rest: s - out[i] })).sort((a, b) => b.rest - a.rest);
+  const missing = total - out.reduce((a, b) => a + b, 0);
+  for (let k = 0; k < missing; k++) out[byRemainder[k].i] += 1;
+  return out;
+}
+
 export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
   {
     id: 'trong-dong-t1',
@@ -121,9 +132,9 @@ export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
     avgStayMinutes: 42,
     recommendation: 'Duy trì luồng tham quan một chiều từ sảnh Giới thiệu chung sang Người Việt & Mường.',
     hotspots: [
-      { id: 'td1-1', xPct: 32, yPct: 58, size: 96, level: 'medium', count: 44, label: 'Sảnh Giới thiệu chung' },
-      { id: 'td1-2', xPct: 64, yPct: 46, size: 88, level: 'medium', count: 46, label: 'Không gian Người Việt' },
-      { id: 'td1-3', xPct: 78, yPct: 68, size: 68, level: 'low', count: 28, label: 'Nhóm Tày – Thái' },
+      { id: 'td1-1', xPct: 32, yPct: 58, size: 80, level: 'medium', count: 1, label: 'Sảnh Giới thiệu chung' },
+      { id: 'td1-2', xPct: 64, yPct: 46, size: 80, level: 'medium', count: 1, label: 'Không gian Người Việt' },
+      { id: 'td1-3', xPct: 78, yPct: 68, size: 80, level: 'medium', count: 1, label: 'Nhóm Tày – Thái' },
     ],
   },
   {
@@ -143,9 +154,9 @@ export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
     avgStayMinutes: 38,
     recommendation: 'Mật độ vượt ngưỡng 80% tại cụm Sách lá buông & Chăm. Điều hướng đoàn kế tiếp sang Tòa Cánh Diều trước.',
     hotspots: [
-      { id: 'td2-1', xPct: 28, yPct: 52, size: 112, level: 'high', count: 52, label: 'Cụm Sách lá buông Khơ-me' },
-      { id: 'td2-2', xPct: 58, yPct: 58, size: 108, level: 'high', count: 48, label: 'Tủ kính Trống Paranưng Chăm' },
-      { id: 'td2-3', xPct: 81, yPct: 36, size: 64, level: 'low', count: 24, label: 'Lối cầu thang giao lưu' },
+      { id: 'td2-1', xPct: 28, yPct: 52, size: 80, level: 'medium', count: 1, label: 'Cụm Sách lá buông Khơ-me' },
+      { id: 'td2-2', xPct: 58, yPct: 58, size: 80, level: 'medium', count: 1, label: 'Tủ kính Trống Paranưng Chăm' },
+      { id: 'td2-3', xPct: 81, yPct: 36, size: 52, level: 'low', count: 0, label: 'Lối cầu thang giao lưu' },
     ],
   },
   {
@@ -165,9 +176,9 @@ export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
     avgStayMinutes: 31,
     recommendation: 'Còn dư sức chứa lớn; phù hợp tiếp nhận các đoàn vừa check-in khung 14:00.',
     hotspots: [
-      { id: 'cd-1', xPct: 26, yPct: 62, size: 74, level: 'low', count: 21, label: 'Không gian 11 nước ĐNÁ' },
-      { id: 'cd-2', xPct: 54, yPct: 48, size: 68, level: 'low', count: 19, label: 'Sưu tập GS. Kaneko' },
-      { id: 'cd-3', xPct: 76, yPct: 58, size: 60, level: 'low', count: 14, label: 'Vòng quanh thế giới' },
+      { id: 'cd-1', xPct: 26, yPct: 62, size: 80, level: 'medium', count: 1, label: 'Không gian 11 nước ĐNÁ' },
+      { id: 'cd-2', xPct: 54, yPct: 48, size: 80, level: 'medium', count: 1, label: 'Sưu tập GS. Kaneko' },
+      { id: 'cd-3', xPct: 76, yPct: 58, size: 80, level: 'medium', count: 1, label: 'Vòng quanh thế giới' },
     ],
   },
   {
@@ -187,9 +198,9 @@ export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
     avgStayMinutes: 49,
     recommendation: 'Tập trung đông quanh Nhà Rông Ba-na và Nhà Sàn dài Ê-đê; bổ sung 1 nhân sự nhắc nội quy giữ khoảng cách.',
     hotspots: [
-      { id: 'vk-1', xPct: 36, yPct: 62, size: 102, level: 'medium', count: 68, label: 'Chân cầu thang Nhà Rông Ba-na' },
-      { id: 'vk-2', xPct: 68, yPct: 56, size: 92, level: 'medium', count: 58, label: 'Hiên Nhà Sàn dài Ê-đê' },
-      { id: 'vk-3', xPct: 20, yPct: 42, size: 70, level: 'low', count: 36, label: 'Đường dạo Nhà Mồ Gia-rai' },
+      { id: 'vk-1', xPct: 36, yPct: 62, size: 80, level: 'medium', count: 1, label: 'Chân cầu thang Nhà Rông Ba-na' },
+      { id: 'vk-2', xPct: 68, yPct: 56, size: 80, level: 'medium', count: 1, label: 'Hiên Nhà Sàn dài Ê-đê' },
+      { id: 'vk-3', xPct: 20, yPct: 42, size: 52, level: 'low', count: 0, label: 'Đường dạo Nhà Mồ Gia-rai' },
     ],
   },
   {
@@ -209,9 +220,9 @@ export const ZONE_CROWD_DATA: ZoneCrowdItem[] = [
     avgStayMinutes: 35,
     recommendation: 'Sắp đến suất diễn cuối tuần; tạm phân luồng lối đi phía Nhà Trình tường Hà Nhì để tránh ùn ứ.',
     hotspots: [
-      { id: 'rn-1', xPct: 42, yPct: 64, size: 118, level: 'high', count: 56, label: 'Hàng ghế trước hồ Thủy đình' },
-      { id: 'rn-2', xPct: 66, yPct: 56, size: 96, level: 'high', count: 32, label: 'Sân hiên Nhà Việt' },
-      { id: 'rn-3', xPct: 24, yPct: 48, size: 68, level: 'medium', count: 16, label: 'Lối ra Nhà Hà Nhì' },
+      { id: 'rn-1', xPct: 42, yPct: 64, size: 112, level: 'high', count: 3, label: 'Hàng ghế trước hồ Thủy đình' },
+      { id: 'rn-2', xPct: 66, yPct: 56, size: 80, level: 'medium', count: 2, label: 'Sân hiên Nhà Việt' },
+      { id: 'rn-3', xPct: 24, yPct: 48, size: 80, level: 'medium', count: 1, label: 'Lối ra Nhà Hà Nhì' },
     ],
   },
 ];

@@ -50,6 +50,7 @@ import {
   TICKET_TIER_BREAKDOWN,
   WEEKLY_TICKET_SALES,
   ZONE_CROWD_DATA,
+  splitVisitors,
   type ConservationAlertLog,
   type HeatmapHotspot,
   type TicketCheckinStatus,
@@ -60,7 +61,8 @@ import {
   fetchLiveTicketBookings,
   LIVE_TICKETS_STORAGE_KEY,
   markTicketBookingsRead,
-  updateTicketBookingStatus,
+  CHECKIN_MESSAGES,
+  checkInTicket,
 } from '../ticketApi';
 import {
   DEFAULT_SAFE_ZONE_ROI,
@@ -84,6 +86,7 @@ import {
   type CameraMonitorReportItem,
 } from './LlmCameraSupervisor';
 import { WebcamCrowdAnalyzer, type LiveWebcamZoneSync } from './WebcamCrowdAnalyzer';
+import { TicketGateScanner } from './TicketGateScanner';
 import { ZoneYoloCameraFeed, type ZoneYoloTelemetry } from './ZoneYoloCameraFeed';
 
 function ZoneKdeCanvas({ hotspots }: { hotspots: HeatmapHotspot[] }) {
@@ -493,17 +496,23 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
         occ >= 80 ? 'Cảnh báo quá tải' : occ >= 60 ? 'Ổn định' : 'Thông thoáng';
 
       const subNames = ['Vùng Trái khung cam', 'Trung tâm khung cam', 'Vùng Phải khung cam'];
-      const hotspots: HeatmapHotspot[] = yoloCam
-        ? yoloCam.subzoneCounts.map((cnt, i) => ({
-            id: `${zone.id}-yolo-${i}`,
-            xPct: i === 0 ? 22 : i === 1 ? 50 : 78,
-            yPct: 58,
-            size: cnt >= 3 ? 112 : cnt >= 1 ? 80 : 52,
-            level: cnt >= 3 ? 'high' : cnt >= 1 ? 'medium' : 'low',
-            count: cnt,
-            label: subNames[i],
-          }))
-        : zone.hotspots;
+      const spotCounts = splitVisitors(
+        finalVisitors,
+        yoloCam ? yoloCam.subzoneCounts : zone.hotspots.map((h) => h.count)
+      );
+      const hotspots: HeatmapHotspot[] = spotCounts.map((cnt, i) => ({
+        ...(yoloCam
+          ? {
+              id: `${zone.id}-yolo-${i}`,
+              xPct: i === 0 ? 22 : i === 1 ? 50 : 78,
+              yPct: 58,
+              label: subNames[i],
+            }
+          : zone.hotspots[i]),
+        size: cnt >= 3 ? 112 : cnt >= 1 ? 80 : 52,
+        level: cnt >= 3 ? 'high' : cnt >= 1 ? 'medium' : 'low',
+        count: cnt,
+      }));
 
       const recText = yoloCam
         ? occ >= 80
@@ -641,13 +650,16 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     });
   }, [ticketRecords, ticketSearch, ticketStatusFilter]);
 
+  const [checkInError, setCheckInError] = useState<string | null>(null);
+
   const handleCheckInTicket = async (code: string) => {
     const isLiveRow = liveTickets.some((r) => r.code === code);
     if (isLiveRow) {
-      setLiveTickets((prev) =>
-        prev.map((row) => (row.code === code ? { ...row, status: 'Đã vào cổng', isRead: true } : row))
-      );
-      await updateTicketBookingStatus(code, 'Đã vào cổng');
+      const { result, ticket } = await checkInTicket(code);
+      setCheckInError(result === 'admitted' ? null : `${code}: ${CHECKIN_MESSAGES[result]}`);
+      if (ticket) {
+        setLiveTickets((prev) => prev.map((row) => (row.code === code ? { ...ticket, isLive: true } : row)));
+      }
     } else {
       setBaseTicketRecords((prev) =>
         prev.map((row) => (row.code === code ? { ...row, status: 'Đã vào cổng' } : row))
@@ -708,7 +720,7 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
     return (
       <>
         <img
-          src={zone.cameraImage}
+          src={yoloCam?.frameUrl ?? zone.cameraImage}
           alt={`Camera ${zone.cameraId} — ${zone.name}`}
           className={`h-full w-full ${
             hasYoloBoxes ? 'object-contain bg-[#0B1120]' : 'object-cover brightness-75 contrast-110'
@@ -2013,6 +2025,13 @@ export function AdminDashboard({ onLogout, onBackToVisitor }: AdminDashboardProp
                     </div>
                   </div>
                 </div>
+
+                <TicketGateScanner onAdmitted={syncLiveBookings} />
+                {checkInError && (
+                  <p role="alert" className="text-xs text-red-300">
+                    {checkInError}
+                  </p>
+                )}
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse text-xs">

@@ -29,6 +29,10 @@ export interface WorkerEnv {
   AI: AiBinding;
   ASSETS?: AssetsBinding;
   DB?: D1DatabaseLike;
+  /** Admin sign-in. Set as Cloudflare secrets; without them bookings cannot be read. */
+  ADMIN_EMAIL?: string;
+  ADMIN_PASSWORD?: string;
+  ADMIN_SESSION_SECRET?: string;
 }
 
 interface ArtifactEntry {
@@ -1924,6 +1928,76 @@ interface TicketDbRow {
   created_at: string;
 }
 
+/** Official prices. The browser only shows an estimate; this table decides the amount. */
+const TICKET_TIER_PRICES_VND: Record<string, number> = {
+  'Người lớn (Giá niêm yết)': 40000,
+  'Sinh viên (Có thẻ hợp lệ)': 20000,
+  'Học sinh phổ thông': 10000,
+  'Đối tượng giảm 50%': 20000,
+  'Miễn vé vào cửa': 0,
+};
+const GUIDE_FEES_VND = { none: 0, vi: 200000, foreign: 300000 } as const;
+const ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
+
+/** Today's date at the museum (UTC+7), as YYYY-MM-DD. */
+function museumToday(): string {
+  return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
+}
+
+function randomTicketSuffix(): string {
+  const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => alphabet[b % 32]).join('');
+}
+
+async function hmacHex(secret: string, text: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, [
+    'sign',
+  ]);
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(text)));
+  return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** Compares two strings through their MACs, so timing does not reveal how much matched. */
+async function safeEqual(secret: string, a: string, b: string): Promise<boolean> {
+  const [x, y] = await Promise.all([hmacHex(secret, a), hmacHex(secret, b)]);
+  let diff = 0;
+  for (let i = 0; i < x.length; i += 1) diff |= x.charCodeAt(i) ^ y.charCodeAt(i);
+  return diff === 0;
+}
+
+async function handleAdminLogin(env: WorkerEnv, request: Request): Promise<Response> {
+  if (!env.ADMIN_EMAIL || !env.ADMIN_PASSWORD || !env.ADMIN_SESSION_SECRET) {
+    return jsonResponse({ detail: 'Admin sign-in is not configured.' }, 503);
+  }
+  let body: { email?: unknown; password?: unknown };
+  try {
+    body = (await request.json()) as { email?: unknown; password?: unknown };
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+  const secret = env.ADMIN_SESSION_SECRET;
+  const emailOk = await safeEqual(secret, String(body?.email ?? '').trim().toLowerCase(), env.ADMIN_EMAIL.toLowerCase());
+  const passwordOk = await safeEqual(secret, String(body?.password ?? ''), env.ADMIN_PASSWORD);
+  if (!emailOk || !passwordOk) {
+    return jsonResponse({ detail: 'Invalid credentials.' }, 401);
+  }
+  const expires = Date.now() + ADMIN_SESSION_MS;
+  return jsonResponse({ token: `${expires}.${await hmacHex(secret, `admin:${expires}`)}`, expires });
+}
+
+/** Returns an error response unless the request carries a valid admin session. */
+async function requireAdmin(env: WorkerEnv, request: Request): Promise<Response | null> {
+  if (!env.ADMIN_SESSION_SECRET) return jsonResponse({ detail: 'Admin sign-in is not configured.' }, 503);
+  const token = (request.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+  const [expires, mac] = token.split('.');
+  if (/^\d+$/.test(expires) && mac && Number(expires) > Date.now()) {
+    const expected = await hmacHex(env.ADMIN_SESSION_SECRET, `admin:${expires}`);
+    if (await safeEqual(env.ADMIN_SESSION_SECRET, mac, expected)) return null;
+  }
+  return jsonResponse({ detail: 'Admin sign-in required.' }, 401);
+}
+
 async function ensureTicketsTable(db: D1DatabaseLike): Promise<void> {
   await db
     .prepare(
@@ -1999,11 +2073,10 @@ async function handleCreateTicket(env: WorkerEnv, request: Request): Promise<Res
   const timeSlot = String(body.timeSlot ?? '').trim();
   const tierLabel = String(body.tierLabel ?? '').trim();
   const quantity = Math.max(1, Math.min(30, Math.round(Number(body.quantity) || 1)));
-  const totalAmountVnd = Math.max(0, Math.round(Number(body.totalAmountVnd) || 0));
   const guideLangRaw = String(body.guideLang ?? 'none').trim();
   const guideLang: 'none' | 'vi' | 'foreign' =
     guideLangRaw === 'vi' || guideLangRaw === 'foreign' ? guideLangRaw : 'none';
-  const hasGuide = body.hasGuide !== undefined ? Boolean(body.hasGuide) : guideLang !== 'none';
+  const hasGuide = guideLang !== 'none';
 
   if (!visitorName || !visitDate || !timeSlot || !tierLabel) {
     return jsonResponse(
@@ -2011,44 +2084,47 @@ async function handleCreateTicket(env: WorkerEnv, request: Request): Promise<Res
       400
     );
   }
+  if (!Object.hasOwn(TICKET_TIER_PRICES_VND, tierLabel)) {
+    return jsonResponse({ detail: 'Unknown ticket type.', code: 'unknown_tier' }, 400);
+  }
+  const visitDay = /^\d{4}-\d{2}-\d{2}$/.test(visitDate) ? new Date(`${visitDate}T00:00:00Z`) : null;
+  if (!visitDay || Number.isNaN(visitDay.getTime()) || visitDate < museumToday()) {
+    return jsonResponse({ detail: 'The visit date is invalid or in the past.', code: 'invalid_date' }, 400);
+  }
+  if (visitDay.getUTCDay() === 1) {
+    return jsonResponse({ detail: 'The museum is closed on Mondays.', code: 'closed_monday' }, 400);
+  }
+  if (!env.DB) {
+    return jsonResponse({ detail: 'Bookings are unavailable.', code: 'unavailable' }, 503);
+  }
+  const totalAmountVnd = TICKET_TIER_PRICES_VND[tierLabel] * quantity + GUIDE_FEES_VND[guideLang];
 
-  const rand4 = Math.random().toString(36).slice(2, 6).toUpperCase();
   const datePart = visitDate.replaceAll('-', '');
   const slotPart = timeSlot.slice(0, 5).replace(':', '') || '0830';
-  let code = String(body.code ?? '').trim() || `VME-${datePart}-${slotPart}-${rand4}`;
+  const code = `VME-${datePart}-${slotPart}-${randomTicketSuffix()}`;
   const createdAt = new Date().toISOString();
 
-  if (env.DB) {
-    await ensureTicketsTable(env.DB);
-    const existing = await env.DB.prepare('SELECT code FROM ticket_bookings WHERE code = ?')
-      .bind(code)
-      .first();
-    if (existing) {
-      const suffix = Math.random().toString(36).slice(2, 6).toUpperCase();
-      code = `VME-${datePart}-${slotPart}-${suffix}`;
-    }
-
-    await env.DB.prepare(
-      `INSERT INTO ticket_bookings
-        (code, visitor_name, phone, email, visit_date, time_slot, tier_label, quantity, total_amount_vnd, guide_lang, has_guide, status, is_read, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Chờ check-in', 0, ?)`
+  await ensureTicketsTable(env.DB);
+  await env.DB.prepare(
+    `INSERT INTO ticket_bookings
+      (code, visitor_name, phone, email, visit_date, time_slot, tier_label, quantity, total_amount_vnd, guide_lang, has_guide, status, is_read, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Chờ check-in', 0, ?)`
+  )
+    .bind(
+      code,
+      visitorName,
+      phone,
+      email,
+      visitDate,
+      timeSlot,
+      tierLabel,
+      quantity,
+      totalAmountVnd,
+      guideLang,
+      hasGuide ? 1 : 0,
+      createdAt
     )
-      .bind(
-        code,
-        visitorName,
-        phone,
-        email,
-        visitDate,
-        timeSlot,
-        tierLabel,
-        quantity,
-        totalAmountVnd,
-        guideLang,
-        hasGuide ? 1 : 0,
-        createdAt
-      )
-      .run();
-  }
+    .run();
 
   return jsonResponse(
     {
@@ -2072,6 +2148,63 @@ async function handleCreateTicket(env: WorkerEnv, request: Request): Promise<Res
     },
     201
   );
+}
+
+/** Admits a ticket once. The status test and the update are one statement, so two gates cannot both admit it. */
+async function handleCheckinTicket(env: WorkerEnv, request: Request): Promise<Response> {
+  let code = '';
+  try {
+    code = String(((await request.json()) as { code?: unknown })?.code ?? '').trim().toUpperCase();
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+  if (!code) return jsonResponse({ detail: 'Missing ticket code.' }, 400);
+  if (!env.DB) return jsonResponse({ detail: 'Bookings are unavailable.' }, 503);
+
+  await ensureTicketsTable(env.DB);
+  const today = museumToday();
+  const admitted = await env.DB.prepare(
+    `UPDATE ticket_bookings SET status = 'Đã vào cổng', is_read = 1
+     WHERE code = ? AND status = 'Chờ check-in' AND visit_date = ? RETURNING *`
+  )
+    .bind(code, today)
+    .first<TicketDbRow>();
+  if (admitted) return jsonResponse({ result: 'admitted', ticket: mapTicketRow(admitted) });
+
+  const row = await env.DB.prepare('SELECT * FROM ticket_bookings WHERE code = ?').bind(code).first<TicketDbRow>();
+  if (!row) return jsonResponse({ result: 'not_found' }, 404);
+  const ticket = mapTicketRow(row);
+  const result =
+    ticket.status === 'Đã vào cổng' ? 'already_used' : ticket.status === 'Đã hủy' ? 'cancelled' : 'wrong_date';
+  return jsonResponse({ result, ticket }, 409);
+}
+
+/** Lets a visitor cancel with only the ticket code, so the reply leaves out name and contact details. */
+async function handleCancelTicket(env: WorkerEnv, request: Request): Promise<Response> {
+  let code = '';
+  try {
+    code = String(((await request.json()) as { code?: unknown })?.code ?? '').trim().toUpperCase();
+  } catch {
+    return jsonResponse({ detail: 'Invalid JSON payload.' }, 400);
+  }
+  if (!code) return jsonResponse({ detail: 'Missing ticket code.' }, 400);
+  if (!env.DB) return jsonResponse({ detail: 'Bookings are unavailable.' }, 503);
+
+  await ensureTicketsTable(env.DB);
+  const cancelled = await env.DB.prepare(
+    `UPDATE ticket_bookings SET status = 'Đã hủy'
+     WHERE code = ? AND status = 'Chờ check-in' AND visit_date >= ? RETURNING *`
+  )
+    .bind(code, museumToday())
+    .first<TicketDbRow>();
+  if (cancelled) return jsonResponse({ result: 'cancelled' });
+
+  const row = await env.DB.prepare('SELECT * FROM ticket_bookings WHERE code = ?').bind(code).first<TicketDbRow>();
+  if (!row) return jsonResponse({ result: 'not_found' }, 404);
+  const { status } = mapTicketRow(row);
+  const result =
+    status === 'Đã hủy' ? 'already_cancelled' : status === 'Đã vào cổng' ? 'already_used' : 'expired';
+  return jsonResponse({ result }, 409);
 }
 
 async function handleMarkTicketsRead(env: WorkerEnv, request: Request): Promise<Response> {
@@ -2677,7 +2810,7 @@ async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promi
         ? 'WARNING'
         : 'SAFE';
     const topSpot = (cam.hotspots ?? []).slice().sort((a, b) => b.count - a.count)[0];
-    const spotNote = topSpot && topSpot.count > 0 ? ` Tập trung đông nhất tại ${topSpot.label} (${topSpot.count} khách).` : '';
+    const spotNote = topSpot && topSpot.count > 1 ? ` Tập trung đông nhất tại ${topSpot.label} (${topSpot.count} khách).` : '';
     const liveTag = cam.is_live_yolo ? ' [YOLOv8-pose]' : '';
 
     let headline = `${cam.camera_id}: Lưu lượng ổn định (${cam.occupancy_pct}%)`;
@@ -2717,7 +2850,7 @@ async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promi
 
   const criticalCount = fallbackReports.filter((r) => r.severity === 'CRITICAL').length;
   const warningCount = fallbackReports.filter((r) => r.severity === 'WARNING').length;
-  let overallStatus: 'NORMAL' | 'BUSY' | 'CRITICAL' =
+  const overallStatus: 'NORMAL' | 'BUSY' | 'CRITICAL' =
     criticalCount > 0 ? 'CRITICAL' : warningCount > 0 ? 'BUSY' : 'NORMAL';
   let overallSummary =
     criticalCount > 0
@@ -2727,11 +2860,19 @@ async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promi
         : `Tất cả ${cameras.length} camera đều ở mức thông thoáng, chưa có điểm ùn tắc.`;
 
   let finalReports = fallbackReports;
-  let usedModel = 'Deterministic Supervisor';
+  // Only cameras in WARNING/CRITICAL go to the LLM; when all are SAFE the fixed text is enough.
+  const flaggedIds = new Set(
+    fallbackReports.filter((r) => r.severity !== 'SAFE').map((r) => r.camera_id)
+  );
+  const flaggedCameras = cameras.filter((c) => flaggedIds.has(c.camera_id));
+  let usedModel =
+    flaggedCameras.length > 0
+      ? 'Luật cố định (LLM không phản hồi)'
+      : 'Luật cố định (chưa cần gọi LLM)';
 
-  if (env.AI) {
+  if (env.AI && flaggedCameras.length > 0) {
     try {
-      const telemetryLines = cameras
+      const telemetryLines = flaggedCameras
         .map((c) => {
           const spots = (c.hotspots ?? [])
             .map((h) => `${h.label}:${h.count}`)
@@ -2741,17 +2882,17 @@ async function handleAdminCameraMonitor(env: WorkerEnv, request: Request): Promi
         .join('\n');
 
       const systemPrompt = `Bạn là Trợ lý LLM Giám sát Vận hành Camera (YOLOv8n-pose) của Bảo tàng Dân tộc học Việt Nam.
-Nhiệm vụ: Đọc chính xác chỉ số của TỪNG camera và trả về DUY NHẤT 1 đối tượng JSON hợp lệ (không giải thích ngoài JSON, không bọc markdown).
+Nhiệm vụ: Đọc chính xác chỉ số của các camera CẦN CHÚ Ý được liệt kê (mỗi camera đúng 1 mục trong camera_reports, không nhắc camera khác) và trả về DUY NHẤT 1 đối tượng JSON hợp lệ (không giải thích ngoài JSON, không bọc markdown).
 Quy tắc đánh giá:
 - Nếu occupancy_pct >= ${alertThreshold} HOẶC khung_xuong_cham_ROI > 0: severity="CRITICAL", should_alert=true.
 - Nếu khung_xuong_cham_ROI > 0: cảnh báo rõ rằng khung xương/cơ thể của khách đã chạm vào vùng bảo vệ ROI hiện vật.
 - Nếu occupancy_pct >= ${warnThreshold} và < ${alertThreshold}: severity="WARNING", should_alert=false.
-- Nếu occupancy_pct < ${warnThreshold}: severity="SAFE", should_alert=false.
 - TUYỆT ĐỐI giữ đúng các con số khách/sức chứa/% từ dữ liệu đầu vào, không bịa số.
+- Phần trăm là tỷ lệ khách trên SỨC CHỨA, không phải trên ngưỡng. Nếu bằng ${alertThreshold}% thì viết "bằng ngưỡng cảnh báo"; nếu cao hơn thì viết "vượt ngưỡng cảnh báo ${alertThreshold}%". Không viết "đạt ...% ngưỡng".
+- Chỉ dùng từ "quá tải" khi occupancy_pct >= 100; dưới mức đó dùng "đông đúc".
 - Khi cảnh báo đông đúc, luôn đề xuất cụ thể hướng điều phối (điều +1 HDV hoặc giãn luồng sang khu thông thoáng nhất là ${reliefHint}).
 Cấu trúc JSON bắt buộc:
 {
-  "overall_status": "NORMAL" | "BUSY" | "CRITICAL",
   "overall_summary": "1-2 câu tiếng Việt súc tích tổng quan toàn bảo tàng",
   "camera_reports": [
     {
@@ -2768,7 +2909,7 @@ Cấu trúc JSON bắt buộc:
           { role: 'system', content: systemPrompt },
           {
             role: 'user',
-            content: `Khung giờ: ${timeSlot} | Ngưỡng cảnh báo đông đúc: ${alertThreshold}%\nDữ liệu ${cameras.length} camera:\n${telemetryLines}`,
+            content: `Khung giờ: ${timeSlot} | Ngưỡng cảnh báo đông đúc: ${alertThreshold}%\nToàn bảo tàng có ${cameras.length} camera, ${cameras.length - flaggedCameras.length} camera còn lại đang bình thường.\nDữ liệu ${flaggedCameras.length} camera cần chú ý:\n${telemetryLines}`,
           },
         ],
         temperature: 0.2,
@@ -2779,7 +2920,6 @@ Cấu trúc JSON bắt buộc:
       const jsonMatch = rawText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]) as {
-          overall_status?: string;
           overall_summary?: string;
           camera_reports?: Array<{
             camera_id?: string;
@@ -2791,16 +2931,6 @@ Cấu trúc JSON bắt buộc:
 
         if (typeof parsed.overall_summary === 'string' && parsed.overall_summary.trim()) {
           overallSummary = parsed.overall_summary.trim();
-        }
-        if (
-          parsed.overall_status === 'NORMAL' ||
-          parsed.overall_status === 'BUSY' ||
-          parsed.overall_status === 'CRITICAL'
-        ) {
-          // Never downgrade a deterministic CRITICAL alert
-          if (criticalCount === 0) {
-            overallStatus = parsed.overall_status;
-          }
         }
 
         const aiByCam = new Map<
@@ -2815,7 +2945,7 @@ Cấu trúc JSON bắt buộc:
 
         finalReports = fallbackReports.map((base) => {
           const aiItem = aiByCam.get(base.camera_id);
-          if (!aiItem) return base;
+          if (!aiItem || !flaggedIds.has(base.camera_id)) return base;
           return {
             ...base,
             headline:
@@ -2895,6 +3025,25 @@ export default {
 
     if (url.pathname === '/api/admin/camera-monitor' && request.method === 'POST') {
       return handleAdminCameraMonitor(env, request);
+    }
+
+    if (url.pathname === '/api/admin/login' && request.method === 'POST') {
+      return handleAdminLogin(env, request);
+    }
+
+    if (url.pathname === '/api/tickets/cancel' && request.method === 'POST') {
+      return handleCancelTicket(env, request);
+    }
+
+    // The other /api/tickets routes, except creating a booking, are for signed-in staff.
+    const isTicketRoute = url.pathname === '/api/tickets' || url.pathname.startsWith('/api/tickets/');
+    if (isTicketRoute && !(url.pathname === '/api/tickets' && request.method === 'POST')) {
+      const denied = await requireAdmin(env, request);
+      if (denied) return denied;
+    }
+
+    if (url.pathname === '/api/tickets/checkin' && request.method === 'POST') {
+      return handleCheckinTicket(env, request);
     }
 
     if (url.pathname === '/api/tickets' && request.method === 'GET') {
